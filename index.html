@@ -70,12 +70,12 @@ svg{max-width:100%;height:auto;display:block}
 
 <section class="dk"><div class="w">
   <h2>Ligação elétrica</h2>
-  <p>Oito ligações saem da placa XIAO. A tela e o sensor de movimento dividem os mesmos dois fios de dados.</p>
-  <div class="sc"><svg viewBox="0 0 900 400" role="img" aria-label="A placa XIAO liga a tela e o sensor pelos pinos D4 e D5, os botões em D3 e D2, mede a bateria em D1 por dois resistores, e recebe a bateria pela chave no pino BAT+" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="currentColor">
+  <p>Oito ligações saem da placa XIAO ESP32-C6. A tela e o sensor de movimento dividem os mesmos dois fios de dados.</p>
+  <div class="sc"><svg viewBox="0 0 900 400" role="img" aria-label="A placa XIAO liga a tela e o sensor pelos pinos D4 e D5, os botões em D1 e D0, mede a bateria em D2 por dois resistores, e recebe a bateria pela chave no pino BAT+" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="currentColor">
 <g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="350" y="50" width="200" height="320"/><rect x="690" y="50" width="180" height="104"/><rect x="690" y="222" width="180" height="104"/><rect x="30" y="58" width="150" height="46"/><rect x="30" y="138" width="150" height="46"/><rect x="30" y="296" width="130" height="66"/><rect x="190" y="300" width="70" height="32"/><rect x="186" y="224" width="58" height="22"/><rect x="291" y="256" width="22" height="42"/></g>
-<g font-weight="600" font-size="15" text-anchor="middle"><text x="450" y="34">XIAO ESP32-C3 (haste direita)</text><text x="780" y="38">Tela OLED 0,49"</text><text x="780" y="210">Sensor BMI160</text><text x="105" y="86">Botão direito</text><text x="105" y="166">Botão esquerdo</text><text x="95" y="325">Bateria</text></g>
+<g font-weight="600" font-size="15" text-anchor="middle"><text x="450" y="34">XIAO ESP32-C6 (haste direita)</text><text x="780" y="38">Tela OLED 0,49"</text><text x="780" y="210">Sensor BMI160</text><text x="105" y="86">Botão direito</text><text x="105" y="166">Botão esquerdo</text><text x="95" y="325">Bateria</text></g>
 <g text-anchor="middle"><text x="95" y="345">LiPo 3,7 V</text><text x="225" y="320">chave</text><text x="215" y="239">220 k</text></g><text x="320" y="281" font-size="12">220 k</text>
-<text x="360" y="85">D3</text><text x="360" y="165">D2</text><text x="360" y="239">D1</text><text x="360" y="320">BAT +</text><text x="360" y="353">BAT −</text>
+<text x="360" y="85">D1</text><text x="360" y="165">D0</text><text x="360" y="239">D2</text><text x="360" y="320">BAT +</text><text x="360" y="353">BAT −</text>
 <g text-anchor="end"><text x="540" y="79">3V3</text><text x="540" y="101">D5 (SCL)</text><text x="540" y="123">D4 (SDA)</text><text x="540" y="145">GND</text></g>
 <text x="700" y="79">VCC</text><text x="700" y="101">SCL</text><text x="700" y="123">SDA</text><text x="700" y="145">GND</text><text x="700" y="251">VIN e SA0</text><text x="700" y="273">SCL</text><text x="700" y="295">SDA</text><text x="700" y="317">GND</text>
 <g fill="none" stroke-width="2.4"><path stroke="#ff7a6b" d="M550 75H690M670 75V247H690"/><path stroke="#ffd166" d="M550 97H690M650 97V269H690"/><path stroke="#2cc4e6" d="M550 119H690M630 119V291H690"/><path stroke="#8b9ba6" d="M550 141H690M610 141V313H690"/>
@@ -86,7 +86,7 @@ svg{max-width:100%;height:auto;display:block}
   <div class="g" style="margin-top:26px">
     <div class="sc"><table id="pin"><tr><th>Pino</th><th>Vai para</th></tr></table></div>
     <div><h3>Fios que cruzam a testa</h3><p>Só 3 passam de um lado para o outro, pela canaleta atrás da barra: positivo da bateria (depois da chave), terra e botão esquerdo. Use fio 30 AWG flexível.</p>
-    <h3>Cuidados com a bateria</h3><p>Compre com placa de proteção. Confira o positivo antes de soldar: ligar invertido queima a placa. Não fure, não aperte e não deixe carregando no rosto. Para carregar pelo USB-C, a chave precisa estar ligada.</p></div>
+    <h3>Cuidados com a bateria</h3><p>Compre com placa de proteção. <b>Não use a XIAO ESP32-C3 com esta bateria:</b> ela carrega a 380 mA, quase o dobro do que uma bateria de 200 mAh costuma aceitar. Confira o positivo antes de soldar: ligar invertido queima a placa. Não fure, não aperte e não deixe carregando no rosto. Para carregar pelo USB-C, a chave precisa estar ligada.</p></div>
   </div>
 </div></section>
 
@@ -106,15 +106,22 @@ svg{max-width:100%;height:auto;display:block}
   <ol class="p" id="tst"></ol>
 </div></section>
 
+<section class="w"><h2>Dá para ler a imagem?</h2>
+  <p>Depende da peça que vai na ranhura de 45° e da luz em volta. O número é o contraste entre a letra e o fundo: a partir de 1,5 é confortável, perto de 1 a letra some.</p>
+  <div class="sc"><table><tr><th>Peça na ranhura</th><th class="n">Noite</th><th class="n">Sala</th><th class="n">Escritório</th><th class="n">Rua, sombra</th></tr>
+  <tr><td>Acrílico comum</td><td class="n">3,0</td><td class="n">1,25</td><td class="n">1,08</td><td class="n">1,01</td></tr><tr><td>Película de HUD</td><td class="n">8,5</td><td class="n">1,9</td><td class="n">1,3</td><td class="n">1,03</td></tr><tr><td>Semiespelhado 50/50</td><td class="n">22</td><td class="n">3,6</td><td class="n">1,9</td><td class="n">1,07</td></tr>
+  <tr><td><b>Espelho comum</b></td><td class="n" colspan="4"><b>fundo escuro: legível até na sombra</b></td></tr></table></div>
+  <p class="s">Conta com telinha de 130 nits. Comece pelo espelho, que é o mais barato e o mais garantido; as duas peças cabem na mesma ranhura.</p></section>
+
 <section class="w"><div class="g">
   <h2>O que o papel ainda não garante</h2>
   <ul>
     <li><b>Seu rosto.</b> Usei 64 mm entre as pupilas. A folga é de 2 mm, então essa medida muda o modelo.</li>
     <li><b>As peças reais.</b> A telinha varia de vendedor para vendedor. Meça com paquímetro antes de imprimir a frente.</li>
-    <li><b>O sol.</b> A telinha é fraca. Dentro de casa deve dar para ler; em sol forte, não conte com isso.</li>
+    <li><b>A luz do dia.</b> Na rua, a imagem some na placa transparente. Com um pedaço de espelho no lugar dela deve dar para ler na sombra, mas você não vê através desse quadradinho.</li>
     <li><b>A seta fixa no espaço.</b> O sensor segura a direção por alguns segundos e vai escorregando, porque não tem bússola. O celular corrige.</li>
-    <li><b>Bateria.</b> Cerca de 5 horas pela conta (200 mAh, uns 35 mA). Só medindo para saber.</li>
-    <li><b>Conforto e peso.</b> Deve ficar perto de 60 g. As hastes não dobram nesta versão.</li>
+    <li><b>Bateria.</b> Entre 3,8 e 5,3 horas pela conta (200 mAh, uns 39 mA). Só medindo para saber.</li>
+    <li><b>Conforto e peso.</b> Deve ficar perto de 62 g, com 33 g no nariz. As hastes não dobram nesta versão.</li>
     <li><b>Trânsito.</b> Não use andando na rua ou dirigindo: a placa cobre parte da visão do olho direito.</li>
   </ul>
 </div></section>
@@ -122,11 +129,11 @@ svg{max-width:100%;height:auto;display:block}
 <script>
 {
   const T = (id, rows, f) => { document.getElementById(id).insertAdjacentHTML('beforeend', rows.map(f).join('')); };
-  T('pin', [['3V3', 'VCC da tela, VIN e SA0 do sensor'], ['GND', 'tela, sensor, os 2 botões, bateria −'], ['D4 (GPIO6)', 'SDA da tela e do sensor'], ['D5 (GPIO7)', 'SCL da tela e do sensor'], ['D2 (GPIO4)', 'botão esquerdo, o outro lado no GND'], ['D3 (GPIO5)', 'botão direito, o outro lado no GND'], ['D1 (GPIO3)', '220 k até o + da bateria e 220 k até o GND'], ['BAT + / −', 'bateria, com a chave no positivo']], r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`);
-  T('bom', [['Seeed XIAO ESP32-C3', '21 × 17,8 mm, já carrega a bateria', '35–55'], ['OLED 0,49" 64×32 I2C', 'até 16 × 15 mm', '14–28'], ['Sensor BMI160 (GY-BMI160)', 'até 18 × 13 mm, sem pinos', '10–20'], ['Lente plano-convexa', 'Ø 12 mm, foco 35 mm, até 2,8 mm', '14–35'], ['Bateria LiPo com proteção', '4 × 20 × 30 mm, cerca de 200 mAh', '14–28'], ['Espelho', '17 × 8,4 × 1 mm (de 1ª superfície é melhor)', '0–15'], ['Acrílico com película de HUD', '13,8 × 11,2 × 1 mm', '10–25'], ['2 botões 6 × 6 × 5 e 1 chave SS12D00', 'mais 2 resistores de 220 k', '6–12'], ['Fio 30 AWG e 2 parafusos M2 × 6', 'autoatarraxantes', '15–25'], ['<b>Total</b>', '', '<b>118–243</b>']], r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`);
+  T('pin', [['3V3', 'VCC da tela, VIN e SA0 do sensor'], ['GND', 'tela, sensor, os 2 botões, bateria −'], ['D4 (GPIO22)', 'SDA da tela e do sensor'], ['D5 (GPIO23)', 'SCL da tela e do sensor'], ['D0 (GPIO0)', 'botão esquerdo, o outro lado no GND'], ['D1 (GPIO1)', 'botão direito, o outro lado no GND'], ['D2 (GPIO2)', '220 k até o + da bateria; 220 k e 100 nF até o GND'], ['BAT + / −', 'bateria, com a chave no positivo']], r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`);
+  T('bom', [['Seeed XIAO <b>ESP32-C6</b> (não a C3)', '21 × 17,8 mm, carrega a 100 mA, antena embutida', '35–60'], ['OLED 0,49" 64×32 I2C', 'até 16 × 15 mm', '14–28'], ['Sensor BMI160 (GY-BMI160)', 'até 18 × 13 mm, sem pinos', '10–20'], ['Lente plano-convexa', 'Ø 12 mm, foco 35 mm, até 2,8 mm', '14–35'], ['Bateria LiPo com proteção', '4 × 20 × 30 mm, cerca de 200 mAh', '14–28'], ['2 pedaços de espelho', '17 × 8,4 × 1 mm e 13,8 × 11,2 × 1 mm (de 1ª superfície é melhor)', '0–15'], ['Placa transparente semiespelhada (50/50)', '13,8 × 11,2 × 1 mm, opcional', '10–25'], ['2 botões 6 × 6 × 5 e 1 chave SS12D00', 'mais 2 resistores de 220 k e 1 capacitor de 100 nF', '6–12'], ['Fio 30 AWG e 2 parafusos M2 × 6', 'autoatarraxantes', '15–25'], ['<b>Total</b>', '', '<b>118–248</b>']], r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`);
   const P = r => `<li><h3>${r[0]}</h3><p>${r[1]}</p></li>`;
-  T('mon', [['Espelho', 'Entra por trás da barra, na ranhura a 45°, com o lado espelhado para baixo e para fora.'], ['Tela', 'Solde os 4 fios. Entra por baixo do canto direito e depois desliza até encostar no canal.'], ['Lente e placa', 'A lente cai no pod por cima. A placa sobe pela ranhura, por trás. Encaixe o pod sob a barra com 2 pedaços de filamento, sem cola ainda.'], ['Fios', 'Deite os 3 fios na canaleta da barra e passe tudo pelas linguetas.'], ['Hastes', 'Empurre até encostar e prenda cada uma com um parafuso M2 pelo lado de dentro.'], ['Botões', 'Primeiro a capinha ciano, depois o botão, depois a tampinha.'], ['Pontas', 'Direita: sensor e XIAO, com o USB para o fim. Esquerda: bateria e chave. Feche as tampas.'], ['Foco e cola', 'Deslize a tela até o texto ficar nítido, ajuste o pod olhando a imagem inteira, e só então cole.']], P);
-  T('tst', [['Tela acende', 'XIAO e OLED na mesa, com o firmware gravado. Deve aparecer "ABRA O APP".'], ['Celular conversa', 'App aberto no Chrome do Android, "Conectar óculos", e os dois botões respondem.'], ['Lente dá foco', 'Segure a lente a 34 mm da tela e olhe por ela. O texto precisa ficar nítido.'], ['Imprima a frente e o pod', 'Monte só a óptica e olhe. Se a imagem estiver inteira, imprima o resto.'], ['Bateria', 'Meça a tensão e a polaridade antes de ligar. Depois veja quanto dura de verdade.']], P);
+  T('mon', [['Espelho', 'Entra por trás da barra, na ranhura a 45°, com o lado espelhado para baixo e para fora.'], ['Tela', 'Solde os 4 fios. Entra por baixo do canto direito e depois desliza até encostar no canal.'], ['Lente e placa', 'A lente cai no pod por cima, com a face plana virada para o espelho. Ao contrário, o texto fica borrado. A placa sobe pela ranhura, por trás. Encaixe o pod sob a barra com 2 pedaços de filamento, sem cola ainda.'], ['Fios', 'Deite os 3 fios na canaleta da barra e passe tudo pelas linguetas.'], ['Hastes', 'Empurre até encostar e prenda cada uma com um parafuso M2 pelo lado de dentro.'], ['Botões', 'Primeiro a capinha ciano, depois o botão, depois a tampinha.'], ['Pontas', 'Direita: sensor e XIAO, com o USB para o fim. Esquerda: bateria e chave. Feche as tampas.'], ['Foco e cola', 'Deslize a tela até o texto ficar nítido, ajuste o pod olhando a imagem inteira, e só então cole.']], P);
+  T('tst', [['Tela acende', 'XIAO e OLED na mesa, com o firmware gravado. Deve aparecer "ABRA O APP".'], ['Celular conversa', 'App aberto no Chrome do Android, "Conectar óculos", e os dois botões respondem.'], ['Lente dá foco', 'Segure a lente a uns 32 mm da tela, com a face plana virada para ela, e olhe pelo lado curvo. O texto precisa ficar nítido.'], ['Imprima a frente e o pod', 'Monte só a óptica e olhe. Se a imagem estiver inteira, imprima o resto.'], ['Bateria', 'Meça a tensão e a polaridade antes de ligar. Depois veja quanto dura de verdade.']], P);
 }
 </script>
 <script type="module">

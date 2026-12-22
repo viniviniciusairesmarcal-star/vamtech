@@ -1,14 +1,18 @@
-// VAMTECH v1 - firmware do óculos. Placa: Seeed XIAO ESP32-C3 (Arduino-ESP32 3.x). Biblioteca: U8g2.
+// VAMTECH v1 - firmware do óculos. Placa: Seeed XIAO ESP32-C6 (Arduino-ESP32 3.x). Biblioteca: U8g2.
 // O celular manda o que mostrar; o óculos avisa os botões. Protocolo: docs/protocolo.md
 #include <Wire.h>
 #include <U8g2lib.h>
+// #define SIMULADOR                // no Wokwi não há Bluetooth: as mensagens entram e saem pelo Monitor Serial
+#ifndef SIMULADOR
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
+#endif
 
 // ---------- ligações (docs/ligacoes.md) ----------
-const int PIN_BAT = D1;            // GPIO3: divisor 220k + 220k da bateria
-const int PIN_L = D2, PIN_R = D3;  // GPIO4 e GPIO5: botões para GND (acordam do sono profundo)
+// Não use a XIAO ESP32-C3 com bateria de 200 mAh: ela carrega a 380 mA. A C6 carrega a 100 mA.
+const int PIN_L = D0, PIN_R = D1;  // GPIO0 e GPIO1: botões para GND (acordam do sono profundo)
+const int PIN_BAT = D2;            // GPIO2: divisor 220k + 220k da bateria, com 100 nF para o GND
 const uint8_t IMU = 0x69;          // BMI160 (0x68 se SA0 estiver em GND)
 
 // Se a imagem sair de ponta-cabeça no teste de bancada, troque U8G2_R0 por U8G2_R2.
@@ -17,7 +21,9 @@ U8G2_SSD1306_64X32_1F_F_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE, SCL, SDA);
 #define SVC "7a6d0001-5641-4d54-8543-480000000001"
 #define RX  "7a6d0002-5641-4d54-8543-480000000001"
 #define TX  "7a6d0003-5641-4d54-8543-480000000001"
+#ifndef SIMULADOR
 BLECharacteristic *tx;
+#endif
 volatile bool ligado = false, novo = false;
 portMUX_TYPE trava = portMUX_INITIALIZER_UNLOCKED;
 char caixa[200];                   // última mensagem recebida
@@ -28,6 +34,7 @@ float grau = 0, bias = 0;          // direção da seta em relação à cabeça;
 uint32_t tMsg = 0, tQuadro = 0, tBat = 0, tVivo = 0, tIMU = 0;
 const uint32_t APAGA = 12000, DORME = 180000;
 
+#ifndef SIMULADOR
 class Recebe : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic *c) override {
     String v = c->getValue();
@@ -42,6 +49,9 @@ class Conexao : public BLEServerCallbacks {
   void onDisconnect(BLEServer *) override { ligado = false; tVivo = millis(); BLEDevice::startAdvertising(); }
 };
 void avisa(const String &s) { if (ligado) { tx->setValue(s); tx->notify(); } }
+#else
+void avisa(const String &s) { Serial.println(s); }
+#endif
 
 // ---------- IMU: mantém a seta "presa no espaço" entre um aviso e outro do celular ----------
 void imuW(uint8_t r, uint8_t v) { Wire.beginTransmission(IMU); Wire.write(r); Wire.write(v); Wire.endTransmission(); }
@@ -101,10 +111,12 @@ void mostra(const char *m) {                                      // T|l1|l2..  
 }
 
 // ---------- botões, bateria, energia ----------
-bool apertou(int pin, bool &ant, uint32_t &t) {
-  bool a = digitalRead(pin) == LOW; bool r = false;
-  if (a != ant && millis() - t > 30) { ant = a; t = millis(); r = a; }
-  return r;
+struct Botao { int pino; bool cru, est; uint32_t t; };       // só vale depois de 20 ms sem tremer (mau contato)
+bool apertou(Botao &b) {
+  bool a = digitalRead(b.pino) == LOW;
+  if (a != b.cru) { b.cru = a; b.t = millis(); }
+  if (a == b.est || millis() - b.t < 20) return false;
+  b.est = a; return a;
 }
 int bateria() {
   uint32_t mv = 0; for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BAT);
@@ -120,22 +132,30 @@ void dorme() {
 void setup() {
   setCpuFrequencyMhz(80);
   pinMode(PIN_L, INPUT_PULLUP); pinMode(PIN_R, INPUT_PULLUP);
-  Wire.begin(SDA, SCL); tela.setBusClock(400000); tela.begin(); tela.setContrast(255);
+  Wire.begin(SDA, SCL); tela.setBusClock(200000);   // 200 kHz: folga para os fios compridos da haste
+  tela.begin(); tela.setContrast(255);
   mostra("T|VAMTECH|LIGANDO"); iniciaIMU();
+#ifdef SIMULADOR
+  Serial.begin(115200); ligado = true; Serial.println("Digite, por exemplo: T|OLA   ou   A|90|50M|L   ou   C");
+#else
   BLEDevice::init("VAMTECH"); BLEDevice::setMTU(185);
   BLEServer *s = BLEDevice::createServer(); s->setCallbacks(new Conexao());
   BLEService *v = s->createService(SVC);
   tx = v->createCharacteristic(TX, BLECharacteristic::PROPERTY_NOTIFY);
   v->createCharacteristic(RX, BLECharacteristic::PROPERTY_WRITE)->setCallbacks(new Recebe());
   v->start(); BLEAdvertising *a = BLEDevice::getAdvertising(); a->addServiceUUID(SVC); a->setScanResponse(true); BLEDevice::startAdvertising();
+#endif
   mostra(temIMU ? "T|ABRA O APP" : "T|ABRA O APP|SEM IMU"); tVivo = millis();
 }
 
 void loop() {
-  static bool aL = false, aR = false; static uint32_t tL = 0, tR = 0; uint32_t t = millis();
+  static Botao L = {PIN_L, false, false, 0}, R = {PIN_R, false, false, 0}; uint32_t t = millis();
+#ifdef SIMULADOR
+  if (Serial.available()) { String l = Serial.readStringUntil('\n'); l.trim(); strlcpy(caixa, l.c_str(), sizeof caixa); novo = true; }
+#endif
   if (novo) { char m[200]; portENTER_CRITICAL(&trava); strlcpy(m, caixa, sizeof m); novo = false; portEXIT_CRITICAL(&trava); mostra(m); }
-  if (apertou(PIN_L, aL, tL)) { tVivo = t; if (ligado) avisa("B|L"); else mostra("T|ABRA O APP"); }
-  if (apertou(PIN_R, aR, tR)) { tVivo = t; if (ligado) avisa("B|R"); else mostra("T|ABRA O APP"); }
+  if (apertou(L)) { tVivo = t; if (ligado) avisa("B|L"); else mostra("T|ABRA O APP"); }
+  if (apertou(R)) { tVivo = t; if (ligado) avisa("B|R"); else mostra("T|ABRA O APP"); }
   if (temIMU && t - tIMU >= 10) {
     float w, dt = (t - tIMU) / 1000.0f; tIMU = t;
     if (dt < .2f && giroVertical(w)) { w -= bias; if (fabsf(w) > .4f) grau = fmodf(grau + w * dt + 360, 360); }

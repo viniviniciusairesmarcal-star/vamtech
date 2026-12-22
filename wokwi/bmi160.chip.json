@@ -1,0 +1,1 @@
+{"name":"BMI160","author":"VAMTECH","pins":["VCC","GND","SCL","SDA"],"controls":[{"id":"giro","label":"Virar a cabeça (graus/s, + = esquerda)","type":"range","min":-180,"max":180,"step":5}]}

@@ -8,7 +8,7 @@
 |---|---|
 | `index.html` | Página do projeto: modelo 3D, ligação elétrica, compras, montagem |
 | `app/` | Assistente para o celular (Chrome no Android) |
-| `firmware/vamtech/` | Programa do óculos, para Seeed XIAO ESP32-C3 |
+| `firmware/vamtech/` | Programa do óculos, para Seeed XIAO ESP32-C6 |
 | `3d/` | STLs já na posição de imprimir, `.blend` e o gerador em Python |
 | `docs/protocolo.md` | Como o app e o óculos conversam |
 
@@ -22,11 +22,11 @@ Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve 
 
 ## Firmware
 
-1. Arduino IDE, pacote de placas **esp32** (Espressif) 3.x, placa **XIAO_ESP32C3**.
+1. Arduino IDE, pacote de placas **esp32** (Espressif) 3.x, placa **XIAO_ESP32C6** (a C3 carrega a bateria rápido demais para 200 mAh).
 2. Biblioteca **U8g2**.
 3. Abra `firmware/vamtech/vamtech.ino` e grave. Deixe o óculos parado por 1 segundo ao ligar, para o sensor se calibrar.
 
-Compilado com arduino-esp32 3.3.13: 697 KB.
+Compilado com arduino-esp32 3.3.13: 809 KB. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
 
 ## Imprimir
 
