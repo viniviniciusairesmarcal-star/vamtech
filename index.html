@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAMTECH, projeto v0.4</title>
+<meta name="claude:search" content="Projeto completo de um óculos com telinha (HUD) impresso em 3D. Traz o modelo 3D que gira e explode em peças, o caminho da luz até o olho, a ligação elétrica, a lista de compras, a ordem de montagem e os testes de bancada. Visual de estúdio claro, óculos preto e detalhes em ciano, como a página de um produto.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0d1216);--ink:light-dark(#0e1418,#e9f0f4);--soft:light-dark(#4b5a65,#9fb0bb);--line:light-dark(#c8d3da,#27323a);--acc:light-dark(#00708f,#2cc4e6);--deep:#10181d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oxanium,"IBM Plex Sans",sans-serif;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(25px,4.4vw,34px);margin-bottom:12px}h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:66ch}a{color:var(--acc)}img{display:block;width:100%;height:auto}
+.w{max-width:1200px;margin:0 auto;padding:0 18px}
+.top{background:radial-gradient(90% 120% at 55% 45%,#e6edf1,#a9b9c4 78%);color:#0e1418}
+.top .w{padding-top:22px}.top p{color:#26343d;margin:8px 0 0}
+#v{display:block;width:100%;height:min(58vh,560px);touch-action:pan-y;cursor:grab;outline-offset:-4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:0 0 18px}
+.ctl label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+input[type=range]{width:190px;accent-color:#00708f}
+button,.b{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border:1.5px solid #0e1418;background:transparent;color:#0e1418;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button[aria-pressed=true]{background:#0e1418;color:#fff}
+:focus-visible{outline:3px solid #00a5cf}
+#msg{font-size:14px;color:#26343d}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-bottom:1px solid var(--line)}
+.k div{padding:20px 18px 20px 0}.k b{display:block;font:700 34px/1 Oxanium,sans-serif;color:var(--acc);margin-bottom:6px}.k span{color:var(--soft);font-size:15px;display:block;max-width:30ch}
+section,section.w{padding-top:46px;padding-bottom:46px}
+.g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:34px;align-items:start}
+.g.r{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media(max-width:860px){.g,.g.r{grid-template-columns:minmax(0,1fr)}}
+.dk{background:var(--deep);color:#e9f0f4}.dk p,.dk figcaption,.dk .s{color:#a9bac5}.dk a{color:#2cc4e6}
+figure{margin:0}figcaption,.s{font-size:14px;color:var(--soft);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--soft)}.n{text-align:right;white-space:nowrap;padding-right:0}
+.dk ol.p li::before{color:#2cc4e6}.dk th,.dk td{border-color:#2b3942}
+ol.p{margin:0;padding:0;list-style:none;counter-reset:a}ol.p li{counter-increment:a;padding:0 0 16px 46px;position:relative}ol.p li::before{content:counter(a);position:absolute;left:0;top:-2px;font:700 26px/1 Oxanium,sans-serif;color:var(--acc)}
+ul{margin:0;padding-left:20px}li{margin-bottom:7px}ol.p li{margin:0}
+svg{max-width:100%;height:auto;display:block}
+.sc{overflow-x:auto}.sc svg{min-width:640px}
+@media(max-width:600px){#v{height:46vh}table{font-size:14px}.k b{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="w">
+  <h1>VAMTECH v0.4</h1>
+  <p>Arraste para girar. Afaste as peças para ver como tudo se encaixa.</p>
+  <canvas id="v" tabindex="0" aria-label="Modelo 3D do óculos VAMTECH. Setas do teclado giram."></canvas>
+  <div class="ctl"><label for="ex">Separar peças <input type="range" id="ex" min="0" max="100" value="0"></label>
+  <button id="gh" type="button" aria-pressed="false">Ver por dentro</button><button id="lz" type="button" aria-pressed="false">Mostrar a luz</button><span id="msg" role="status">Carregando o modelo…</span></div>
+</div></div>
+<div class="w k">
+  <div><b>100%</b><span>dos pontos da telinha chegam à pupila, na simulação com o plástico no caminho</span></div>
+  <div><b>145 mm</b><span>de largura, como um óculos grande. Hastes de 5 mm no meio</span></div>
+  <div><b>15 encaixes</b><span>simulados peça por peça: tudo entra no lugar sem bater</span></div>
+  <div><b>6 h, 54 g</b><span>de impressão em PETG, calculadas num fatiador</span></div>
+</div>
+
+<section class="w"><div class="g r">
+  <figure><img src="docs/img/7_luz.jpg" alt="Frente transparente: a luz sai da telinha no canto, bate no espelho, desce pela lente e reflete na placa em direção ao olho"><figcaption>A frente ficou transparente só nesta imagem. O traço ciano é o caminho da luz.</figcaption></figure>
+  <div><h2>A imagem agora aponta para o seu olho</h2>
+  <p>Na v0.3 a luz saía reta para trás e passava por cima da pupila. Só uns 21% da imagem apareceriam, bem fracos. A v0.4 inclina a óptica 8°, junto com a curva da frente, e gira a placa até a luz mirar a pupila.</p>
+  <p>Também saiu um espelho: menos peça, imagem mais clara e sem precisar inverter o texto.</p>
+  <table><tr><th>O óculos está</th><th class="n">Imagem que você vê</th></tr><tr><td>no lugar certo</td><td class="n">100%</td></tr><tr><td>1 mm fora</td><td class="n">98–100%</td></tr><tr><td>2 mm fora</td><td class="n">86–93%, bordas escuras</td></tr><tr><td>3 mm fora</td><td class="n">65–82%, bordas somem</td></tr></table>
+  <p class="s">Média da luz que entra numa pupila de 3 mm. A imagem tem 18° × 9° e aparece a uns 1,5 m, 8° para a direita e 12° para cima.</p></div>
+</div></section>
+
+<section class="dk"><div class="w">
+  <h2>Ligação elétrica</h2>
+  <p>Oito ligações saem da placa XIAO. A tela e o sensor de movimento dividem os mesmos dois fios de dados.</p>
+  <div class="sc"><svg viewBox="0 0 900 400" role="img" aria-label="A placa XIAO liga a tela e o sensor pelos pinos D4 e D5, os botões em D3 e D2, mede a bateria em D1 por dois resistores, e recebe a bateria pela chave no pino BAT+" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="currentColor">
+<g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="350" y="50" width="200" height="320"/><rect x="690" y="50" width="180" height="104"/><rect x="690" y="222" width="180" height="104"/><rect x="30" y="58" width="150" height="46"/><rect x="30" y="138" width="150" height="46"/><rect x="30" y="296" width="130" height="66"/><rect x="190" y="300" width="70" height="32"/><rect x="186" y="224" width="58" height="22"/><rect x="291" y="256" width="22" height="42"/></g>
+<g font-weight="600" font-size="15" text-anchor="middle"><text x="450" y="34">XIAO ESP32-C3 (haste direita)</text><text x="780" y="38">Tela OLED 0,49"</text><text x="780" y="210">Sensor BMI160</text><text x="105" y="86">Botão direito</text><text x="105" y="166">Botão esquerdo</text><text x="95" y="325">Bateria</text></g>
+<g text-anchor="middle"><text x="95" y="345">LiPo 3,7 V</text><text x="225" y="320">chave</text><text x="215" y="239">220 k</text></g><text x="320" y="281" font-size="12">220 k</text>
+<text x="360" y="85">D3</text><text x="360" y="165">D2</text><text x="360" y="239">D1</text><text x="360" y="320">BAT +</text><text x="360" y="353">BAT −</text>
+<g text-anchor="end"><text x="540" y="79">3V3</text><text x="540" y="101">D5 (SCL)</text><text x="540" y="123">D4 (SDA)</text><text x="540" y="145">GND</text></g>
+<text x="700" y="79">VCC</text><text x="700" y="101">SCL</text><text x="700" y="123">SDA</text><text x="700" y="145">GND</text><text x="700" y="251">VIN e SA0</text><text x="700" y="273">SCL</text><text x="700" y="295">SDA</text><text x="700" y="317">GND</text>
+<g fill="none" stroke-width="2.4"><path stroke="#ff7a6b" d="M550 75H690M670 75V247H690"/><path stroke="#ffd166" d="M550 97H690M650 97V269H690"/><path stroke="#2cc4e6" d="M550 119H690M630 119V291H690"/><path stroke="#8b9ba6" d="M550 141H690M610 141V313H690"/>
+<path stroke="#2cc4e6" d="M180 81H350M180 161H350"/><path stroke="#ffd166" d="M244 235H350M302 235V256"/><path stroke="#ff7a6b" d="M160 316H190M260 316H350M302 298V316"/><path stroke="#8b9ba6" d="M160 349H350M186 235H160V238"/><path stroke="#8b9ba6" d="M105 104V116M94 116H116M98 121H112M102 126H108"/><path stroke="#8b9ba6" d="M105 184V196M94 196H116M98 201H112M102 206H108"/><path stroke="#8b9ba6" d="M160 238V250M149 250H171M153 255H167M157 260H163"/></g>
+<circle cx="670" cy="75" r="4" fill="#ff7a6b"/><circle cx="650" cy="97" r="4" fill="#ffd166"/><circle cx="630" cy="119" r="4" fill="#2cc4e6"/><circle cx="610" cy="141" r="4" fill="#8b9ba6"/><circle cx="302" cy="235" r="4" fill="#ffd166"/><circle cx="302" cy="316" r="4" fill="#ff7a6b"/>
+</svg></div>
+  <p class="s">Vermelho é energia e cinza é terra. As bolinhas marcam onde os fios se juntam; cruzamento sem bolinha não encosta. Os símbolos de terra (três riscos) vão todos ao GND da XIAO.</p>
+  <div class="g" style="margin-top:26px">
+    <div class="sc"><table id="pin"><tr><th>Pino</th><th>Vai para</th></tr></table></div>
+    <div><h3>Fios que cruzam a testa</h3><p>Só 3 passam de um lado para o outro, pela canaleta atrás da barra: positivo da bateria (depois da chave), terra e botão esquerdo. Use fio 30 AWG flexível.</p>
+    <h3>Cuidados com a bateria</h3><p>Compre com placa de proteção. Confira o positivo antes de soldar: ligar invertido queima a placa. Não fure, não aperte e não deixe carregando no rosto. Para carregar pelo USB-C, a chave precisa estar ligada.</p></div>
+  </div>
+</div></section>
+
+<section class="w"><div class="g">
+  <div><h2>Lista de compras</h2><p>Os preços são estimativas minhas, ainda sem conferir num carrinho. As medidas são o que cabe no modelo: confira no anúncio antes de comprar.</p>
+  <p>Passa dos R$ 100. Para chegar perto, use retalho de espelho e acrílico, e reaproveite fios e parafusos.</p></div>
+  <div class="sc"><table><thead><tr><th>Peça</th><th>Medida que cabe</th><th class="n">R$</th></tr></thead><tbody id="bom"></tbody></table></div>
+</div></section>
+
+<section class="w" style="padding-top:0"><div class="g r">
+  <figure><img src="docs/img/8_explodido.jpg" alt="Todas as peças do óculos separadas"><figcaption>12 peças impressas. As 2 capinhas dos botões vão em filamento ciano.</figcaption></figure>
+  <div><h2>Ordem de montagem</h2><ol class="p" id="mon"></ol></div>
+</div></section>
+
+<section class="dk"><div class="w g">
+  <div><h2>Teste na mesa antes de colar</h2><p>Cada teste custa pouco e evita perder uma peça cara. Só passe para o próximo quando o anterior der certo.</p></div>
+  <ol class="p" id="tst"></ol>
+</div></section>
+
+<section class="w"><div class="g">
+  <h2>O que o papel ainda não garante</h2>
+  <ul>
+    <li><b>Seu rosto.</b> Usei 64 mm entre as pupilas. A folga é de 2 mm, então essa medida muda o modelo.</li>
+    <li><b>As peças reais.</b> A telinha varia de vendedor para vendedor. Meça com paquímetro antes de imprimir a frente.</li>
+    <li><b>O sol.</b> A telinha é fraca. Dentro de casa deve dar para ler; em sol forte, não conte com isso.</li>
+    <li><b>A seta fixa no espaço.</b> O sensor segura a direção por alguns segundos e vai escorregando, porque não tem bússola. O celular corrige.</li>
+    <li><b>Bateria.</b> Cerca de 5 horas pela conta (200 mAh, uns 35 mA). Só medindo para saber.</li>
+    <li><b>Conforto e peso.</b> Deve ficar perto de 60 g. As hastes não dobram nesta versão.</li>
+    <li><b>Trânsito.</b> Não use andando na rua ou dirigindo: a placa cobre parte da visão do olho direito.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+  const T = (id, rows, f) => { document.getElementById(id).insertAdjacentHTML('beforeend', rows.map(f).join('')); };
+  T('pin', [['3V3', 'VCC da tela, VIN e SA0 do sensor'], ['GND', 'tela, sensor, os 2 botões, bateria −'], ['D4 (GPIO6)', 'SDA da tela e do sensor'], ['D5 (GPIO7)', 'SCL da tela e do sensor'], ['D2 (GPIO4)', 'botão esquerdo, o outro lado no GND'], ['D3 (GPIO5)', 'botão direito, o outro lado no GND'], ['D1 (GPIO3)', '220 k até o + da bateria e 220 k até o GND'], ['BAT + / −', 'bateria, com a chave no positivo']], r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`);
+  T('bom', [['Seeed XIAO ESP32-C3', '21 × 17,8 mm, já carrega a bateria', '35–55'], ['OLED 0,49" 64×32 I2C', 'até 16 × 15 mm', '14–28'], ['Sensor BMI160 (GY-BMI160)', 'até 18 × 13 mm, sem pinos', '10–20'], ['Lente plano-convexa', 'Ø 12 mm, foco 35 mm, até 2,8 mm', '14–35'], ['Bateria LiPo com proteção', '4 × 20 × 30 mm, cerca de 200 mAh', '14–28'], ['Espelho', '17 × 8,4 × 1 mm (de 1ª superfície é melhor)', '0–15'], ['Acrílico com película de HUD', '13,8 × 11,2 × 1 mm', '10–25'], ['2 botões 6 × 6 × 5 e 1 chave SS12D00', 'mais 2 resistores de 220 k', '6–12'], ['Fio 30 AWG e 2 parafusos M2 × 6', 'autoatarraxantes', '15–25'], ['<b>Total</b>', '', '<b>118–243</b>']], r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`);
+  const P = r => `<li><h3>${r[0]}</h3><p>${r[1]}</p></li>`;
+  T('mon', [['Espelho', 'Entra por trás da barra, na ranhura a 45°, com o lado espelhado para baixo e para fora.'], ['Tela', 'Solde os 4 fios. Entra por baixo do canto direito e depois desliza até encostar no canal.'], ['Lente e placa', 'A lente cai no pod por cima. A placa sobe pela ranhura, por trás. Encaixe o pod sob a barra com 2 pedaços de filamento, sem cola ainda.'], ['Fios', 'Deite os 3 fios na canaleta da barra e passe tudo pelas linguetas.'], ['Hastes', 'Empurre até encostar e prenda cada uma com um parafuso M2 pelo lado de dentro.'], ['Botões', 'Primeiro a capinha ciano, depois o botão, depois a tampinha.'], ['Pontas', 'Direita: sensor e XIAO, com o USB para o fim. Esquerda: bateria e chave. Feche as tampas.'], ['Foco e cola', 'Deslize a tela até o texto ficar nítido, ajuste o pod olhando a imagem inteira, e só então cole.']], P);
+  T('tst', [['Tela acende', 'XIAO e OLED na mesa, com o firmware gravado. Deve aparecer "ABRA O APP".'], ['Celular conversa', 'App aberto no Chrome do Android, "Conectar óculos", e os dois botões respondem.'], ['Lente dá foco', 'Segure a lente a 34 mm da tela e olhe por ela. O texto precisa ficar nítido.'], ['Imprima a frente e o pod', 'Monte só a óptica e olhe. Se a imagem estiver inteira, imprima o resto.'], ['Bateria', 'Meça a tensão e a polaridade antes de ligar. Depois veja quanto dura de verdade.']], P);
+}
+</script>
+<script type="module">
+const $ = i => document.getElementById(i), msg = t => { $('msg').textContent = t; };
+try {
+  const T = await import('three'), { OrbitControls } = await import('three/addons/controls/OrbitControls.js'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const c = $('v'), r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .95;
+  const s = new T.Scene(), cam = new T.PerspectiveCamera(26, 2, 10, 3000); s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .03).texture; s.environmentIntensity = 1.05;
+  const k = new T.DirectionalLight(0xffffff, 2.2); k.position.set(120, 300, 200); s.add(k);
+  const o = new OrbitControls(cam, c); o.enablePan = false; o.enableZoom = false; o.enableDamping = true; o.target.set(0, 0, 66);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; o.autoRotate = !calm; o.autoRotateSpeed = .7; c.addEventListener('pointerdown', () => { o.autoRotate = false; });
+  const R = { haste_direita: [22, 0, 40], haste_esquerda: [-22, 0, 40], tinta_d: [22, 0, 40], tinta_e: [-22, 0, 40], xiao: [0, 0, 40], xiao_usb: [0, 0, 40], xiao_chip: [0, 0, 40], imu: [0, 0, 40], imu_chip: [0, 0, 40], bateria: [0, 0, 40], chave: [0, 0, 40], tact_d: [6, 0, 40], tact_e: [-6, 0, 40], tampa_ponta_direita: [-18, 0, 40], tampa_ponta_esquerda: [18, 0, 40], tampa_botao_direita: [-8, 0, 40], tampa_botao_esquerda: [8, 0, 40], botao_direito: [22, 18, 40], botao_esquerdo: [-22, 18, 40], tampa_canto_direita: [0, -40, 0], tampa_canto_esquerda: [0, -18, 0], oled_placa: [0, -24, 0], oled_vidro: [0, -24, 0], oled_tela: [0, -24, 0], pod_hud: [0, -22, 0], lente: [0, -10, 0], placa_combinadora: [0, -34, 0], espelho: [0, 0, 26] };
+  const g = await new Promise((ok, no) => new GLTFLoader().load('docs/vamtech.glb', ok, e => msg('Carregando o modelo… ' + Math.round(e.loaded / 66e3) + '%'), no));
+  const M = {}, shell = ['frente', 'pod_hud', 'haste_direita', 'haste_esquerda', 'tampa_ponta_direita', 'tampa_ponta_esquerda', 'tampa_botao_direita', 'tampa_botao_esquerda', 'tampa_canto_direita', 'tampa_canto_esquerda'];
+  g.scene.traverse(m => { if (m.isMesh) { M[m.name] = m; m.userData.mat = m.material; m.frustumCulled = false; } }); s.add(g.scene);
+  const ghost = new T.MeshStandardMaterial({ color: 0x1b2a33, transparent: true, opacity: .2, depthWrite: false, roughness: .4 });
+  const L = await (await fetch('docs/luz.json')).json(), V = a => new T.Vector3(...a), pts = [V(L.O), V(L.M), V(L.P), V(L.P).lerp(V(L.C), .55)], beam = new T.Group(); beam.visible = false;
+  for (let i = 0; i < 3; i++) { const d = pts[i + 1].clone().sub(pts[i]), t = new T.Mesh(new T.CylinderGeometry(.45, .45, d.length(), 10), new T.MeshBasicMaterial({ color: 0x00b4e0 })); t.position.copy(pts[i]).addScaledVector(d, .5); t.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); beam.add(t); } s.add(beam);
+  const view = (x, y, z) => { cam.position.set(x, y, z); o.update(); };
+  const explode = () => { const e = $('ex').value / 100; for (const n in R) if (M[n]) M[n].position.set(...R[n].map(v => v * e)); };
+  let ex0 = 0; const zoom = () => { const e = $('ex').value / 100, k = (1 + .28 * e) / (1 + .28 * ex0); ex0 = e; cam.position.sub(o.target).multiplyScalar(k).add(o.target); };
+  const inside = on => { shell.forEach(n => { if (M[n]) M[n].material = on ? ghost : M[n].userData.mat; }); $('gh').setAttribute('aria-pressed', on); };
+  $('ex').addEventListener('input', () => { explode(); if (!beam.visible) zoom(); }); $('gh').addEventListener('click', () => inside($('gh').getAttribute('aria-pressed') !== 'true'));
+  $('lz').addEventListener('click', () => { beam.visible = !beam.visible; $('lz').setAttribute('aria-pressed', beam.visible); if (beam.visible) { inside(true); $('ex').value = 0; ex0 = 0; explode(); o.autoRotate = false; o.target.set(48, 12, 4); view(-60, 110, 200); } else { inside(false); o.target.set(0, 0, 66); fit(); } });
+  c.addEventListener('keydown', e => { const a = { ArrowLeft: -.12, ArrowRight: .12 }[e.key]; if (a) { e.preventDefault(); o.autoRotate = false; cam.position.sub(o.target).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(o.target); } });
+  const fit = () => { const a = c.clientWidth / c.clientHeight, d = Math.max(330, 470 / a)*(1 + .28 * $('ex').value / 100); const u = new T.Vector3(.52, .3, -.8).normalize().multiplyScalar(d * 1.15); view(u.x, u.y, 66 + u.z); };
+  const size = () => { r.setSize(c.clientWidth, c.clientHeight, false); cam.aspect = c.clientWidth / c.clientHeight; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(c); size(); fit(); msg('');
+  r.setAnimationLoop(() => { o.update(); r.render(s, cam); }); window.__pronto = 1;
+} catch (e) { msg('O modelo 3D não abriu neste navegador. As imagens abaixo mostram as mesmas peças.'); console.error(e); }
+</script>
+</body>
+</html>

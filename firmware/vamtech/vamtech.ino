@@ -1,0 +1,148 @@
+// VAMTECH v1 - firmware do óculos. Placa: Seeed XIAO ESP32-C3 (Arduino-ESP32 3.x). Biblioteca: U8g2.
+// O celular manda o que mostrar; o óculos avisa os botões. Protocolo: docs/protocolo.md
+#include <Wire.h>
+#include <U8g2lib.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+
+// ---------- ligações (docs/ligacoes.md) ----------
+const int PIN_BAT = D1;            // GPIO3: divisor 220k + 220k da bateria
+const int PIN_L = D2, PIN_R = D3;  // GPIO4 e GPIO5: botões para GND (acordam do sono profundo)
+const uint8_t IMU = 0x69;          // BMI160 (0x68 se SA0 estiver em GND)
+
+// Se a imagem sair de ponta-cabeça no teste de bancada, troque U8G2_R0 por U8G2_R2.
+U8G2_SSD1306_64X32_1F_F_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE, SCL, SDA);
+
+#define SVC "7a6d0001-5641-4d54-8543-480000000001"
+#define RX  "7a6d0002-5641-4d54-8543-480000000001"
+#define TX  "7a6d0003-5641-4d54-8543-480000000001"
+BLECharacteristic *tx;
+volatile bool ligado = false, novo = false;
+portMUX_TYPE trava = portMUX_INITIALIZER_UNLOCKED;
+char caixa[200];                   // última mensagem recebida
+
+String linhas[4]; int nLinhas = 0;
+bool seta = false, acesa = true, temIMU = false;
+float grau = 0, bias = 0;          // direção da seta em relação à cabeça; erro do giroscópio parado
+uint32_t tMsg = 0, tQuadro = 0, tBat = 0, tVivo = 0, tIMU = 0;
+const uint32_t APAGA = 12000, DORME = 180000;
+
+class Recebe : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) override {
+    String v = c->getValue();
+    portENTER_CRITICAL(&trava);
+    size_t n = min((size_t)v.length(), sizeof(caixa) - 1);
+    memcpy(caixa, v.c_str(), n); caixa[n] = 0; novo = true;
+    portEXIT_CRITICAL(&trava);
+  }
+};
+class Conexao : public BLEServerCallbacks {
+  void onConnect(BLEServer *) override { ligado = true; tBat = 0; }
+  void onDisconnect(BLEServer *) override { ligado = false; tVivo = millis(); BLEDevice::startAdvertising(); }
+};
+void avisa(const String &s) { if (ligado) { tx->setValue(s); tx->notify(); } }
+
+// ---------- IMU: mantém a seta "presa no espaço" entre um aviso e outro do celular ----------
+void imuW(uint8_t r, uint8_t v) { Wire.beginTransmission(IMU); Wire.write(r); Wire.write(v); Wire.endTransmission(); }
+bool imuR(uint8_t r, uint8_t *b, int n) {
+  Wire.beginTransmission(IMU); Wire.write(r);
+  if (Wire.endTransmission(false) || Wire.requestFrom((int)IMU, n) != n) return false;
+  for (int i = 0; i < n; i++) b[i] = Wire.read();
+  return true;
+}
+// giro em torno da vertical (graus/s, + = virar para a esquerda). Usa a gravidade, então a posição da plaquinha não importa.
+bool giroVertical(float &w) {
+  uint8_t b[12]; if (!imuR(0x0C, b, 12)) return false;
+  float v[6], g = 0; for (int i = 0; i < 6; i++) v[i] = (int16_t)(b[2 * i] | b[2 * i + 1] << 8);
+  for (int i = 3; i < 6; i++) g += v[i] * v[i];
+  g = sqrtf(g); if (g < 1000) return false;
+  w = (v[0] * v[3] + v[1] * v[4] + v[2] * v[5]) / g / 16.4f;     // escala padrão ±2000 °/s
+  return true;
+}
+void iniciaIMU() {
+  uint8_t id = 0; if (!imuR(0x00, &id, 1) || id != 0xD1) return;
+  imuW(0x7E, 0x11); delay(5); imuW(0x7E, 0x15); delay(90);
+  float s = 0, w; int n = 0;
+  for (int i = 0; i < 60; i++) { if (giroVertical(w)) { s += w; n++; } delay(5); }
+  if (n > 40) { bias = s / n; temIMU = fabsf(bias) < 6; }         // deixe o óculos parado ao ligar
+}
+
+// ---------- tela ----------
+void desenhaSeta(float a) {
+  static const int8_t P[7][2] = {{0,-13},{9,-2},{3,-2},{3,12},{-3,12},{-3,-2},{-9,-2}};
+  float s = sinf(a * DEG_TO_RAD), c = cosf(a * DEG_TO_RAD); int x[7], y[7];
+  for (int i = 0; i < 7; i++) { x[i] = 13 + lroundf(P[i][0] * c - P[i][1] * s); y[i] = 16 + lroundf(P[i][0] * s + P[i][1] * c); }
+  tela.drawTriangle(x[0], y[0], x[1], y[1], x[6], y[6]);
+  tela.drawTriangle(x[2], y[2], x[3], y[3], x[4], y[4]);
+  tela.drawTriangle(x[2], y[2], x[4], y[4], x[5], y[5]);
+}
+void desenha() {
+  tela.clearBuffer(); tela.setFont(u8g2_font_5x7_tf); tela.setFontPosTop();
+  int x0 = seta ? 28 : 0, w = 64 - x0, top = (32 - nLinhas * 8) / 2;
+  tela.setClipWindow(x0, 0, 63, 31);
+  for (int i = 0; i < nLinhas; i++) {
+    int tw = tela.getUTF8Width(linhas[i].c_str()), y = top + i * 8;
+    if (tw <= w) tela.drawUTF8(x0 + (w - tw) / 2, y, linhas[i].c_str());
+    else { int p = ((millis() - tMsg) / 45) % (tw + 14); tela.drawUTF8(x0 + 2 - p, y, linhas[i].c_str()); tela.drawUTF8(x0 + 2 - p + tw + 14, y, linhas[i].c_str()); }
+  }
+  tela.setMaxClipWindow();
+  if (seta) desenhaSeta(grau);
+  tela.sendBuffer();
+}
+void acende(bool on) { if (on != acesa) { acesa = on; tela.setPowerSave(!on); } }
+void mostra(const char *m) {                                      // T|l1|l2..  A|graus|l1|l2..  C
+  char b[200]; strlcpy(b, m, sizeof b); nLinhas = 0; tMsg = millis();
+  if (b[0] == 'C') { seta = false; acende(false); return; }
+  if ((b[0] != 'T' && b[0] != 'A') || b[1] != '|') return;
+  seta = b[0] == 'A'; bool ang = seta; char *sv, *p = strtok_r(b + 2, "|", &sv);
+  while (p) { if (ang) { grau = atof(p); ang = false; } else if (nLinhas < 4) linhas[nLinhas++] = p; p = strtok_r(nullptr, "|", &sv); }
+  acende(true); desenha();
+}
+
+// ---------- botões, bateria, energia ----------
+bool apertou(int pin, bool &ant, uint32_t &t) {
+  bool a = digitalRead(pin) == LOW; bool r = false;
+  if (a != ant && millis() - t > 30) { ant = a; t = millis(); r = a; }
+  return r;
+}
+int bateria() {
+  uint32_t mv = 0; for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BAT);
+  return constrain(map(mv / 8, 3400, 4150, 0, 100), 0, 100);      // /16 leituras x2 do divisor
+}
+void dorme() {
+  acende(false); if (temIMU) { imuW(0x7E, 0x14); imuW(0x7E, 0x10); }
+  esp_deep_sleep_enable_gpio_wakeup((1ULL << PIN_L) | (1ULL << PIN_R), ESP_GPIO_WAKEUP_GPIO_LOW);
+  while (digitalRead(PIN_L) == LOW || digitalRead(PIN_R) == LOW) delay(10);
+  esp_deep_sleep_start();
+}
+
+void setup() {
+  setCpuFrequencyMhz(80);
+  pinMode(PIN_L, INPUT_PULLUP); pinMode(PIN_R, INPUT_PULLUP);
+  Wire.begin(SDA, SCL); tela.setBusClock(400000); tela.begin(); tela.setContrast(255);
+  mostra("T|VAMTECH|LIGANDO"); iniciaIMU();
+  BLEDevice::init("VAMTECH"); BLEDevice::setMTU(185);
+  BLEServer *s = BLEDevice::createServer(); s->setCallbacks(new Conexao());
+  BLEService *v = s->createService(SVC);
+  tx = v->createCharacteristic(TX, BLECharacteristic::PROPERTY_NOTIFY);
+  v->createCharacteristic(RX, BLECharacteristic::PROPERTY_WRITE)->setCallbacks(new Recebe());
+  v->start(); BLEAdvertising *a = BLEDevice::getAdvertising(); a->addServiceUUID(SVC); a->setScanResponse(true); BLEDevice::startAdvertising();
+  mostra(temIMU ? "T|ABRA O APP" : "T|ABRA O APP|SEM IMU"); tVivo = millis();
+}
+
+void loop() {
+  static bool aL = false, aR = false; static uint32_t tL = 0, tR = 0; uint32_t t = millis();
+  if (novo) { char m[200]; portENTER_CRITICAL(&trava); strlcpy(m, caixa, sizeof m); novo = false; portEXIT_CRITICAL(&trava); mostra(m); }
+  if (apertou(PIN_L, aL, tL)) { tVivo = t; if (ligado) avisa("B|L"); else mostra("T|ABRA O APP"); }
+  if (apertou(PIN_R, aR, tR)) { tVivo = t; if (ligado) avisa("B|R"); else mostra("T|ABRA O APP"); }
+  if (temIMU && t - tIMU >= 10) {
+    float w, dt = (t - tIMU) / 1000.0f; tIMU = t;
+    if (dt < .2f && giroVertical(w)) { w -= bias; if (fabsf(w) > .4f) grau = fmodf(grau + w * dt + 360, 360); }
+  }
+  if (acesa && t - tQuadro > 50) { tQuadro = t; desenha(); }
+  if (acesa && !seta && t - tMsg > APAGA) acende(false);          // economia: apaga sozinha
+  if (ligado && (!tBat || t - tBat > 60000)) { tBat = t; avisa("V|" + String(bateria())); }
+  if (!ligado && t - tVivo > DORME) dorme();
+  delay(acesa ? 4 : 15);
+}

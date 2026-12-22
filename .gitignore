@@ -1,0 +1,7 @@
+malha/
+stl/
+!3d/stl/
+*.blend1
+render_*.png
+__pycache__/
+.DS_Store

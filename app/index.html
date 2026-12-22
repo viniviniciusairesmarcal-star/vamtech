@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAMTECH assistente</title>
+<meta name="claude:search" content="Assistente de voz VAMTECH para celular: você diz VAMTECH e um comando (cálculos, horário, GPS ou clima) e ele responde em voz e numa prévia da telinha de 64×32 pixels de um óculos com HUD. Tela escura com detalhes em ciano, botão grande de microfone, campo para digitar e exemplos de comandos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090c;--band:#10141a;--line:#232a33;--ink:#eef3f6;--soft:#9fabb5;--cyan:#22c7e8;--deep:#03222b;--warn:#ffb454}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+header{max-width:560px;margin:0 auto;padding:16px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:700 26px/1 "Space Grotesk",sans-serif;letter-spacing:.06em}
+.brand b{color:var(--cyan);font-weight:700}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);text-align:right}
+.dot{width:10px;height:10px;border-radius:50%;background:#3a444f;flex:none}
+.status.on .dot{background:var(--cyan);box-shadow:0 0 0 4px rgba(34,199,232,.18)}
+.status.busy .dot{background:var(--warn)}
+.hudbox{margin-top:10px;padding:14px;border-radius:18px;background:#000;border:1px solid var(--line)}
+#hud{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;
+  background:#000;filter:drop-shadow(0 0 6px rgba(34,199,232,.45))}
+.cap{margin:8px 2px 0;font-size:13px;color:var(--soft)}
+.heard{margin:18px 0 4px;color:var(--soft);font-size:15px;min-height:22px}
+.reply{margin:0;font:600 21px/1.3 "Space Grotesk",Inter,sans-serif;min-height:56px}
+.extra{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.extra a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--deep);color:var(--cyan);text-decoration:none;font-weight:600;border:1px solid #0f5566}
+.src{font-size:13px;color:var(--soft);margin:6px 0 0}
+.src a{color:var(--cyan)}
+.mic{margin:22px auto 0;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;border-radius:18px;border:0;
+  background:var(--cyan);color:#001318;font:700 19px "Space Grotesk",sans-serif;cursor:pointer}
+.mic svg{width:26px;height:26px}
+.mic[aria-pressed="true"]{background:#0c2f39;color:var(--cyan);box-shadow:inset 0 0 0 2px var(--cyan)}
+.mic:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.duo{display:flex;gap:8px;margin-top:10px}.duo button{flex:1}
+#ble.on{color:var(--cyan);border-color:#0f5566;background:var(--deep)}
+.hint{font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
+form{display:flex;gap:8px;margin-top:18px}
+input[type=text]{flex:1;font:16px Inter,sans-serif;color:var(--ink);background:var(--band);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px}
+button{font:600 16px Inter,sans-serif;color:var(--ink);background:#1a2129;border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;font-size:14px;border-radius:22px;background:var(--band)}
+details{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--band)}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;min-height:48px}
+.cfg{padding:0 16px 16px;display:grid;gap:12px}
+.cfg label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+.cfg .sw{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.cfg .sw input{width:22px;height:22px;accent-color:var(--cyan)}
+.small{font-size:13px;color:var(--soft);margin:0}
+h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{padding:10px 12px;border-radius:12px;background:var(--band);font-size:14px}
+.log li span{display:block;color:var(--soft);font-size:13px}
+.help{margin:0;padding-left:18px;color:var(--soft);font-size:14px}
+.help li{margin-bottom:4px}
+.help b{color:var(--ink)}
+.cred{margin-top:24px}.cred a{color:var(--cyan)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">VAM<b>TECH</b></div>
+  <div class="status" id="status" role="status"><span class="dot"></span><span id="statusTxt">Pronto</span></div>
+</header>
+<main>
+  <div class="hudbox">
+    <canvas id="hud" width="64" height="32" aria-label="Prévia da telinha do óculos"></canvas>
+    <p class="cap">Prévia da telinha do óculos (OLED 64×32, ciano)</p>
+  </div>
+
+  <p class="heard" id="heard">Diga "VAMTECH" e depois o comando.</p>
+  <p class="reply" id="reply">Exemplo: "VAMTECH, quanto é 15% de 80?"</p>
+  <div class="extra" id="extra"></div>
+
+  <button class="mic" id="mic" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+    <span id="micTxt">Ativar escuta</span>
+  </button>
+  <div class="duo">
+    <button type="button" id="ptt">Falar agora</button>
+    <button type="button" id="ble" hidden>Conectar óculos</button>
+  </div>
+  <p class="hint" id="micHint">Com a escuta ligada, comece com "VAMTECH". No "Falar agora", diga só o comando, igual ao botão esquerdo do óculos.</p>
+
+  <form id="form" autocomplete="off">
+    <input type="text" id="cmd" placeholder="ou digite: quanto é 12 vezes 8" aria-label="Comando digitado">
+    <button type="submit">Enviar</button>
+  </form>
+  <div class="chips" id="chips"></div>
+
+  <details id="ajustes">
+    <summary>Ajustes</summary>
+    <div class="cfg">
+      <label>Sua cidade (usada no clima quando o GPS não estiver disponível)
+        <input type="text" id="city" placeholder="ex.: Curitiba">
+      </label>
+      <label class="sw"><input type="checkbox" id="voice" checked> Responder em voz</label>
+      <p class="small" id="mode">Verificando o que este aparelho permite…</p>
+    </div>
+  </details>
+
+  <h2>Comandos</h2>
+  <ul class="help">
+    <li><b>Cálculos:</b> "VAMTECH, quanto é 25 vezes 4", "raiz quadrada de 81", "15% de 80", "2 elevado a 10"</li>
+    <li><b>Horário:</b> "VAMTECH, que horas são?", "que dia é hoje?"</li>
+    <li><b>GPS:</b> "VAMTECH, onde estou?", "GPS para a padaria", "parar"</li>
+    <li><b>Clima:</b> "VAMTECH, clima", "vai chover?", "clima em Recife"</li>
+  </ul>
+
+  <h2>Últimos comandos</h2>
+  <ol class="log" id="log"></ol>
+  <p class="small cred">Lugares: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>. Clima: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Ao usar GPS ou clima, sua posição é enviada a esses serviços.</p>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('vamtech.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('vamtech.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const st = { listening: false, want: false, armedUntil: 0, voice: LS.get('voice', true), city: LS.get('city', ''),
+               heading: null, pos: null, nav: null, watch: null, busy: false };
+  $('voice').checked = st.voice; $('city').value = st.city;
+  $('voice').addEventListener('change', e => { st.voice = e.target.checked; LS.set('voice', st.voice); });
+  $('city').addEventListener('change', e => { st.city = e.target.value.trim(); LS.set('city', st.city); });
+
+  /* ---------------- telinha 64x32 ---------------- */
+  /* ---------------- óculos por Bluetooth (protocolo em docs/protocolo.md) ---------------- */
+  const BLE = { svc: '7a6d0001-5641-4d54-8543-480000000001', rx: '7a6d0002-5641-4d54-8543-480000000001', tx: '7a6d0003-5641-4d54-8543-480000000001' };
+  let glass = null, rxCh = null, outMsg = '', sentMsg = '', sending = false, hudOn = true;
+  const clean = s => String(s).replace(/[|\n]/g, ' ').slice(0, 60);
+  function frame() {
+    if (!hudOn) return 'C';
+    const l = hudLines.map(clean).join('|');
+    return hudArrow === null ? 'T|' + l : 'A|' + Math.round(((hudArrow % 360) + 360) % 360) + '|' + l;
+  }
+  async function sendHud() {
+    outMsg = frame();
+    if (!rxCh || sending || outMsg === sentMsg) return;
+    sending = true;
+    try {
+      while (rxCh && outMsg !== sentMsg) { const m = outMsg; await rxCh.writeValueWithResponse(new TextEncoder().encode(m)); sentMsg = m; }
+    } catch (e) {}
+    sending = false;
+  }
+  function glassSays(t) {
+    const [k, v] = t.split('|');
+    if (k === 'B' && v === 'L') talkNow();
+    else if (k === 'B' && v === 'R') { hudOn = !hudOn; if (hudOn && !st.nav) run('que horas sao', 'botão direito: HUD'); else sendHud(); }
+    else if (k === 'V') bleLabel('Óculos ' + v + '%');
+  }
+  function bleLabel(t) { $('ble').textContent = t; $('ble').classList.toggle('on', !!rxCh); }
+  async function connectGlass() {
+    if (rxCh) { glass.gatt.disconnect(); return; }
+    try {
+      glass = await navigator.bluetooth.requestDevice({ filters: [{ services: [BLE.svc] }] });
+      glass.addEventListener('gattserverdisconnected', () => { rxCh = null; sentMsg = ''; bleLabel('Conectar óculos'); });
+      bleLabel('Conectando…');
+      const s = await (await glass.gatt.connect()).getPrimaryService(BLE.svc);
+      const tx = await s.getCharacteristic(BLE.tx);
+      tx.addEventListener('characteristicvaluechanged', e => glassSays(new TextDecoder().decode(e.target.value)));
+      await tx.startNotifications();
+      rxCh = await s.getCharacteristic(BLE.rx); sentMsg = ''; bleLabel('Óculos conectado'); sendHud();
+    } catch (e) { rxCh = null; bleLabel('Conectar óculos'); if (e.name !== 'NotFoundError') setStatus('Não consegui conectar ao óculos.'); }
+  }
+  if (navigator.bluetooth && !window.claude) { $('ble').hidden = false; $('ble').addEventListener('click', connectGlass); }
+
+  const hud = $('hud'), g = hud.getContext('2d');
+  let hudLines = [], hudArrow = null, scroll = 0, anim = 0, last = 0;
+  const hudText = s => norm(s).toUpperCase().replace(/[^A-Z0-9 :.,%+\-*/=°?!()<>]/g, '');
+  function hudShow(lines, arrow) {
+    hudLines = (lines || []).map(hudText).filter(l => l.length).slice(0, 4);
+    hudArrow = (arrow === undefined || arrow === null) ? null : arrow;
+    scroll = 0; drawHud(); sendHud();
+    if (!anim) anim = requestAnimationFrame(tick);
+  }
+  function tick(t) {
+    const dt = last ? (t - last) / 1000 : 0; last = t;
+    g.font = '8px "Press Start 2P", monospace';
+    const w = hudArrow !== null ? 38 : 64;
+    if (hudLines.some(l => g.measureText(l).width > w)) { scroll += dt * 22; drawHud(); anim = requestAnimationFrame(tick); }
+    else { anim = 0; last = 0; }
+  }
+  function drawArrow(deg) {
+    g.save(); g.translate(12, 16); g.rotate(deg * Math.PI / 180);
+    g.beginPath(); g.moveTo(0, -12); g.lineTo(9, -1); g.lineTo(3, -1); g.lineTo(3, 11); g.lineTo(-3, 11); g.lineTo(-3, -1); g.lineTo(-9, -1);
+    g.closePath(); g.fill(); g.restore();
+  }
+  function drawHud() {
+    g.fillStyle = '#000'; g.fillRect(0, 0, 64, 32);
+    g.fillStyle = '#fff'; g.font = '8px "Press Start 2P", monospace'; g.textBaseline = 'top';
+    let x0 = 0, w = 64;
+    if (hudArrow !== null) { drawArrow(hudArrow); x0 = 26; w = 38; }
+    const top = Math.round((32 - hudLines.length * 8) / 2);
+    hudLines.forEach((t, i) => {
+      const tw = g.measureText(t).width, y = top + i * 8;
+      g.save(); g.beginPath(); g.rect(x0, 0, w, 32); g.clip();
+      if (tw <= w) g.fillText(t, x0 + Math.round((w - tw) / 2), y);
+      else { const x = x0 + 2 - Math.round(scroll % (tw + 16)); g.fillText(t, x, y); g.fillText(t, x + tw + 16, y); }
+      g.restore();
+    });
+    const img = g.getImageData(0, 0, 64, 32), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const on = d[i] > 110; d[i] = on ? 34 : 0; d[i + 1] = on ? 199 : 0; d[i + 2] = on ? 232 : 0; d[i + 3] = 255; }
+    g.putImageData(img, 0, 0);
+  }
+  hudShow(['VAMTECH', 'PRONTO']);
+  if (document.fonts && document.fonts.load) document.fonts.load('8px "Press Start 2P"').then(() => drawHud()).catch(() => {});
+
+  /* ---------------- interface ---------------- */
+  function setStatus(t, cls) { $('statusTxt').textContent = t; $('status').className = 'status' + (cls ? ' ' + cls : ''); }
+  function idleStatus() { if (st.listening) setStatus('Ouvindo… diga VAMTECH', 'on'); else setStatus('Pronto'); }
+  function setListening(on) {
+    st.listening = on; $('mic').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('micTxt').textContent = on ? 'Ouvindo… toque para parar' : 'Ativar escuta';
+    if (!st.busy) idleStatus();
+  }
+  function showReply(r) {
+    $('reply').textContent = r.text;
+    const ex = $('extra'); ex.textContent = '';
+    if (r.link && /^https:\/\//.test(r.link.href)) {
+      const a = document.createElement('a'); a.className = 'btn'; a.href = r.link.href; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = r.link.label; ex.appendChild(a);
+    }
+    if (r.sources && r.sources.length) {
+      const p = document.createElement('p'); p.className = 'src'; p.append('Fontes: ');
+      r.sources.slice(0, 3).forEach((s, i) => {
+        if (!/^https?:\/\//.test(s.url)) return;
+        const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = s.title || s.url; if (i) p.append(' · '); p.appendChild(a);
+      });
+      ex.appendChild(p);
+    }
+    hudShow(r.hud || [r.text], r.arrow);
+  }
+  const logItems = [];
+  function addLog(q, a) {
+    logItems.unshift({ q, a, t: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+    logItems.length = Math.min(logItems.length, 8);
+    $('log').textContent = '';
+    logItems.forEach(it => {
+      const li = document.createElement('li'); const s = document.createElement('span');
+      s.textContent = it.t + ' · ' + it.q; li.appendChild(s); li.append(it.a); $('log').appendChild(li);
+    });
+  }
+
+  /* ---------------- voz: saída ---------------- */
+  let ttsCap = null, dict = null, ai = null, aiSearch = false, beepCtx = null;
+  function ptVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = speechSynthesis.getVoices();
+    return vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => updateMode();
+  function say(text) {
+    if (!st.voice || !text) return Promise.resolve();
+    const clean = String(text).replace(/vamtech/ig, '').slice(0, 600);
+    const v = ptVoice();
+    if (v) return new Promise(res => {
+      pauseEars();
+      const u = new SpeechSynthesisUtterance(clean); u.lang = 'pt-BR'; u.voice = v; u.rate = 1.05;
+      u.onend = u.onerror = () => { resumeEars(); res(); };
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    });
+    if (ttsCap && !(dict && st.listening)) return ttsCap.speak(clean, { language: 'pt-BR' }).catch(() => {});
+    return Promise.resolve();
+  }
+  function beep() {
+    try {
+      beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = beepCtx.createOscillator(), v = beepCtx.createGain();
+      o.frequency.value = 1320; v.gain.value = 0.06; o.connect(v); v.connect(beepCtx.destination);
+      o.start(); o.stop(beepCtx.currentTime + 0.09);
+    } catch (e) {}
+  }
+
+  /* ---------------- voz: entrada ---------------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, pausedForTalk = false;
+  function startWeb() {
+    if (!SR) return false;
+    rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i], t = r[0].transcript;
+        if (r.isFinal) heardFinal(t); else heardPartial(t);
+      }
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        st.want = false; setListening(false);
+        setStatus('Microfone bloqueado. Libere o microfone ou use o campo de texto.');
+      }
+    };
+    rec.onend = () => {
+      if (st.want && !pausedForTalk) { try { rec.start(); } catch (e) {} }
+      else if (!st.want) setListening(false);
+    };
+    try { rec.start(); } catch (e) { return false; }
+    return true;
+  }
+  function pauseEars() { if (rec && st.want) { pausedForTalk = true; try { rec.stop(); } catch (e) {} } }
+  function resumeEars() { if (rec && st.want && pausedForTalk) { pausedForTalk = false; try { rec.start(); } catch (e) {} } }
+  function stopEars() {
+    st.want = false; pausedForTalk = false;
+    if (dict) dict.stop().catch(() => {});
+    if (rec) { try { rec.stop(); } catch (e) {} }
+    setListening(false);
+  }
+  function setupDict() {
+    dict.onPartial(({ text }) => heardPartial(text));
+    dict.onFinal(({ text }) => heardFinal(text));
+    dict.onState(({ state, reason }) => {
+      if (state === 'listening') setListening(true);
+      else {
+        st.want = false; setListening(false);
+        if (reason && reason !== 'stopped' && reason !== 'viewer_stopped') setStatus('A escuta parou. Toque para ligar de novo.');
+      }
+    });
+  }
+  $('mic').addEventListener('click', () => {
+    if (st.want || st.listening) { stopEars(); return; }
+    st.want = true; beep();
+    if (dict) {
+      dict.start().catch(err => {
+        st.want = false; setListening(false);
+        const code = (err && (err.code || err.message)) || '';
+        setStatus(code === 'not_granted' ? 'Microfone não liberado. Use o campo de texto.' : 'Não consegui ouvir. Toque de novo.');
+      });
+      setListening(true); return;
+    }
+    if (startWeb()) { setListening(true); return; }
+    st.want = false; setStatus('Este navegador não reconhece voz. Use o campo de texto.');
+  });
+  function talkNow() {                       // sem palavra de ativação: botão da tela ou do óculos
+    beep(); st.once = !(st.want || st.listening); st.armedUntil = Date.now() + 10000;
+    $('heard').textContent = 'Pode falar o comando…'; hudOn = true; hudShow(['FALE']);
+    if (st.once) $('mic').click();
+    clearTimeout(st.onceT);
+    if (st.once) st.onceT = setTimeout(() => { if (st.once) { st.once = false; stopEars(); if (!st.busy) hudShow(['VAMTECH', 'PRONTO']); } }, 10500);
+  }
+  $('ptt').addEventListener('click', talkNow);
+  function heardPartial(t) { $('heard').textContent = '… ' + t; }
+
+  /* ---------------- palavra de ativação ---------------- */
+  const WAKE = ['vamtech', 'vamtec', 'vamtek', 'vamteque', 'vamtequi', 'vantech', 'vantec', 'vantek', 'vemtech', 'ventech',
+                'vemtec', 'bamtech', 'bantech', 'vamtrek', 'vamtch', 'vanteck', 'vamteck', 'vantequi'];
+  function lev(a, b) {
+    const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return m[a.length][b.length];
+  }
+  const isWake = w => WAKE.includes(w) || (w.length >= 6 && w.length <= 9 && /^[vb]/.test(w) && lev(w, 'vamtech') <= 2);
+  function findWake(text) {
+    const words = norm(text).replace(/[^a-z0-9%,.\s]/g, ' ').split(/\s+/).filter(Boolean);
+    for (let i = 0; i < words.length; i++)
+      for (const n of [1, 2, 3]) {
+        if (i + n > words.length) break;
+        if (isWake(words.slice(i, i + n).join(''))) return words.slice(i + n).join(' ').replace(/^[,.\s]+/, '');
+      }
+    return null;
+  }
+  function heardFinal(t) {
+    t = String(t).trim(); if (!t) return;
+    const after = findWake(t);
+    if (after === null) {
+      if (Date.now() < st.armedUntil) { st.armedUntil = 0; run(norm(t), t); return; }
+      $('heard').textContent = '"' + t + '" (sem VAMTECH, ignorei)'; return;
+    }
+    if (!after) {
+      st.armedUntil = Date.now() + 8000; beep();
+      $('heard').textContent = 'VAMTECH… pode falar o comando'; hudShow(['VAMTECH', '?']); return;
+    }
+    run(after, t);
+  }
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('cmd').value.trim(); if (!t) return;
+    const after = findWake(t);
+    $('cmd').value = '';
+    if (after === '') { $('reply').textContent = 'Pode digitar o comando depois de VAMTECH.'; hudShow(['VAMTECH', '?']); return; }
+    run(after !== null ? after : norm(t), t);
+  });
+
+  /* ---------------- 1) cálculos ---------------- */
+  const NUM = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10,
+    onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19,
+    vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100,
+    duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400, quinhentos: 500, quinhentas: 500,
+    seiscentos: 600, seiscentas: 600, setecentos: 700, setecentas: 700, oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900, meio: 0.5 };
+  const NW = Object.keys(NUM).concat(['mil', 'milhao', 'milhoes']).join('|');
+  const RUN = new RegExp('\\b(?:' + NW + ')(?:\\s+(?:e\\s+)?(?:' + NW + '))*\\b', 'g');
+  function runToNum(m) {
+    let total = 0, cur = 0;
+    m.split(/\s+/).forEach(w => {
+      if (w === 'e') return;
+      if (w === 'mil') { total += (cur || 1) * 1000; cur = 0; }
+      else if (w === 'milhao' || w === 'milhoes') { total += (cur || 1) * 1e6; cur = 0; }
+      else cur += NUM[w];
+    });
+    return ' ' + (total + cur) + ' ';
+  }
+  function ptToExpr(c) {
+    let s = ' ' + c + ' ';
+    s = s.replace(/\bpor ?cento\b/g, '%').replace(/\bporcentagem\b/g, '%');
+    s = s.replace(/(\d)\s*[x×]\s*(\d)/g, '$1*$2');
+    s = s.replace(/(\d)\.(?=\d{3}\b)/g, '$1').replace(/(\d),(\d)/g, '$1.$2');
+    s = s.replace(RUN, runToNum);
+    s = s.replace(/\braiz quadrada (de|do|da)\b/g, ' sqrt ').replace(/\braiz cubica (de|do|da)\b/g, ' cbrt ').replace(/\braiz (de|do|da)\b/g, ' sqrt ');
+    s = s.replace(/(\d+(?:\.\d+)?)\s*%\s*(?:de|do|da|sobre)\s*/g, '($1/100)*');
+    s = s.replace(/(\d+(?:\.\d+)?)\s*%/g, '($1/100)');
+    s = s.replace(/\bao quadrado\b/g, '^2').replace(/\bao cubo\b/g, '^3');
+    s = s.replace(/\belevado (?:a potencia de|ao|a|na)\b/g, '^').replace(/\belevado\b/g, '^');
+    s = s.replace(/\b(?:multiplicado por|vezes|x)\b/g, '*').replace(/×/g, '*');
+    s = s.replace(/\b(?:dividido por|divido por|dividido|sobre)\b/g, '/').replace(/÷/g, '/');
+    s = s.replace(/\bmais\b/g, '+').replace(/\bmenos\b/g, '-');
+    s = s.replace(/\babre parenteses?\b/g, '(').replace(/\bfecha parenteses?\b/g, ')');
+    s = s.replace(/[^0-9.+\-*/^()a-z ]/g, ' ');
+    s = s.replace(/\b(?!sqrt\b|cbrt\b)[a-z]+\b/g, ' ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function evaluate(src) {
+    const toks = src.match(/\d+(?:\.\d+)?|sqrt|cbrt|[+\-*/^()]/g);
+    if (!toks || toks.join('') !== src.replace(/\s+/g, '')) throw new Error('conta');
+    let i = 0;
+    const peek = () => toks[i], next = () => toks[i++];
+    const expr = () => { let v = term(); while (peek() === '+' || peek() === '-') { const o = next(), r = term(); v = o === '+' ? v + r : v - r; } return v; };
+    const term = () => { let v = unary(); while (peek() === '*' || peek() === '/') { const o = next(), r = unary(); v = o === '*' ? v * r : v / r; } return v; };
+    const unary = () => { if (peek() === '-') { next(); return -unary(); } if (peek() === '+') { next(); return unary(); } return power(); };
+    const power = () => { const b = prim(); if (peek() === '^') { next(); return Math.pow(b, unary()); } return b; };
+    const prim = () => {
+      const t = next();
+      if (t === undefined) throw new Error('conta');
+      if (t === '(') { const v = expr(); if (next() !== ')') throw new Error('conta'); return v; }
+      if (t === 'sqrt') return Math.sqrt(unary());
+      if (t === 'cbrt') return Math.cbrt(unary());
+      if (/^\d/.test(t)) return parseFloat(t);
+      throw new Error('conta');
+    };
+    const v = expr();
+    if (i !== toks.length || !isFinite(v)) throw new Error('conta');
+    return v;
+  }
+  const fmtNum = v => Number(v.toFixed(8)).toLocaleString('pt-BR', { maximumFractionDigits: 6 });
+  const pretty = e => e.replace(/sqrt\s*/g, '√').replace(/cbrt\s*/g, '∛').replace(/\*/g, ' × ').replace(/\//g, ' ÷ ')
+    .replace(/\^/g, ' ^ ').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim();
+  const spoken = e => pretty(e).replace(/×/g, ' vezes ').replace(/÷/g, ' dividido por ').replace(/\^/g, ' elevado a ')
+    .replace(/√/g, 'raiz de ').replace(/∛/g, 'raiz cúbica de ').replace(/\(([\d,]+) ÷ 100\)/g, '$1 por cento').replace(/\s+/g, ' ');
+  async function calc(c) {
+    const expr = ptToExpr(c);
+    let v;
+    try { v = evaluate(expr); }
+    catch (e) {
+      if (ai) return askAI(c);
+      return { text: 'Não entendi a conta. Tente "quanto é 12 vezes 8".', hud: ['CONTA?'] };
+    }
+    const out = fmtNum(v);
+    return { text: pretty(expr) + ' = ' + out, say: spoken(expr) + ' é igual a ' + out, hud: ['CONTA', '=' + out] };
+  }
+
+  /* ---------------- 2) horário ---------------- */
+  function hora(c) {
+    const d = new Date();
+    const hh = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dia = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const wd = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '').slice(0, 3);
+    const dm = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const soData = /\b(dia|data)\b/.test(c) && !/\bhoras?\b/.test(c);
+    return { text: soData ? 'Hoje é ' + dia + '.' : 'São ' + hh + ', ' + dia + '.', hud: soData ? [wd, dm] : [hh, wd, dm] };
+  }
+
+  /* ---------------- 3) GPS ---------------- */
+  function getPos(ms) {
+    return new Promise((res, rej) => {
+      if (!navigator.geolocation) { rej(new Error('sem gps')); return; }
+      navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { enableHighAccuracy: true, timeout: ms || 8000, maximumAge: 20000 });
+    });
+  }
+  async function getJSON(url) { const r = await fetch(url, { headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+  const rad = d => d * Math.PI / 180;
+  function dist(a, b) {
+    const R = 6371000, dLa = rad(b.lat - a.lat), dLo = rad(b.lon - a.lon);
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function bearing(a, b) {
+    const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
+    const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  const card = b => ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(b / 45) % 8];
+  const cardLong = b => ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'][Math.round(b / 45) % 8];
+  const fmtD = m => m < 1000 ? Math.round(m / 5) * 5 + ' m' : (m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km';
+  const fmtDs = m => m < 1000 ? Math.round(m / 5) * 5 + 'M' : (m / 1000).toFixed(1) + 'KM';
+  function extractDest(c) {
+    const m = c.match(/\b(?:gps|navegar|navega|ir|rota|caminho|me leva|como chego|direcao)\b.*?\b(?:para|pra|ate|ao|a|no|na|em)\s+(.+)$/);
+    if (!m) return '';
+    return m[1].replace(/^(?:o|a|os|as|um|uma)\s+/, '').trim();
+  }
+  async function reverse(p) {
+    const j = await getJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=pt-BR&lat=' + p.lat + '&lon=' + p.lon);
+    const a = j.address || {};
+    const rua = [a.road || a.pedestrian || a.footway, a.house_number].filter(Boolean).join(', ');
+    const bairro = a.suburb || a.neighbourhood || a.quarter || '';
+    const cid = a.city || a.town || a.village || a.municipality || '';
+    return { rua, bairro, cid, full: [rua, bairro, cid].filter(Boolean).join(', ') || j.display_name };
+  }
+  async function geocode(q, p) {
+    const base = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q=' + encodeURIComponent(q);
+    const vb = '&bounded=1&viewbox=' + (p.lon - 0.15) + ',' + (p.lat + 0.15) + ',' + (p.lon + 0.15) + ',' + (p.lat - 0.15);
+    let j = await getJSON(base + vb);
+    if (!j.length) j = await getJSON(base);
+    if (!j.length) return null;
+    return { lat: +j[0].lat, lon: +j[0].lon, name: (j[0].name || j[0].display_name.split(',')[0]) };
+  }
+  function navHud() {
+    if (!st.nav || !st.pos) return;
+    const d = dist(st.pos, st.nav), b = bearing(st.pos, st.nav);
+    if (d < 25) { hudShow(['CHEGOU!', st.nav.name]); stopNav(false); return; }
+    const rel = st.heading === null ? b : ((b - st.heading + 540) % 360) - 180;
+    hudShow([fmtDs(d), st.heading === null ? card(b) : 'SIGA'], rel);
+  }
+  let lastNavDraw = 0;
+  function onOri(e) {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+    else if (e.absolute && typeof e.alpha === 'number') h = (360 - e.alpha) % 360;
+    if (h === null) return;
+    st.heading = h;
+    const now = Date.now();
+    if (st.nav && now - lastNavDraw > 120) { lastNavDraw = now; navHud(); }
+  }
+  window.addEventListener('deviceorientationabsolute', onOri);
+  window.addEventListener('deviceorientation', onOri);
+  function stopNav(clear) {
+    if (st.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(st.watch);
+    st.watch = null; st.nav = null;
+    if (clear) hudShow(['VAMTECH', 'PRONTO']);
+  }
+  async function gps(c) {
+    if (/\b(parar|pare|cancelar|cancela|encerrar)\b/.test(c)) { stopNav(true); return { text: 'Navegação encerrada.', hud: ['GPS', 'PAROU'] }; }
+    const dest = extractDest(c);
+    let p = null;
+    try { const k = await getPos(8000); p = { lat: k.latitude, lon: k.longitude, acc: k.accuracy }; st.pos = p; } catch (e) {}
+    const mapsDir = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(dest);
+    if (!dest) {
+      if (!p) return { text: 'Aqui eu não consigo ler o GPS do celular. Toque para ver sua posição no Google Maps.', hud: ['GPS', '> MAPS'],
+                       link: { href: 'https://www.google.com/maps', label: 'Abrir o Google Maps' } };
+      let place = null; try { place = await reverse(p); } catch (e) {}
+      const txt = place ? 'Você está em ' + place.full + '.' : 'Você está em ' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '.';
+      return { text: txt + ' Precisão de ' + Math.round(p.acc) + ' m.', say: txt,
+               hud: place ? [place.rua || place.bairro || 'AQUI', place.cid || ''] : [p.lat.toFixed(3), p.lon.toFixed(3)],
+               link: { href: 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lon, label: 'Ver no mapa' } };
+    }
+    if (!p) return { text: 'Navegação para ' + dest + ': toque para abrir no Google Maps.', hud: ['GPS', dest], link: { href: mapsDir, label: 'Abrir navegação' } };
+    let t = null; try { t = await geocode(dest, p); } catch (e) {}
+    if (!t) return { text: 'Não encontrei "' + dest + '" por perto. Tente no Google Maps.', hud: ['NAO ACHEI'], link: { href: mapsDir, label: 'Procurar no Maps' } };
+    stopNav(false);
+    st.nav = t;
+    if (navigator.geolocation) st.watch = navigator.geolocation.watchPosition(({ coords: k }) => { st.pos = { lat: k.latitude, lon: k.longitude, acc: k.accuracy }; navHud(); },
+      () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
+    const d = dist(p, t), b = bearing(p, t);
+    const rel = st.heading === null ? b : ((b - st.heading + 540) % 360) - 180;
+    return { text: t.name + ': ' + fmtD(d) + ' em linha reta, para o ' + cardLong(b) + '. A seta acompanha o celular. Diga "VAMTECH, parar" para encerrar.',
+             say: t.name + ', ' + fmtD(d).replace('km', 'quilômetros').replace(' m', ' metros') + ', para o ' + cardLong(b) + '.',
+             hud: [fmtDs(d), st.heading === null ? card(b) : 'SIGA'], arrow: rel,
+             link: { href: 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + t.lat + ',' + t.lon, label: 'Rota a pé no Google Maps' } };
+  }
+
+  /* ---------------- 4) clima ---------------- */
+  const WMO = { 0: ['céu limpo', 'LIMPO'], 1: ['quase sem nuvens', 'LIMPO'], 2: ['parcialmente nublado', 'NUVENS'], 3: ['nublado', 'NUBLADO'],
+    45: ['neblina', 'NEBLINA'], 48: ['neblina', 'NEBLINA'], 51: ['garoa fraca', 'GAROA'], 53: ['garoa', 'GAROA'], 55: ['garoa forte', 'GAROA'],
+    56: ['garoa gelada', 'GAROA'], 57: ['garoa gelada', 'GAROA'], 61: ['chuva fraca', 'CHUVA'], 63: ['chuva', 'CHUVA'], 65: ['chuva forte', 'CHUVA'],
+    66: ['chuva gelada', 'CHUVA'], 67: ['chuva gelada', 'CHUVA'], 71: ['neve fraca', 'NEVE'], 73: ['neve', 'NEVE'], 75: ['neve forte', 'NEVE'],
+    77: ['neve', 'NEVE'], 80: ['pancadas de chuva', 'PANCADAS'], 81: ['pancadas de chuva', 'PANCADAS'], 82: ['pancadas fortes', 'PANCADAS'],
+    85: ['neve', 'NEVE'], 86: ['neve', 'NEVE'], 95: ['trovoada', 'TROVOADA'], 96: ['trovoada com granizo', 'TROVOADA'], 99: ['trovoada com granizo', 'TROVOADA'] };
+  function extractCity(c) {
+    const m = c.match(/\b(?:clima|tempo|temperatura|previsao|chover|chuva|calor|frio)\b.*?\b(?:em|de|no|na|para|pra)\s+([a-z][a-z .'-]+)$/);
+    if (!m) return '';
+    const s = m[1].replace(/\b(hoje|agora|amanha)\b/g, '').trim();
+    return /^(hoje|agora|amanha)?$/.test(s) ? '' : s;
+  }
+  async function cityCoords(name) {
+    const j = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&format=json&name=' + encodeURIComponent(name));
+    if (!j.results || !j.results.length) return null;
+    const r = j.results[0];
+    return { lat: r.latitude, lon: r.longitude, label: r.name };
+  }
+  async function meteo(lat, lon, label) {
+    const j = await getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1');
+    const cur = j.current, d = j.daily;
+    const t = Math.round(cur.temperature_2m), w = WMO[cur.weather_code] || ['tempo indefinido', 'CLIMA'];
+    const mx = Math.round(d.temperature_2m_max[0]), mn = Math.round(d.temperature_2m_min[0]);
+    const pp = d.precipitation_probability_max ? d.precipitation_probability_max[0] : null;
+    const onde = label ? 'Em ' + label : 'Aqui';
+    const chuva = pp === null ? '' : ', chance de chuva de ' + pp + '%';
+    return { text: onde + ': ' + t + '°C, ' + w[0] + '. Máxima ' + mx + '°, mínima ' + mn + '°' + chuva + '.',
+             hud: [t + '°C', w[1], mn + '/' + mx + '°'] };
+  }
+  async function climaIA(city) {
+    if (!city) return { text: 'Qual cidade? Diga "VAMTECH, clima em Curitiba" ou salve sua cidade nos Ajustes.', hud: ['CIDADE?'] };
+    const r = await ai('Clima atual em ' + city + '. Responda em português do Brasil em no máximo 2 frases curtas: temperatura agora em °C, como está o céu, máxima e mínima de hoje e chance de chuva. Na última linha escreva só "HUD: " seguido de no máximo 8 caracteres para uma telinha (exemplo: HUD: 28° SOL).',
+      { webSearch: aiSearch, modelTier: 'default' });
+    const txt = String(r.text || '').trim();
+    const m = txt.match(/HUD:\s*(.+)\s*$/i);
+    return { text: txt.replace(/\n?HUD:.*$/i, '').trim() || 'Sem resposta.', hud: m ? [city, m[1].slice(0, 8)] : [city], sources: r.sources || [] };
+  }
+  async function clima(c) {
+    const pedida = extractCity(c);
+    let loc = null;
+    if (pedida) { try { loc = await cityCoords(pedida); } catch (e) {} }
+    if (!loc && !pedida) { try { const k = await getPos(6000); loc = { lat: k.latitude, lon: k.longitude, label: '' }; } catch (e) {} }
+    if (!loc && st.city && !pedida) { try { loc = await cityCoords(st.city); } catch (e) {} }
+    if (loc) { try { return await meteo(loc.lat, loc.lon, loc.label); } catch (e) {} }
+    const city = pedida || st.city;
+    if (ai) return climaIA(city);
+    if (!city) return { text: 'Diga a cidade: "VAMTECH, clima em Curitiba", ou salve sua cidade nos Ajustes.', hud: ['CIDADE?'] };
+    return { text: 'Não consegui buscar o clima agora.', hud: ['SEM REDE'],
+             link: { href: 'https://www.google.com/search?q=' + encodeURIComponent('clima ' + city), label: 'Ver no Google' } };
+  }
+
+  /* ---------------- IA (perguntas fora dos 4 comandos) ---------------- */
+  async function askAI(c) {
+    if (!ai) return { text: 'Ainda não sei esse comando. Use: cálculos, horário, GPS ou clima.', hud: ['?'] };
+    const r = await ai('Você é o VAMTECH, assistente de voz de um óculos com uma telinha minúscula. Responda em português do Brasil, em no máximo 2 frases curtas e diretas, sem markdown. Pedido: ' + c, { modelTier: 'default' });
+    const txt = String(r.text || '').trim() || 'Sem resposta.';
+    return { text: txt, hud: [txt] };
+  }
+
+  /* ---------------- roteador ---------------- */
+  function classify(c) {
+    if (/\b(parar|pare|cancelar|cancela)\b/.test(c) && st.nav) return 'gps';
+    if (/\b(que horas|horas|horario|que dia|data de hoje|dia e hoje|dia hoje)\b/.test(c) && !/\b(quantas horas|horas em|minutos)\b/.test(c)) return 'hora';
+    if (/\b(clima|temperatura|previsao|chove|chover|chuva|calor|frio|como esta o tempo|tempo (?:hoje|agora|amanha|la fora|em))\b/.test(c)) return 'clima';
+    if (/\b(gps|onde estou|onde eu estou|localizacao|minha posicao|navegar|navega|ir para|ir pra|ir ate|rota|como chego|me leva|caminho para|caminho pra)\b/.test(c)) return 'gps';
+    if (/\d/.test(c) || /\b(quanto e|quanto da|calcula|calcule|conta|raiz|mais|menos|vezes|dividido|porcento|por cento|elevado|ao quadrado|ao cubo)\b/.test(c)) return 'calc';
+    return 'ia';
+  }
+  const H = { calc, hora, gps, clima, ia: askAI };
+  async function run(cmd, original) {
+    if (st.busy) return;
+    st.busy = true; st.armedUntil = 0; hudOn = true;
+    if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); }
+    $('heard').textContent = 'Você: ' + original;
+    setStatus('Pensando…', 'busy'); hudShow(['...']);
+    const intent = classify(cmd);
+    if (intent !== 'gps' && st.nav) stopNav(false);
+    let r;
+    try { r = await H[intent](cmd); }
+    catch (e) {
+      const code = e && e.code;
+      r = { text: code === 'not_granted' ? 'A IA não foi liberada nesta página.' : code === 'rate_limited' ? 'Muitos pedidos seguidos. Espere um pouco.' : 'Algo deu errado. Tente de novo.', hud: ['ERRO'] };
+    }
+    st.busy = false; idleStatus();
+    showReply(r); addLog(original, r.text);
+    say(r.say || r.text);
+  }
+
+  const EX = ['quanto é 15% de 80', 'raiz quadrada de 81', 'que horas são', 'GPS onde estou', 'clima', 'GPS para a padaria'];
+  EX.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => run(norm(t), t)); $('chips').appendChild(b); });
+
+  /* ---------------- o que este aparelho permite ---------------- */
+  function updateMode() {
+    const voz = dict ? 'voz pelo Claude' : (SR ? 'voz do navegador' : 'sem voz (use o texto)');
+    const fala = ptVoice() ? 'fala do navegador' : (ttsCap ? 'fala do Claude' : 'resposta só na tela');
+    const extra = ai ? (aiSearch ? 'IA com busca na web' : 'IA sem busca na web') : 'sem IA';
+    $('mode').textContent = 'Neste aparelho: ' + voz + ' · ' + fala + ' · ' + extra + '. ' + (window.claude ? 'Dentro do Claude, o GPS abre o Google Maps e o clima usa a busca da IA.' : 'GPS e clima diretos ligados.');
+  }
+  updateMode();
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('dictation').then(d => { if (d) { dict = d; setupDict(); } updateMode(); }).catch(() => {});
+    window.claude.use('tts').then(t => { if (t) ttsCap = t; updateMode(); }).catch(() => {});
+    window.claude.use('sample').then(async s => {
+      if (!s) return;
+      ai = s;
+      try { const l = await s.limits(); aiSearch = !!(l && l.webSearch); } catch (e) {}
+      updateMode();
+    }).catch(() => {});
+  }
+  if (!window.claude && location.protocol === 'https:' || location.hostname === 'localhost') {   // instala como app
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  window.__vamtech = { glassSays, frame, connectGlass, heardFinal, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run };
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
