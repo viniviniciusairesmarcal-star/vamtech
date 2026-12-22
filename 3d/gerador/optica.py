@@ -3,12 +3,15 @@ import numpy as np
 def refl(d,n): return d-2*(d@n)[...,None]*n if d.ndim>1 else d-2*(d@n)*n
 def unit(v): v=np.asarray(v,float); return v/np.linalg.norm(v)
 class Eng: pass
-def v04(f=35.,D=12.,az=8.,el=12.,xE=32.,yC=-29.8,t=28.,h_lens=5.1,h_m1=8.4,dimg=1500.):
+def v04(f=35.,D=12.,az=8.,el=12.,xE=32.,yC=-29.8,t=28.,h_lens=5.9,h_m1=7.6,dimg=1500.):
     e=Eng(); a,b=np.radians(az),np.radians(el)
     e.C=np.array([xE,yC,0.]); e.g=np.array([np.sin(a)*np.cos(b),np.cos(a)*np.cos(b),np.sin(b)])
     e.P=e.C+t*e.g; z=np.array([0,0,1.])
     e.u=np.array([np.cos(a),-np.sin(a),0]); e.v=np.array([np.sin(a),np.cos(a),0])
-    e.L=e.P+h_lens*z; e.M=e.L+h_m1*z; e.d=f*dimg/(dimg+f); e.O=e.M+(e.d-h_m1)*e.u
+    e.L=e.P+h_lens*z; e.M=e.L+h_m1*z; 
+    e.ug=30.5+.97*(f-35)-(h_m1-.44)                         # espelho -> vidro da tela: foco traçado com a lente real (foco.py)
+    e.O=e.M+(e.ug+.45)*e.u                                  # os pontos acesos ficam sob o vidro
+    e.d=h_m1+e.ug+.45
     e.n1=unit(e.u-z)            # -u -> -z
     e.nc=unit(z-e.g)            # -z -> -g
     e.f,e.D=f,D; return e

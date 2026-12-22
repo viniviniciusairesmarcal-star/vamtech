@@ -12,7 +12,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 H = float(os.environ.get("H", .32)); TOL = .2
 # ---------- parâmetros do rosto / óptica ----------
 IPD = float(os.environ.get("IPD", 64))      # distância entre as pupilas: a frente inteira acompanha
-F_LENS, AZ, EL = 35., 8., 12.
+F_LENS, AZ, EL = float(os.environ.get("FOCO", 35)), 8., 12.   # FOCO: distância focal da lente comprada (30 a 40)
 DX = (IPD-64)/2; sx = lambda x: x+DX*np.sign(x)*min(1, abs(x)/12); mv = lambda pts: [(float(sx(x)), z) for x, z in pts]
 E = optica.v04(f=F_LENS, az=AZ, el=EL, xE=IPD/2, yC=-28.5, t=28.2)
 R0 = 359.; ymid = lambda x: -(R0-np.sqrt(R0**2-np.asarray(x, float)**2))
@@ -45,7 +45,7 @@ Z = np.array([0, 0, 1.])
 ENG = frame(E.P, E.u, E.v, Z)                                     # quadro da óptica: (u, v, z-P)
 eng = lambda m: F_(F_(m).transform(ENG))
 mir = lambda m: F_(F_(m).mirror((1, 0, 0)))
-zm = E.M[2]-E.P[2]; zl = E.L[2]-E.P[2]; uo = (E.O-E.M)@E.u        # M1, lente, tela
+zm = E.M[2]-E.P[2]; zl = E.L[2]-E.P[2]; uo = E.ug+1.36            # M1, lente, tela
 s_ = np.radians(SPLAY)
 TMP = frame((XO, YJ, 0), (np.cos(s_), np.sin(s_), 0), (-np.sin(s_), np.cos(s_), 0), Z)
 tmp = lambda m: F_(F_(m).transform(TMP))
@@ -58,7 +58,7 @@ rim = op.buffer(4.3, 48)
 bridge = sbox(0, 2.5, 10, 15).difference(aff.scale(Point(0, -5.5).buffer(1, 64), 6.2, 11.2))
 tx_ = np.linspace(0, 70.7+DX, 90); topo = Pch([-8, 0]+[float(sx(q)) for q in (8, 18, 29, 45, 60, 71)], [18.3, 17.6, 18.3, 22.4, 26.9, 28.1, 29.2, 30.5])
 sil = Polygon(mv([(0, 9), (9, 11.5), (12, 12.4), (57.8, 12.4), (60.4, 9.6), (82, 9.6), (82, 30.5)])+[(a, float(topo(a))) for a in tx_[::-1]])
-plan = Polygon(mv([(0, 5.6), (20, 5.4), (40, 4.9), (58, 4.7), (67.8, 4.4), (72.3, .4), (72.3, -18), (62.6, -18), (57.2, -13.2), (54, -10.7),
+plan = Polygon(mv([(0, 5.6), (20, 5.4), (40, 4.9), (58, 4.7), (67.8, 4.4), (72.3, .4), (72.3, -18), (62.6, -18), (56.6, -15.6), (54.6, -14.2), (51.5, -11.2),
                 (44, -9.1), (30, -7.1), (18, -5.2), (0, -4.6)]))
 def both(p): return p.union(aff.scale(p, -1, 1, origin=(0, 0))).buffer(.01)
 op2 = shapely.MultiPolygon([op, aff.scale(op, -1, 1, origin=(0, 0))])
@@ -88,13 +88,15 @@ half = bx(-30, 30, -40, 0, -60, 60)                               # apara no pla
 front = front - tmp(half) - mir(tmp(half))
 # canal da luz, janela, ranhura do espelho (entra por trás), bolso da tela (entra por baixo)
 cz = zm
-cut = bx(-7.5, uo+.5, -4.2, 4.2, cz-6.1, cz+6.1) + bx(-6.6, 6.6, -4.6, 4.6, cz-9, cz-5.5)
+# tela WEA006432A e iguais: placa 14,85 x 16,6; o centro da imagem fica a 7,3 mm da borda dos pinos (frente) e 9,3 mm da outra (trás)
+us, ul, uf = E.ug-1.25, max(E.ug+1.8, 26.0), uo+5.4          # batente (foco mais curto), início da entrada por baixo, fundo
+cut = bx(-7.5, us+.5, -4.2, 4.2, cz-6.1, cz+6.1) + bx(-6.6, 6.6, -4.6, 4.6, cz-9, cz-5.5)
 d45 = np.array([1, 0, 1.])/np.sqrt(2)
 SL = frame((0, 0, cz), d45, (0, 1, 0), np.cross(d45, (0, 1, 0)))
 cut += bx(-9, 9, -14, 4.35, -.62, .62).transform(SL)
-pz0, pz1 = 9.6-E.P[2], cz+8.2
-pocket = bx(uo-1.6, uo+6.2, -7.8, 7.8, cz-8.4, pz1) + bx(uo+.8, uo+6.2, -7.8, 7.8, pz0-3, cz)
-lidrec = bx(uo+.2, uo+7.0, -8.6, 8.6, pz0-3, pz0+1.4)
+pz0, pz1 = 9.6-E.P[2], cz+7.8
+pocket = bx(us, uf, -7.65, 7.65, cz-7.8, pz1) + bx(us, uo+4.0, -9.65, -7, cz-7.8, pz1) + bx(ul, uf, -7.65, 7.65, pz0-3, cz) + bx(ul, uo+4.0, -9.65, -7, pz0-3, cz)
+lidrec = bx(ul-.6, uf+.8, -8.4, 8.4, pz0-3, pz0+1.4) + bx(ul-.6, uo+4.5, -10.2, -7, pz0-3, pz0+1.4)
 front = front - eng(cut)
 for f in (lambda m: m, mir): front = front - f(eng(pocket)) - f(eng(lidrec))
 # lingueta para a haste + furo de fio + piloto M2
@@ -103,9 +105,9 @@ wh = tmp(Mf.cylinder(16, 1.5, quality=32).rotate((90, 0, 0)).translate((-4.55, 4
 pil = tmp(Mf.cylinder(6, .85, quality=24).rotate((0, 90, 0)).translate((-7.6, -5.4, 18.3)))
 for f in (lambda m: m, mir): front = (front + (f(tng) - f(eng(pocket)))) - f(wh) - f(pil)
 # canaleta dos fios atrás da sobrancelha
-back = LineString(mv([(-58.5, -14.6), (-57.2, -13.2), (-54, -10.7), (-44, -9.1), (-30, -7.1), (-18, -5.2), (0, -4.6), (18, -5.2), (30, -7.1), (44, -9.1), (54, -10.7), (57.2, -13.2), (58.5, -14.6)]))
+back = LineString(mv([(-56.6, -15.6), (-54.6, -14.2), (-51.5, -11.2), (-44, -9.1), (-30, -7.1), (-18, -5.2), (0, -4.6), (18, -5.2), (30, -7.1), (44, -9.1), (51.5, -11.2), (54.6, -14.2), (56.6, -15.6)]))
 front = front - prism(back.buffer(1.5, cap_style="flat"), 14.0, 16.4)
-for f in (lambda m: m, mir): front = front - f(bx(56.2+DX, 62.5+DX, -13.6, -10.6, 14.0, 16.4))
+for f in (lambda m: m, mir): front = front - f(bx(55.4+DX, 62.5+DX, -14.6, -10.6, 14.0, 16.4))
 for u in (-6.9, 6.9): front = front - eng(Mf.cylinder(4, .95, quality=24).translate((u, 5.9, 12.4-E.P[2]-1.5)))
 # emblema V nos cantos (rebaixo 0,5)
 V = aff.scale(Polygon([(-3, 3), (-1.7, 3), (0, -1), (1.7, 3), (3, 3), (.65, -3), (-.65, -3)]), .8, .8, origin=(0, 0))
@@ -183,7 +185,7 @@ lidT = yz(rq(1.6, 46.8, 10.0).buffer(-TOL), -8.25, -7.0) + yz(quad(3.1, 45.3, 9.
 lidB = yz(sbox(-25.4, 17.6, -10.9, 28.9).buffer(-TOL-.6).buffer(.6), -8.5, -7.45)
 cap = prism(caps, 28.0, 30.7) + prism(sbox(-6.1, -2.8, 6.1, 2.8), 27.25, 28.1)
 cap = cap.rotate((0, 0, 90)).translate((-4.3, -18.1, 0)); cap = cap ^ yz(sbox(-30, 20, 0, 30.7), -9, 0)
-lidC = eng(bx(uo+.2+TOL, uo+7-TOL, -8.6+TOL, 8.6-TOL, pz0, pz0+1.3) - bx(uo+1, uo+5, -7.5, -5.5, pz0-1, pz0+3))
+lidC = eng(bx(ul-.6+TOL, uf+.8-TOL, -8.4+TOL, 8.4-TOL, pz0, pz0+1.3) + bx(ul-.6+TOL, uo+4.5-TOL, -10.2+TOL, -7, pz0, pz0+1.3))
 lidC = lidC ^ front.hull()
 
 front = front - (pod+pod.translate((0, 0, .08))+pod.translate((.06, 0, 0))+pod.translate((-.06, 0, 0)))      # folga do pod
@@ -192,14 +194,14 @@ parts = dict(frente=front, pod_hud=pod, haste_direita=tmp(hR), haste_esquerda=mi
   botao_direito=tmp(cap), botao_esquerdo=mir(tmp(cap)), tampa_canto_direita=lidC, tampa_canto_esquerda=mir(lidC))
 tipbox = lambda s0, s1, w, x0, x1: yz(quad(s0, s1, w), x0, x1)
 vis = dict(
-  oled_placa=eng(bx(uo, uo+1.6, -7.5, 7.5, cz-8, cz+8)) , oled_vidro=eng(bx(uo-1.2, uo, -5.8, 5.8, cz-7.2, cz+7.2)),
-  oled_tela=eng(bx(uo-1.3, uo-1.2, -2.8, 2.8, cz-5.6, cz+5.6)),
+  oled_placa=eng(bx(uo, uo+1, -9.3, 7.3, cz-7.43, cz+7.43)), oled_vidro=eng(bx(uo-1.36, uo, -8.9, 4.3, cz-7.25, cz+7.25)),
+  oled_tela=eng(bx(uo-1.42, uo-1.35, -2.8, 2.8, cz-5.6, cz+5.6)),
   espelho=eng(bx(-8.6, 8.6, -4.2, 4.2, -.5, .5).transform(SL)),
-  lente=eng((Mf.sphere(18, 256).translate((0, 0, zl-1.3+18)) ^ Mf.cylinder(2.7, 6, quality=96).translate((0, 0, zl-1.3)))),
+  lente=eng(Mf.sphere(18.09, 256).translate((0, 0, zl-2.26+18.09)) ^ Mf.cylinder(2.7, 6, quality=96).translate((0, 0, zl-2.26))),
   placa_combinadora=eng(bx(-6.9, 6.9, -5.6, 5.6, -.5, .5).transform(PL)),
   xiao=tmp(tipbox(23.2, 44.2, 8.9, -2.7, -1.7)), xiao_usb=tmp(tipbox(38.1, 45.5, 4.5, -5.8, -2.7)), xiao_chip=tmp(tipbox(25.6, 35.6, 5, -4.2, -2.7)),
   imu=tmp(tipbox(4, 22, 6.5, -3.2, -1.7)), imu_chip=tmp(tipbox(11, 14, 1.5, -4.2, -3.2)),
-  bateria=mir(tmp(tipbox(4, 34, 9.3, -5.6, -1.6))), chave=mir(tmp(tipbox(41.6, 45.4, 4.3, -5.8, -2.3))),
+  bateria=mir(tmp(tipbox(4, 36, 8.6, -5.7, -1.5))), chave=mir(tmp(tipbox(41.6, 45.4, 4.3, -5.8, -2.3))),
   tact_d=tmp(yz(sbox(-21.1, 22, -15.1, 25.5), -7.3, -1.3)), tact_e=mir(tmp(yz(sbox(-21.1, 22, -15.1, 25.5), -7.3, -1.3))),
   tinta_d=tmp(ink(1)), tinta_e=mir(tmp(ink(-1))), tinta_vd=v_ink, tinta_ve=mir(v_ink))
 def normais(v, f, fld, A4=None, mirr=False):                      # normal suave vinda do campo; cortes ficam retos

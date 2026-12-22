@@ -143,17 +143,20 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   /* ---------------- telinha 64x32 ---------------- */
   /* ---------------- óculos por Bluetooth (protocolo em docs/protocolo.md) ---------------- */
   const BLE = { svc: '7a6d0001-5641-4d54-8543-480000000001', rx: '7a6d0002-5641-4d54-8543-480000000001', tx: '7a6d0003-5641-4d54-8543-480000000001' };
-  let glass = null, rxCh = null, outMsg = '', sentMsg = '', sending = false, hudOn = true;
+  let glass = null, rxCh = null, outMsg = '', sentMsg = '', sending = false, hudOn = true, keep = false, tNav = 0, navT = 0;
   const clean = s => String(s).replace(/[|\n]/g, ' ').slice(0, 60);
   function frame() {
     if (!hudOn) return 'C';
     const l = hudLines.map(clean).join('|');
+    if (hudArrow !== null && hudGeo) return 'N|' + Math.round(hudGeo[0]) + '|' + Math.round(hudGeo[1]) + '|' + l;
     return hudArrow === null ? 'T|' + l : 'A|' + Math.round(((hudArrow % 360) + 360) % 360) + '|' + l;
   }
   async function sendHud() {
     outMsg = frame();
     if (!rxCh || sending || outMsg === sentMsg) return;
-    sending = true;
+    const same = m => m[0] === 'N' && m.split('|').slice(3).join();        // só o rumo mudou: 3 por segundo bastam, o óculos gira a seta sozinho
+    if (same(outMsg) && same(outMsg) === same(sentMsg) && Date.now() - tNav < 300) { clearTimeout(navT); navT = setTimeout(sendHud, 300); return; }
+    sending = true; tNav = Date.now();
     try {
       while (rxCh && outMsg !== sentMsg) { const m = outMsg; await rxCh.writeValueWithResponse(new TextEncoder().encode(m)); sentMsg = m; }
     } catch (e) {}
@@ -167,24 +170,47 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   function bleLabel(t) { $('ble').textContent = t; $('ble').classList.toggle('on', !!rxCh); }
   async function connectGlass() {
-    if (rxCh) { glass.gatt.disconnect(); return; }
-    try {
-      glass = await navigator.bluetooth.requestDevice({ filters: [{ services: [BLE.svc] }] });
-      glass.addEventListener('gattserverdisconnected', () => { rxCh = null; sentMsg = ''; bleLabel('Conectar óculos'); });
-      bleLabel('Conectando…');
-      const s = await (await glass.gatt.connect()).getPrimaryService(BLE.svc);
-      const tx = await s.getCharacteristic(BLE.tx);
-      tx.addEventListener('characteristicvaluechanged', e => glassSays(new TextDecoder().decode(e.target.value)));
-      await tx.startNotifications();
-      rxCh = await s.getCharacteristic(BLE.rx); sentMsg = ''; bleLabel('Óculos conectado'); sendHud();
-    } catch (e) { rxCh = null; bleLabel('Conectar óculos'); if (e.name !== 'NotFoundError') setStatus('Não consegui conectar ao óculos.'); }
+    if (keep) { keep = false; rxCh = null; glass.gatt.disconnect(); bleLabel('Conectar óculos'); awake(); return; }
+    let dev;
+    try { dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [BLE.svc] }] }); }
+    catch (e) { if (e.name !== 'NotFoundError') setStatus('Não consegui abrir o Bluetooth.'); return; }
+    if (dev !== glass) dev.addEventListener('gattserverdisconnected', () => { rxCh = null; sentMsg = ''; if (keep) link(); });
+    glass = dev; keep = true; bleLabel('Conectando…'); awake(); link();
   }
+  const gotTx = e => glassSays(new TextDecoder().decode(e.target.value));
+  let linking = false;
+  async function link() {                    // conecta e, se cair, insiste até voltar (o óculos pode estar dormindo: um botão acorda)
+    if (linking) return;
+    linking = true;
+    for (let n = 0; keep && !rxCh; n++) {
+      if (n) { bleLabel('Procurando óculos…'); await new Promise(r => setTimeout(r, Math.min(500 * 2 ** n, 8000))); if (!keep) break; }
+      try {
+        const s = await (await glass.gatt.connect()).getPrimaryService(BLE.svc);
+        const tx = await s.getCharacteristic(BLE.tx);
+        tx.removeEventListener('characteristicvaluechanged', gotTx); tx.addEventListener('characteristicvaluechanged', gotTx);
+        await tx.startNotifications();
+        const rx = await s.getCharacteristic(BLE.rx);
+        if (keep && glass.gatt.connected) { rxCh = rx; sentMsg = ''; bleLabel('Óculos conectado'); sendHud(); }
+      } catch (e) { rxCh = null; }
+    }
+    linking = false;
+  }
+  let lock = null;
+  async function awake() {                   // com a tela do celular apagada, o navegador corta a voz, o GPS e o Bluetooth
+    const want = keep || st.listening || !!st.nav;
+    try {
+      if (want && !lock && navigator.wakeLock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      else if (!want && lock) await lock.release();
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', awake);
   if (navigator.bluetooth && !window.claude) { $('ble').hidden = false; $('ble').addEventListener('click', connectGlass); }
 
   const hud = $('hud'), g = hud.getContext('2d');
-  let hudLines = [], hudArrow = null, scroll = 0, anim = 0, last = 0;
+  let hudLines = [], hudArrow = null, hudGeo = null, hold = 0, scroll = 0, anim = 0, last = 0;
   const hudText = s => norm(s).toUpperCase().replace(/[^A-Z0-9 :.,%+\-*/=°?!()<>]/g, '');
-  function hudShow(lines, arrow) {
+  function hudShow(lines, arrow, geo) {
+    hudGeo = geo || null;
     hudLines = (lines || []).map(hudText).filter(l => l.length).slice(0, 4);
     hudArrow = (arrow === undefined || arrow === null) ? null : arrow;
     scroll = 0; drawHud(); sendHud();
@@ -226,7 +252,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   function setStatus(t, cls) { $('statusTxt').textContent = t; $('status').className = 'status' + (cls ? ' ' + cls : ''); }
   function idleStatus() { if (st.listening) setStatus('Ouvindo… diga VAMTECH', 'on'); else setStatus('Pronto'); }
   function setListening(on) {
-    st.listening = on; $('mic').setAttribute('aria-pressed', on ? 'true' : 'false');
+    st.listening = on; awake(); $('mic').setAttribute('aria-pressed', on ? 'true' : 'false');
     $('micTxt').textContent = on ? 'Ouvindo… toque para parar' : 'Ativar escuta';
     if (!st.busy) idleStatus();
   }
@@ -246,7 +272,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
       });
       ex.appendChild(p);
     }
-    hudShow(r.hud || [r.text], r.arrow);
+    hold = Date.now() + 7000; hudShow(r.hud || [r.text], r.arrow, r.geo);
   }
   const logItems = [];
   function addLog(q, a) {
@@ -626,13 +652,14 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     return { lat: +j[0].lat, lon: +j[0].lon, name: (j[0].name || j[0].display_name.split(',')[0]) };
   }
   function navHud() {
-    if (!st.nav || !st.pos) return;
+    if (!st.nav || !st.pos || (hudArrow === null && Date.now() < hold)) return;      // deixa a resposta na tela um pouco antes de voltar à seta
     const d = dist(st.pos, st.nav), b = bearing(st.pos, st.nav);
     if (d < 25) { hudShow(['CHEGOU!', st.nav.name]); stopNav(false); return; }
     const rel = st.heading === null ? b : ((b - st.heading + 540) % 360) - 180;
-    hudShow([fmtDs(d), st.heading === null ? card(b) : 'SIGA'], rel);
+    hudShow([fmtDs(d), st.heading === null ? card(b) : 'SIGA'], rel, st.heading === null ? null : [b, st.heading]);
   }
   let lastNavDraw = 0;
+  setInterval(navHud, 1000);
   function onOri(e) {
     let h = null;
     if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
@@ -646,7 +673,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   window.addEventListener('deviceorientation', onOri);
   function stopNav(clear) {
     if (st.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(st.watch);
-    st.watch = null; st.nav = null;
+    st.watch = null; st.nav = null; awake();
     if (clear) hudShow(['VAMTECH', 'PRONTO']);
   }
   async function gps(c) {
@@ -668,14 +695,14 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     let t = null; try { t = await geocode(dest, p); } catch (e) {}
     if (!t) return { text: 'Não encontrei "' + dest + '" por perto. Tente no Google Maps.', hud: ['NAO ACHEI'], link: { href: mapsDir, label: 'Procurar no Maps' } };
     stopNav(false);
-    st.nav = t;
+    st.nav = t; awake();
     if (navigator.geolocation) st.watch = navigator.geolocation.watchPosition(({ coords: k }) => { st.pos = { lat: k.latitude, lon: k.longitude, acc: k.accuracy }; navHud(); },
       () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
     const d = dist(p, t), b = bearing(p, t);
     const rel = st.heading === null ? b : ((b - st.heading + 540) % 360) - 180;
     return { text: t.name + ': ' + fmtD(d) + ' em linha reta, para o ' + cardLong(b) + '. A seta acompanha o celular. Diga "VAMTECH, parar" para encerrar.',
              say: t.name + ', ' + fmtD(d).replace('km', 'quilômetros').replace(' m', ' metros') + ', para o ' + cardLong(b) + '.',
-             hud: [fmtDs(d), st.heading === null ? card(b) : 'SIGA'], arrow: rel,
+             hud: [fmtDs(d), st.heading === null ? card(b) : 'SIGA'], arrow: rel, geo: st.heading === null ? null : [b, st.heading],
              link: { href: 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + t.lat + ',' + t.lon, label: 'Rota a pé no Google Maps' } };
   }
 
@@ -755,9 +782,8 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     st.busy = true; st.armedUntil = 0; hudOn = true;
     if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); }
     $('heard').textContent = 'Você: ' + original;
-    setStatus('Pensando…', 'busy'); hudShow(['...']);
+    setStatus('Pensando…', 'busy'); hold = Date.now() + 30000; hudShow(['...']);
     const intent = classify(cmd);
-    if (intent !== 'gps' && st.nav) stopNav(false);
     let r;
     try { r = await H[intent](cmd); }
     catch (e) {

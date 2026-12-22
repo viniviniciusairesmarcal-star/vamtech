@@ -13,7 +13,7 @@ def frac(dx=0,dz=0,pup=3.,n=9):
             q=pts+(((E.P-pts)@E.nc)/(back@E.nc))[:,None]*back; up=-dl; l=q+(((E.L-q)@z)/(up@z))[:,None]*up
             d3=pv-l; m=l+(((E.M-l)@E.n1)/(d3@E.n1))[:,None]*d3
             o=(abs((q-E.P)@E.u)<6.9)&(abs((q-E.P)@cp)<5.6)&(np.hypot((l-E.L)@E.u,(l-E.L)@E.v)<5.95)&(abs((m-E.M)@E.v)<4.2)&(abs((m-E.M)@U(E.u+z))<8.6)
-            pe=np.repeat((pix-.3*E.u)[None],len(pts),0); A+= [pts,q,l,m]; B+=[q,l,m,pe]; ok.append(o)
+            pe=np.repeat((pix-.8*E.u)[None],len(pts),0); A+= [pts,q,l,m]; B+=[q,l,m,pe]; ok.append(o)
     A,B=np.concatenate(A),np.concatenate(B); d=B-A; L=np.linalg.norm(d,axis=1); d/=L[:,None]
     loc,ri,_=T.ray.intersects_location(A,d,multiple_hits=False); hit=np.zeros(len(A),bool); D=np.linalg.norm(loc-A[ri],axis=1); hit[ri[D<L[ri]-.05]]=True
     hit=hit.reshape(-1,4,len(pts)).any(1); return ((~hit)&np.array(ok)).mean(1)

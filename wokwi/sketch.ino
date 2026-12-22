@@ -30,11 +30,14 @@ BLECharacteristic *tx;
 #endif
 volatile bool ligado = false, novo = false;
 portMUX_TYPE trava = portMUX_INITIALIZER_UNLOCKED;
-char caixa[200];                   // última mensagem recebida
+char caixa[260];                   // última mensagem recebida
 
 String linhas[4]; int nLinhas = 0;
 bool seta = false, acesa = true, temIMU = false;
 float grau = 0, bias = 0;          // direção da seta em relação à cabeça; erro do giroscópio parado
+bool nav = false, falta = false;   // nav: a seta aponta para um lugar do mundo; falta: ainda não avisei a bateria nesta conexão
+float az = 0, cab = 0, cel = 0;    // rumo do destino, da cabeça e do celular (graus a partir do norte)
+float volta(float a) { return a - 360 * roundf(a / 360); }
 uint32_t tMsg = 0, tQuadro = 0, tBat = 0, tVivo = 0, tIMU = 0;
 const int32_t APAGA = 12000, DORME = 180000;
 // Já passou esse tempo? Com sinal: o Bluetooth pode mexer no relógio "de" no meio da conta, e aí a diferença fica negativa, não gigante.
@@ -51,7 +54,7 @@ class Recebe : public BLECharacteristicCallbacks {
   }
 };
 class Conexao : public BLEServerCallbacks {
-  void onConnect(BLEServer *) override { ligado = true; tBat = 0; }
+  void onConnect(BLEServer *) override { ligado = true; tBat = millis(); falta = true; }
   void onDisconnect(BLEServer *) override { ligado = false; tVivo = millis(); BLEDevice::startAdvertising(); }
 };
 void avisa(const String &s) { if (ligado) { tx->setValue(s); tx->notify(); } }
@@ -107,13 +110,16 @@ void desenha() {
   tela.sendBuffer();
 }
 void acende(bool on) { if (on != acesa) { acesa = on; tela.setPowerSave(!on); } }
-void mostra(const char *m) {                                      // T|l1|l2..  A|graus|l1|l2..  C
-  char b[200]; strlcpy(b, m, sizeof b);
-  if (b[0] == 'C' && !b[1]) { seta = false; acende(false); return; }
-  if ((b[0] != 'T' && b[0] != 'A') || b[1] != '|') return;
+// Rumo da cabeça: o sensor do óculos segue a cabeça na hora; a bússola do celular só puxa devagar (20 s), porque treme e não sabe para onde você olha.
+void rumo(float celular) { cel = celular; if (!nav || !temIMU) cab = cel; nav = true; grau = az - cab; }
+void mostra(const char *m) {                                      // T|l1|l2..  A|graus|l1|l2..  N|destino|celular|l1|l2..  C
+  char b[260]; strlcpy(b, m, sizeof b);
+  if (b[0] == 'C' && !b[1]) { seta = nav = false; acende(false); return; }
+  if (!strchr("TAN", b[0]) || b[1] != '|') return;
   nLinhas = 0; tMsg = millis();
-  seta = b[0] == 'A'; bool ang = seta; char *sv, *p = strtok_r(b + 2, "|", &sv);
-  while (p) { if (ang) { grau = atof(p); ang = false; } else if (nLinhas < 4) linhas[nLinhas++] = p; p = strtok_r(nullptr, "|", &sv); }
+  seta = b[0] != 'T'; int num = b[0] == 'N' ? 2 : seta; if (b[0] == 'A') nav = false;
+  char *sv, *p = strtok_r(b + 2, "|", &sv);
+  while (p) { if (num) { float v = atof(p); if (!(fabsf(v) <= 720)) v = 0; if (b[0] == 'A') grau = v; else if (num == 2) az = v; else rumo(v); num--; } else if (nLinhas < 4) linhas[nLinhas++] = p; p = strtok_r(nullptr, "|", &sv); }
   acende(true); desenha();
 }
 
@@ -165,7 +171,9 @@ void loop() {
 #ifdef SIMULADOR
   if (Serial.available()) { String l = Serial.readStringUntil('\n'); l.trim(); strlcpy(caixa, l.c_str(), sizeof caixa); novo = true; }
 #endif
-  if (novo) { char m[200]; portENTER_CRITICAL(&trava); strlcpy(m, caixa, sizeof m); novo = false; portEXIT_CRITICAL(&trava); mostra(m); }
+  if (novo) { char m[260]; portENTER_CRITICAL(&trava); strlcpy(m, caixa, sizeof m); novo = false; portEXIT_CRITICAL(&trava); mostra(m);
+    if (falta) { falta = false; tBat = 0; }                          // só agora o app já está escutando
+  }
   if (apertou(L)) { tVivo = t; if (ligado) avisa("B|L"); else mostra("T|ABRA O APP"); }
   if (apertou(R)) { tVivo = t; if (ligado) avisa("B|R"); else mostra("T|ABRA O APP"); }
   if (temIMU && passou(tIMU, 9)) {
@@ -173,7 +181,10 @@ void loop() {
     uint32_t agora = micros(); float dt = (agora - us) / 1e6f; us = agora; tIMU = millis();
     if (giroVertical(w)) {
       w -= bias; if (fabsf(w) < .4f) w = 0;
-      if (dt < .2f) grau = fmodf(grau + (w + ant) / 2 * dt + 360, 360);   // média das duas leituras: erra menos em giro rápido
+      if (dt < .2f) {
+        float d = (w + ant) / 2 * dt; grau = fmodf(grau + d + 720, 360);
+        if (nav) { cab = volta(cab - d); cab += volta(cel - cab) * dt / 20; grau = az - cab; }
+      }                                                              // média das duas leituras: erra menos em giro rápido
       ant = w;
     }
   }

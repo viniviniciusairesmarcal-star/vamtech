@@ -26,11 +26,11 @@ Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve 
 2. Biblioteca **U8g2**.
 3. Abra `firmware/vamtech/vamtech.ino` e grave. Deixe o óculos parado por 1 segundo ao ligar, para o sensor se calibrar.
 
-Compilado com arduino-esp32 3.3.13: 809 KB. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
+Compilado com arduino-esp32 3.3.13: 810 KB. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
 
 ## Imprimir
 
-PETG, camada de 0,2 mm, 3 paredes, 20% de preenchimento, suporte ligado só na frente. As capinhas `botao_*` vão em ciano. Cerca de 6 h e 54 g no total.
+PETG, camada de 0,2 mm, 3 paredes, 20% de preenchimento, suporte ligado só na frente. As capinhas `botao_*` vão em ciano. Cerca de 6 h e 55 g no total.
 
 Imprima **primeiro** a frente e o pod, e teste a óptica antes do resto.
 
@@ -45,4 +45,6 @@ IPD=62 python forma.py . && python checa_luz.py && python checa_montagem.py && p
 pip install bpy && python cena.py . blend     # opcional: gera o .blend
 ```
 
-`checa_luz.py` traça a luz de cada ponto da tela até a pupila. `checa_montagem.py` simula a entrada de cada peça.
+`checa_luz.py` traça a luz de cada ponto da tela até a pupila. `checa_montagem.py` simula a entrada de cada peça. `foco.py` calcula a distância certa entre a lente e a tela.
+
+O encaixe da tela segue a placa WEA006432A (14,85 × 16,6 mm) e a bateria é a 401730 (4 × 17 × 30 mm). Para outra lente, use `FOCO=36` ou `FOCO=40` (testados); com 30 a tela não entra.
