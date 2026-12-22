@@ -2,12 +2,16 @@
 // O celular manda o que mostrar; o óculos avisa os botões. Protocolo: docs/protocolo.md
 #include <Wire.h>
 #include <U8g2lib.h>
+#include <esp_sleep.h>
+#include <driver/rtc_io.h>
 #define SIMULADOR                // no Wokwi não há Bluetooth: as mensagens entram e saem pelo Monitor Serial
 #ifndef SIMULADOR
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #endif
+
+struct Botao { int pino; bool cru, est; uint32_t t; };       // botão: só vale depois de 20 ms sem tremer (mau contato)
 
 // ---------- ligações (docs/ligacoes.md) ----------
 // Não use a XIAO ESP32-C3 com bateria de 200 mAh: ela carrega a 380 mA. A C6 carrega a 100 mA.
@@ -32,7 +36,9 @@ String linhas[4]; int nLinhas = 0;
 bool seta = false, acesa = true, temIMU = false;
 float grau = 0, bias = 0;          // direção da seta em relação à cabeça; erro do giroscópio parado
 uint32_t tMsg = 0, tQuadro = 0, tBat = 0, tVivo = 0, tIMU = 0;
-const uint32_t APAGA = 12000, DORME = 180000;
+const int32_t APAGA = 12000, DORME = 180000;
+// Já passou esse tempo? Com sinal: o Bluetooth pode mexer no relógio "de" no meio da conta, e aí a diferença fica negativa, não gigante.
+bool passou(uint32_t de, int32_t ms) { return (int32_t)(millis() - de) > ms; }
 
 #ifndef SIMULADOR
 class Recebe : public BLECharacteristicCallbacks {
@@ -102,16 +108,16 @@ void desenha() {
 }
 void acende(bool on) { if (on != acesa) { acesa = on; tela.setPowerSave(!on); } }
 void mostra(const char *m) {                                      // T|l1|l2..  A|graus|l1|l2..  C
-  char b[200]; strlcpy(b, m, sizeof b); nLinhas = 0; tMsg = millis();
-  if (b[0] == 'C') { seta = false; acende(false); return; }
+  char b[200]; strlcpy(b, m, sizeof b);
+  if (b[0] == 'C' && !b[1]) { seta = false; acende(false); return; }
   if ((b[0] != 'T' && b[0] != 'A') || b[1] != '|') return;
+  nLinhas = 0; tMsg = millis();
   seta = b[0] == 'A'; bool ang = seta; char *sv, *p = strtok_r(b + 2, "|", &sv);
   while (p) { if (ang) { grau = atof(p); ang = false; } else if (nLinhas < 4) linhas[nLinhas++] = p; p = strtok_r(nullptr, "|", &sv); }
   acende(true); desenha();
 }
 
 // ---------- botões, bateria, energia ----------
-struct Botao { int pino; bool cru, est; uint32_t t; };       // só vale depois de 20 ms sem tremer (mau contato)
 bool apertou(Botao &b) {
   bool a = digitalRead(b.pino) == LOW;
   if (a != b.cru) { b.cru = a; b.t = millis(); }
@@ -119,12 +125,18 @@ bool apertou(Botao &b) {
   b.est = a; return a;
 }
 int bateria() {
+#ifdef SIMULADOR
+  return map(analogRead(PIN_BAT), 0, 4095, 0, 100);              // o chip virtual não tem calibração de fábrica
+#else
   uint32_t mv = 0; for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BAT);
   return constrain(map(mv / 8, 3400, 4150, 0, 100), 0, 100);      // /16 leituras x2 do divisor
+#endif
 }
 void dorme() {
   acende(false); if (temIMU) { imuW(0x7E, 0x14); imuW(0x7E, 0x10); }
-  esp_deep_sleep_enable_gpio_wakeup((1ULL << PIN_L) | (1ULL << PIN_R), ESP_GPIO_WAKEUP_GPIO_LOW);
+  for (int p : {PIN_L, PIN_R}) { rtc_gpio_pullup_en((gpio_num_t)p); rtc_gpio_pulldown_dis((gpio_num_t)p); }
+  esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_ON);   // mantém os pull-ups dormindo
+  esp_sleep_enable_ext1_wakeup_io((1ULL << PIN_L) | (1ULL << PIN_R), ESP_EXT1_WAKEUP_ANY_LOW);
   while (digitalRead(PIN_L) == LOW || digitalRead(PIN_R) == LOW) delay(10);
   esp_deep_sleep_start();
 }
@@ -156,13 +168,18 @@ void loop() {
   if (novo) { char m[200]; portENTER_CRITICAL(&trava); strlcpy(m, caixa, sizeof m); novo = false; portEXIT_CRITICAL(&trava); mostra(m); }
   if (apertou(L)) { tVivo = t; if (ligado) avisa("B|L"); else mostra("T|ABRA O APP"); }
   if (apertou(R)) { tVivo = t; if (ligado) avisa("B|R"); else mostra("T|ABRA O APP"); }
-  if (temIMU && t - tIMU >= 10) {
-    float w, dt = (t - tIMU) / 1000.0f; tIMU = t;
-    if (dt < .2f && giroVertical(w)) { w -= bias; if (fabsf(w) > .4f) grau = fmodf(grau + w * dt + 360, 360); }
+  if (temIMU && passou(tIMU, 9)) {
+    static uint32_t us = 0; static float ant = 0; float w;
+    uint32_t agora = micros(); float dt = (agora - us) / 1e6f; us = agora; tIMU = millis();
+    if (giroVertical(w)) {
+      w -= bias; if (fabsf(w) < .4f) w = 0;
+      if (dt < .2f) grau = fmodf(grau + (w + ant) / 2 * dt + 360, 360);   // média das duas leituras: erra menos em giro rápido
+      ant = w;
+    }
   }
-  if (acesa && t - tQuadro > 50) { tQuadro = t; desenha(); }
-  if (acesa && !seta && t - tMsg > APAGA) acende(false);          // economia: apaga sozinha
-  if (ligado && (!tBat || t - tBat > 60000)) { tBat = t; avisa("V|" + String(bateria())); }
-  if (!ligado && t - tVivo > DORME) dorme();
+  if (acesa && passou(tQuadro, 50)) { tQuadro = millis(); desenha(); }
+  if (acesa && !seta && passou(tMsg, APAGA)) acende(false);          // economia: apaga sozinha
+  if (ligado && (!tBat || passou(tBat, 60000))) { tBat = millis(); avisa("V|" + String(bateria())); }
+  if (!ligado && passou(tVivo, DORME)) dorme();
   delay(acesa ? 4 : 15);
 }
