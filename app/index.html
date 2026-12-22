@@ -35,6 +35,8 @@ header{max-width:560px;margin:0 auto;padding:16px 16px 6px;display:flex;align-it
 .mic svg{width:26px;height:26px}
 .mic[aria-pressed="true"]{background:#0c2f39;color:var(--cyan);box-shadow:inset 0 0 0 2px var(--cyan)}
 .mic:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+[hidden]{display:none!important}
+.voz{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--band);border:1px solid var(--line);display:grid;gap:8px}.voz h2{margin:0}.voz p{margin:0}
 .duo{display:flex;gap:8px;margin-top:10px}.duo button{flex:1}
 #ble.on{color:var(--cyan);border-color:#0f5566;background:var(--deep)}
 .hint{font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
@@ -73,6 +75,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   </div>
 
   <p class="heard" id="heard">Diga "VAMTECH" e depois o comando.</p>
+  <div class="duo" id="ask" hidden></div>
   <p class="reply" id="reply">Exemplo: "VAMTECH, quanto é 15% de 80?"</p>
   <div class="extra" id="extra"></div>
 
@@ -85,6 +88,13 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     <button type="button" id="ble" hidden>Conectar óculos</button>
   </div>
   <p class="hint" id="micHint">Com a escuta ligada, comece com "VAMTECH". No "Falar agora", diga só o comando, igual ao botão esquerdo do óculos.</p>
+
+  <section class="voz">
+    <h2>Ensine a sua voz</h2>
+    <p class="small" id="vozPasso">Se ele não reconhece quando você chama, diga VAMTECH 5 vezes e ele aprende.</p>
+    <div class="duo"><button type="button" id="ensina">Ensinar minha voz</button><button type="button" id="vozApaga" hidden>Esquecer</button></div>
+    <p class="small" id="vozLista"></p>
+  </section>
 
   <form id="form" autocomplete="off">
     <input type="text" id="cmd" placeholder="ou digite: quanto é 12 vezes 8" aria-label="Comando digitado">
@@ -284,12 +294,17 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   let rec = null, pausedForTalk = false;
   function startWeb() {
     if (!SR) return false;
-    rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true;
+    rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.maxAlternatives = 5;
+    rec.continuous = false;                  // uma frase por vez: no Android o modo contínuo entrega pedaços como se fossem finais
+    let alts = [], timer = 0, t0 = 0, fails = 0;
+    const flush = () => { clearTimeout(timer); const a = alts; alts = []; if (a.length) heardFinal(a); };
+    rec.onstart = () => { t0 = Date.now(); if (st.beepOnStart) { st.beepOnStart = false; beep(); } };
     rec.onresult = e => {
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i], t = r[0].transcript;
-        if (r.isFinal) heardFinal(t); else heardPartial(t);
-      }
+      const parts = [...e.results], cum = parts.length > 1 && parts.every((x, k) => !k || norm(x[0].transcript).trim().startsWith(norm(parts[k - 1][0].transcript).trim()));
+      const use = cum ? parts.slice(-1) : parts, lastR = use[use.length - 1], pre = use.slice(0, -1).map(x => x[0].transcript).join(' ');
+      alts = [...lastR].map(x => (pre + ' ' + x.transcript).trim()).filter(Boolean);
+      if (alts.length) heardPartial(alts[0]);
+      clearTimeout(timer); timer = setTimeout(() => { flush(); try { rec.stop(); } catch (x) {} }, lastR.isFinal ? 700 : 1800);
     };
     rec.onerror = e => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -298,7 +313,9 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
       }
     };
     rec.onend = () => {
-      if (st.want && !pausedForTalk) { try { rec.start(); } catch (e) {} }
+      flush();
+      fails = Date.now() - t0 < 400 ? fails + 1 : 0;
+      if (st.want && !pausedForTalk) setTimeout(() => { if (st.want && !pausedForTalk) try { rec.start(); } catch (e) {} }, Math.min(80 * 2 ** fails, 4000));
       else if (!st.want) setListening(false);
     };
     try { rec.start(); } catch (e) { return false; }
@@ -347,44 +364,131 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   $('ptt').addEventListener('click', talkNow);
   function heardPartial(t) { $('heard').textContent = '… ' + t; }
 
-  /* ---------------- palavra de ativação ---------------- */
-  const WAKE = ['vamtech', 'vamtec', 'vamtek', 'vamteque', 'vamtequi', 'vantech', 'vantec', 'vantek', 'vemtech', 'ventech',
-                'vemtec', 'bamtech', 'bantech', 'vamtrek', 'vamtch', 'vanteck', 'vamteck', 'vantequi'];
-  function lev(a, b) {
-    const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-    for (let j = 1; j <= b.length; j++) m[0][j] = j;
-    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    return m[a.length][b.length];
+  /* ---------------- entender se era "VAMTECH" ----------------
+     1) compara pelo som, não pela escrita   2) olha se o que vem depois é um comando
+     3) desconfia de frases comuns ("vão ter que sair")   4) usa o que aprendeu com a sua voz */
+  const strip = t => norm(t).replace(/[^a-z0-9%,.+*\/\s-]/g, ' ').split(/\s+/).map(w => w.replace(/^[,.-]+|[,.]+$/g, '')).filter(Boolean);
+  function som(words) {                      // escrita -> som aproximado em português
+    return words.map(w => w.replace(/^one$/, 'uan').replace(/ao$|am$/, 'aN').replace(/oes$/, 'oN')
+      .replace(/ch$|ck|q(?=u)|c(?=[aouktlr]|$)/g, 'k').replace(/ku(?=[ei])/g, 'k').replace(/ch/g, 'x').replace(/c|ss|z/g, 's').replace(/ph/g, 'f').replace(/h/g, '').replace(/y/g, 'i').replace(/w/g, 'v')
+      .replace(/[mn](?=[^aeiou]|$)/g, 'N').replace(/r$|s$/, '')).join('').replace(/(.)\1+/g, '$1').replace(/NN+/g, 'N');
   }
-  const isWake = w => WAKE.includes(w) || (w.length >= 6 && w.length <= 9 && /^[vb]/.test(w) && lev(w, 'vamtech') <= 2);
-  function findWake(text) {
-    const words = norm(text).replace(/[^a-z0-9%,.\s]/g, ' ').split(/\s+/).filter(Boolean);
-    for (let i = 0; i < words.length; i++)
-      for (const n of [1, 2, 3]) {
-        if (i + n > words.length) break;
-        if (isWake(words.slice(i, i + n).join(''))) return words.slice(i + n).join(' ').replace(/^[,.\s]+/, '');
+  const CL = [['v', 'b', 'f', 'u'], ['a', 'e'], ['e', 'i'], ['k', 'g'], ['t', 'd'], ['N', 'i'], ['N', 'u'], ['m', 'N']];
+  const near = (a, b) => CL.some(c => c.includes(a) && c.includes(b));
+  function gap(a, b) {                       // distância entre sons: trocas parecidas custam pouco
+    let p = Array.from({ length: b.length + 1 }, (_, j) => j * .9);
+    for (let i = 1; i <= a.length; i++) {
+      const q = [i * .9];
+      for (let j = 1; j <= b.length; j++) {
+        const x = a[i - 1], y = b[j - 1], c = x === y ? 0 : near(x, y) ? .4 : i === 1 || j === 1 ? 1.6 : 1;
+        q[j] = Math.min(p[j - 1] + c, p[j] + (/[aeiouN]/.test(x) ? .6 : .9), q[j - 1] + (/[aeiouN]/.test(y) ? .6 : .9));
       }
-    return null;
-  }
-  function heardFinal(t) {
-    t = String(t).trim(); if (!t) return;
-    const after = findWake(t);
-    if (after === null) {
-      if (Date.now() < st.armedUntil) { st.armedUntil = 0; run(norm(t), t); return; }
-      $('heard').textContent = '"' + t + '" (sem VAMTECH, ignorei)'; return;
+      p = q;
     }
-    if (!after) {
-      st.armedUntil = Date.now() + 8000; beep();
-      $('heard').textContent = 'VAMTECH… pode falar o comando'; hudShow(['VAMTECH', '?']); return;
-    }
-    run(after, t);
+    return p[b.length];
   }
+  const ALVO = ['vaNtek', 'vaNteke', 'vaNteki', 'vamutek', 'vamuteke'];
+  let learned = LS.get('voz', {});           // { "vao ter que": 3, ... } aprendido no "Ensinar minha voz"
+  const COMUM = new Set('vao vai vamos vamo vem vou bem tem ter te que ver quem de e um uma em a o ta tao pra'.split(' '));
+  function wakeScore(words) {
+    const key = words.join(' '); if (learned[key]) return 1;
+    const k = som(words.map(w => w === 'vamos' || w === 'vamo' ? 'vamu' : w));
+    if (k.length < 4) return 0;
+    const s1 = Math.max(...ALVO.map(a => 1 - gap(k, a) / 5));
+    const s2 = Object.keys(learned).reduce((m, l) => { const x = som(l.split(' ')); return x.length > 3 ? Math.max(m, 1 - gap(k, x) / x.length * 1.1) : m; }, 0);
+    return Math.max(0, s1, s2 * .95);
+  }
+  const CHAVE = ['horas', 'clima', 'temperatura', 'previsao', 'chover', 'localizacao', 'navegar', 'calcule', 'calcula', 'quanto', 'vezes', 'dividido', 'padaria'];
+  const conserta = c => c.split(' ').map(w => w.length < 4 || CHAVE.includes(w) ? w : CHAVE.find(k => k[0] === w[0] && Math.abs(k.length - w.length) < 2 && gap(som([w]), som([k])) <= .6) || w).join(' ').replace(/\b(que|ke) (?:ora|hora|oras)\b/g, 'que horas').replace(/^(cuanto|canto) (e|da)\b/, 'quanto $2').replace(/\bg ?p ?s\b/g, 'gps');
+  function cmdScore(c) {                     // 0 a 1: isto parece um comando?
+    if (!c) return 0;
+    const k = classify(c);
+    if (k === 'calc') { try { evaluate(ptToExpr(c)); return /[+*\/^%]|sqrt|cbrt|100/.test(ptToExpr(c)) || /quanto|calcul/.test(c) ? 1 : .3; } catch (e) { return /quanto|calcul/.test(c) ? .6 : .15; } }
+    if (k !== 'ia') return c.split(' ').length <= 9 ? 1 : .6;
+    return /^(quem|qual|quais|o que|como|onde|quando|por que|porque|quantos|quantas)\b/.test(c) ? .6 : 0;
+  }
+  const INICIO = /^(?:(?:e|ai|oi|entao|agora|por favor|me|diz|diga|fala|fale|mostra|mostre|sabe|qual|qual e|quais|o|a|que|quero saber)\s+){0,3}(?:horas?|horario|dia|data|quant[oa]s?|calcul\w*|conta|raiz|soma|\d|clima|tempo|temperatura|previsao|vai chover|chove\w*|como|onde|gps|ir (?:para|pra|ate)|leva|naveg\w*|rota|caminho|localizacao|minha posicao|parar?|pare|cancela\w*|quem|quando|por que|porque|esta (?:frio|calor)|menos \w+|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|vinte|trinta|cem|mil)\b)/;
+  const VERBO = /^(?:\w*[aei]r|por)$/;         // "vão ter que IR": depois de "ter que", verbo no infinitivo é conversa comum
+  function pensa(alts, armed) {              // devolve { tipo: 'comando' | 'chamou' | 'duvida' | 'nada', cmd, ouvido, ... }
+    let best = { v: -1, tipo: 'nada', frase: alts[0] };
+    const put = o => { if (o.v > best.v) best = o; };
+    alts.forEach((frase, n) => {
+      const w = strip(frase), whole = conserta(w.join(' ')), pen = n * .03;
+      for (let i = 0; i < Math.min(w.length, 6); i++) for (let k = 1; k <= 4 && i + k <= w.length; k++) {
+        const win = w.slice(i, i + k), s0 = wakeScore(win); if (s0 < .55) continue;
+        const rest = conserta(w.slice(i + k).join(' ')), c = INICIO.test(rest) ? cmdScore(rest) : Math.min(.3, cmdScore(rest)), com = win.every(x => COMUM.has(x)), known = !!learned[win.join(' ')];
+        const dq = w[i + k] === 'que', conversa = com && (dq || win[win.length - 1] === 'que') && VERBO.test(w[i + k + (dq ? 1 : 0)] || ''); if (win.some((x, q) => q && win[q - 1] === 'que' && VERBO.test(x))) continue;
+        const marca = /te[ck]|tch/.test(win.join('')) || known;
+        const o = { frase, ouvido: win.join(' '), cmd: rest, som: s0, com: c, v: s0 * .6 + c * .5 - i * .04 - pen };
+        if (!rest) o.tipo = i <= 1 && s0 >= (com ? .8 : .72) ? 'chamou' : 'nada';
+        else if (conversa) o.tipo = i === 0 && c >= .9 ? 'duvida' : 'nada';
+        else if (c >= .9 && s0 >= .66) o.tipo = 'comando';
+        else if (!com && marca && s0 >= .82) o.tipo = 'comando';
+        else if (com && c >= .5 && s0 >= .8) o.tipo = known ? 'comando' : 'duvida';
+        else if (c >= .5) o.tipo = 'duvida';
+        else o.tipo = 'nada';
+        if (o.tipo === 'nada') o.v -= .6; else if (o.tipo === 'duvida') o.v -= .15;
+        put(o);
+      }
+      const c = cmdScore(whole);
+      if (armed) put({ frase, cmd: whole, tipo: 'comando', v: .5 + c * .5 - pen });
+      else if (c >= .9 && w.length <= 8 && INICIO.test(whole)) put({ frase, cmd: whole, tipo: 'duvida', com: c, v: .3 - pen });
+    });
+    if (armed && best.tipo === 'duvida') best.tipo = 'comando';
+    return best;
+  }
+  function findWake(text) { const r = pensa([text], false); return r.tipo === 'comando' && r.ouvido ? r.cmd : r.tipo === 'chamou' ? '' : null; }
+  function heardFinal(x) {
+    const alts = (Array.isArray(x) ? x : [x]).map(t => String(t).trim()).filter(Boolean); if (!alts.length) return;
+    if (train) { trainHear(alts); return; }
+    const r = pensa(alts, Date.now() < st.armedUntil); askBox(null);
+    if (r.tipo === 'comando') { st.armedUntil = 0; run(r.cmd, r.ouvido && !/tec/.test(r.ouvido) ? r.frase + ' (entendi "' + r.ouvido + '" como VAMTECH)' : r.frase); return; }
+    if (r.tipo === 'chamou') {
+      st.armedUntil = Date.now() + 9000; st.beepOnStart = !!rec && !dict; if (!st.beepOnStart) beep();
+      $('heard').textContent = 'Ouvi "' + r.ouvido + '". Pode falar o comando.'; hudShow(['VAMTECH', '?']); return;
+    }
+    if (r.tipo === 'duvida') { $('heard').textContent = 'Ouvi: "' + r.frase + '". Era comigo?'; askBox(r); return; }
+    $('heard').textContent = 'Ouvi: "' + alts[0] + '". Não pareceu comigo.';
+  }
+  function askBox(r) {                       // na dúvida, pergunta em vez de errar; o "sim" ensina
+    const b = $('ask'); b.textContent = ''; b.hidden = !r; if (!r) return;
+    const y = document.createElement('button'), n = document.createElement('button'); y.type = n.type = 'button';
+    y.textContent = 'Sim: ' + r.cmd; n.textContent = 'Não';
+    y.addEventListener('click', () => { askBox(null); if (r.ouvido) learn(r.ouvido); run(r.cmd, r.frase); });
+    n.addEventListener('click', () => { askBox(null); idleStatus(); $('heard').textContent = 'Certo, ignorei.'; });
+    b.append(y, n);
+  }
+
+  /* ---------------- ensinar minha voz ---------------- */
+  let train = null;
+  function learn(k) { if (som(k.split(' ')).length < 4) return false; learned[k] = (learned[k] || 0) + 1; LS.set('voz', learned); showVoice(); return true; }
+  function showVoice() {
+    const e = Object.entries(learned).sort((a, b) => b[1] - a[1]);
+    $('vozLista').textContent = e.length ? 'Quando você diz VAMTECH, eu ouço: ' + e.map(([k, n]) => '"' + k + '"' + (n > 1 ? ' ×' + n : '')).join(', ') + '.' : 'Ainda não treinei com a sua voz.';
+    $('vozApaga').hidden = !e.length;
+  }
+  function trainStep(msg) { $('vozPasso').textContent = msg; $('heard').textContent = msg; }
+  function trainEnd(msg) { const once = train && train.once; train = null; $('ensina').textContent = 'Ensinar minha voz'; trainStep(msg); if (once) stopEars(); hudShow(['VAMTECH', 'PRONTO']); }
+  function trainHear(alts) {
+    const ok = alts.map(a => strip(a)).filter(w => w.length && w.length <= 4 && cmdScore(w.join(' ')) < .5 && wakeScore(w) >= .3);
+    if (!ok.length) { trainStep('Ouvi "' + alts[0] + '", muito diferente. Diga só VAMTECH (' + (train.n + 1) + ' de 5).'); if (++train.bad > 5) trainEnd('Parei. Tente num lugar mais silencioso.'); return; }
+    learn(ok[0].join(' ')); ok.slice(1, 3).filter(w => wakeScore(w) >= .6).forEach(w => learn(w.join(' ')));
+    beep(); train.n++;
+    if (train.n >= 5) trainEnd('Pronto! Aprendi como a sua voz chega aqui.'); else trainStep('Boa. De novo: VAMTECH (' + (train.n + 1) + ' de 5).');
+  }
+  $('ensina').addEventListener('click', () => {
+    if (train) { trainEnd('Treino parado.'); return; }
+    train = { n: 0, bad: 0, once: !(st.want || st.listening) }; $('ensina').textContent = 'Parar treino'; askBox(null);
+    trainStep('Diga VAMTECH e espere o bipe (1 de 5).'); hudShow(['DIGA', 'VAMTECH']);
+    if (train.once) $('mic').click();
+  });
+  $('vozApaga').addEventListener('click', () => { learned = {}; LS.set('voz', learned); showVoice(); });
+  showVoice();
   $('form').addEventListener('submit', e => {
     e.preventDefault();
     const t = $('cmd').value.trim(); if (!t) return;
     const after = findWake(t);
-    $('cmd').value = '';
+    $('cmd').value = ''; askBox(null);
     if (after === '') { $('reply').textContent = 'Pode digitar o comando depois de VAMTECH.'; hudShow(['VAMTECH', '?']); return; }
     run(after !== null ? after : norm(t), t);
   });
@@ -416,6 +520,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     s = s.replace(/\braiz quadrada (de|do|da)\b/g, ' sqrt ').replace(/\braiz cubica (de|do|da)\b/g, ' cbrt ').replace(/\braiz (de|do|da)\b/g, ' sqrt ');
     s = s.replace(/(\d+(?:\.\d+)?)\s*%\s*(?:de|do|da|sobre)\s*/g, '($1/100)*');
     s = s.replace(/(\d+(?:\.\d+)?)\s*%/g, '($1/100)');
+    s = s.replace(/\bmetade (?:de|do|da)\b/g, '0.5*').replace(/\bdobro (?:de|do|da)\b/g, '2*').replace(/\btriplo (?:de|do|da)\b/g, '3*');
     s = s.replace(/\bao quadrado\b/g, '^2').replace(/\bao cubo\b/g, '^3');
     s = s.replace(/\belevado (?:a potencia de|ao|a|na)\b/g, '^').replace(/\belevado\b/g, '^');
     s = s.replace(/\b(?:multiplicado por|vezes|x)\b/g, '*').replace(/×/g, '*');
@@ -689,7 +794,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__vamtech = { glassSays, frame, connectGlass, heardFinal, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run };
+  window.__vamtech = { glassSays, frame, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run };
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

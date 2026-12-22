@@ -16,6 +16,8 @@
 
 Diga "VAMTECH" e o comando, ou toque em **Falar agora** e diga só o comando. Entende cálculos, horário, GPS e clima.
 
+A escuta compara pelo som, não pela escrita: "vão ter que" ou "van tech" seguidos de um comando contam como VAMTECH, mas "vão ter que sair cedo" não. Na dúvida ela pergunta. Em **Ensinar minha voz**, diga VAMTECH 5 vezes e ela aprende como a sua voz é transcrita (fica guardado só no navegador).
+
 Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve assim. O reconhecimento de voz do Chrome manda o áudio para o Google. GPS e clima mandam a posição para o OpenStreetMap (Nominatim) e o Open-Meteo.
 
 ## Firmware
