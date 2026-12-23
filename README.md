@@ -52,6 +52,18 @@ Toque em **Conversar com a VAMIA**. Tudo roda no aparelho: sem servidor, sem con
 
 **Bibliotecas que vão junto:** pdf.js (Apache 2.0), pdf-lib (MIT) e Pyodide (MPL 2.0), para PDF e Python. As licenças estão ao lado de cada uma, em `app/vamia/lib/`.
 
+## O corpo da VAMIA
+
+![VAMIA em 3D acenando](app/vamia/corpo.jpg)
+
+A figura foi feita por código no Blender (`3d/vamia_corpo.py` gera `3d/VAMIA.blend` e o arquivo leve `app/vamia/corpo.glb`). Ela usa os óculos v0.4 deste projeto.
+
+- **Boca:** segue os sons da fala, calculados pelo mesmo motor da voz própria. Com a voz do aparelho, ela se corrige a cada palavra que o Android avisa. No teste com a voz própria, som e boca ficaram juntos (atraso medido: 0 ms, em passos de 20 ms).
+- **Reações:** 18 rostos e 19 gestos, escolhidos pelo que você disse e pelo que ela respondeu. Os olhos seguem o dedo, ela pisca, respira e boceja se ficar muito tempo parada.
+- **Leve:** para de desenhar quando sai da tela. Sem 3D no aparelho, aparece uma foto e o app funciona igual.
+
+Teste: `node testes/vamia/corpo.js`. Desenho em 3D no navegador: three.js (licença MIT, em `app/vamia/lib/`).
+
 ## Firmware
 
 1. Arduino IDE, pacote de placas **esp32** (Espressif) 3.x, placa **XIAO_ESP32C6** (a C3 carrega a bateria rápido demais para 200 mAh).

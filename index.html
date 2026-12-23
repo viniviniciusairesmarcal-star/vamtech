@@ -36,6 +36,8 @@ section,section.w{padding-top:46px;padding-bottom:46px}
 .dk{background:var(--deep);color:#e9f0f4}.dk p,.dk figcaption,.dk .s{color:#a9bac5}.dk a{color:#2cc4e6}
 figure{margin:0}figcaption,.s{font-size:14px;color:var(--soft);margin-top:8px}
 table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--soft)}.n{text-align:right;white-space:nowrap;padding-right:0}
+.fig3d{height:clamp(340px,56vw,560px);border-radius:18px;overflow:hidden;background:radial-gradient(60% 75% at 50% 42%,#14303a 0,#0a151b 55%,transparent 100%)}.fig3d img{width:100%;height:100%;object-fit:contain;display:block}
+.falas{display:flex;flex-wrap:wrap;gap:10px}.falas button{font:600 16px/1 inherit;font-family:inherit;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid #2f4753;background:#0f1c23;color:#e9f0f4;cursor:pointer}.falas button:first-child{background:#2cc4e6;border-color:#2cc4e6;color:#04161b}.falas button:focus-visible{outline:2px solid #2cc4e6;outline-offset:3px}
 .dk ol.p li::before{color:#2cc4e6}.dk th,.dk td{border-color:#2b3942}
 ol.p{margin:0;padding:0;list-style:none;counter-reset:a}ol.p li{counter-increment:a;padding:0 0 16px 46px;position:relative}ol.p li::before{content:counter(a);position:absolute;left:0;top:-2px;font:700 26px/1 Oxanium,sans-serif;color:var(--acc)}
 ul{margin:0;padding-left:20px}li{margin-bottom:7px}ol.p li{margin:0}
@@ -112,6 +114,21 @@ svg{max-width:100%;height:auto;display:block}
   <tr><td>Acrílico comum</td><td class="n">3,0</td><td class="n">1,25</td><td class="n">1,08</td><td class="n">1,01</td></tr><tr><td>Película de HUD</td><td class="n">8,5</td><td class="n">1,9</td><td class="n">1,3</td><td class="n">1,03</td></tr><tr><td>Semiespelhado 50/50</td><td class="n">22</td><td class="n">3,6</td><td class="n">1,9</td><td class="n">1,07</td></tr>
   <tr><td><b>Espelho comum</b></td><td class="n" colspan="4"><b>fundo escuro: legível até na sombra</b></td></tr></table></div>
   <p class="s">Conta com telinha de 130 nits. Comece pelo espelho, que é o mais barato e o mais garantido; as duas peças cabem na mesma ranhura.</p></section>
+
+<section class="dk" id="vamia"><div class="w g">
+  <div><h2>Conheça a VAMIA</h2>
+  <p>Modelada no Blender e animada no navegador. A boca segue cada som do que ela fala, os olhos acompanham o seu dedo e o rosto reage à conversa. Os óculos dela são os do projeto.</p>
+  <p class="falas"><button type="button" data-t="Oi! Eu sou a VAMIA. Moro no seu celular e cuido do seu óculos. O que você quer saber?" data-r="feliz" data-g="aceno">Ouvir ela falar</button><button type="button" data-r="riso">Fazer rir</button><button type="button" data-r="pensando" data-g="pensa">Pensar</button><button type="button" data-r="animada" data-g="comemora">Comemorar</button><button type="button" data-r="duvida" data-g="ombros">Não sei</button><button type="button" data-r="triste" data-g="maoPeito">Ficar triste</button></p></div>
+  <div class="fig3d" id="fig3d"><img src="app/vamia/corpo.jpg" alt="VAMIA, personagem em 3D de cabelo curto preto e óculos VAMTECH, acenando" loading="lazy"></div>
+</div></section>
+<script>
+(() => {                                     // a figura só carrega quando chega perto da tela
+  const c = document.getElementById('fig3d'); let p = null; const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const abre = () => p = p || (async () => { for (const u of ['nucleo', 'voz', 'corpo']) await js('app/vamia/' + u + '.js'); const foto = c.firstElementChild; if (await CORPO.monta(c, { quadro: 'busto' })) foto.remove(); else c.lastElementChild !== foto && foto.remove(); })().catch(e => console.warn(e));
+  new IntersectionObserver((L, o) => { if (L.some(x => x.isIntersecting)) { o.disconnect(); abre(); } }, { rootMargin: '300px' }).observe(c);
+  document.querySelectorAll('.falas button').forEach(b => b.addEventListener('click', async () => { await abre(); if (!window.CORPO) return; const d = b.dataset, v = VAMIA.usa('voz'); v.cala(); CORPO.faz(d.r, d.g || null, 3.2); if (d.t) v.fala(d.t); }));
+})();
+</script>
 
 <section class="dk"><div class="w g r">
   <figure><img src="docs/img/vamia.jpg" alt="Conversa com a VAMIA no celular: ela desenhou uma casa na praia à noite com dois coqueiros" style="max-width:340px;width:100%;border-radius:18px"><figcaption>O desenho foi feito dentro do app, por código.</figcaption></figure>

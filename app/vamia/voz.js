@@ -245,9 +245,11 @@
     let mx = 0; for (const v of y) mx = Math.max(mx, Math.abs(v)); if (mx > 0) for (let i = 0; i < y.length; i++) y[i] *= .8 / mx; for (let i = 0; i < 80 && i < y.length; i++) { y[i] *= i / 80; y[y.length - 1 - i] *= i / 80; } return y;
   }
   function fonemas(t) {                      // frase pronta -> sons, com pausas e ligações entre palavras
-    const P = [{ f: '_', d: 60 }]; for (const pd of String(t).toLowerCase().match(/[a-zà-ÿ]+(?:-[a-zà-ÿ]+)*|[,.;:!?…]+/g) || []) { if (/^[,.;:!?…]/.test(pd)) { if (P[P.length - 1].f !== '_') P.push({ f: '_', d: /[,;:]/.test(pd) ? 170 : 300 }); continue; } const S = sons(pd), a = P[P.length - 1]; if (S.length && a.f === 's' && /^[aeiouEO]/.test(S[0].f)) a.f = 'z'; if (S.length && a.f === 'H' && /^[aeiouEO]/.test(S[0].f)) a.f = 'r'; P.push(...S); }
+    const P = [{ f: '_', d: 60 }]; for (const mt of String(t).toLowerCase().matchAll(/[a-zà-ÿ]+(?:-[a-zà-ÿ]+)*|[,.;:!?…]+/g)) { const pd = mt[0]; if (/^[,.;:!?…]/.test(pd)) { if (P[P.length - 1].f !== '_') P.push({ f: '_', d: /[,;:]/.test(pd) ? 170 : 300 }); continue; } const S = sons(pd), a = P[P.length - 1]; if (S.length && a.f === 's' && /^[aeiouEO]/.test(S[0].f)) a.f = 'z'; if (S.length && a.f === 'H' && /^[aeiouEO]/.test(S[0].f)) a.f = 'r'; if (S.length) S[0].c = mt.index; P.push(...S); }
     P.push({ f: '_', d: 90 }); return junta(P);
   }
+  /* para a boca do corpo: que som acontece em que segundo, e em que letra cada palavra começa */
+  function trilho(t, vel) { const o = []; let q = 0; for (const s of plano(fonemas(t), { ...AJ, vel })) { const u = o[o.length - 1], d = s.n * Q / SR; if (u && u.p === s.p) u.d += d; else o.push({ f: s.p.f, t: q, d, forte: s.p.t || 0, c: s.p.c, p: s.p }); q += d; } o.forEach(x => delete x.p); return o; }
   const falado = (t, o = {}) => sintetiza(fonemas(t), { pergunta: /\?\s*$/.test(t) && !QU.test(norm(t)), ...o });
 
   /* ================= 6. fala: escolhe a voz, faz fila, corta e retoma ================= */
@@ -269,18 +271,18 @@
   function comAparelho(f, voz, o) {          // uma frase na voz do aparelho -> 'fim' | 'corte' | 'bloqueado' | 'erro'
     return new Promise(ok => {
       const s = SS(), u = new W.SpeechSynthesisUtterance(f.t); let t = 0, comecou = false, feito = false; vivas.add(u);      // segura a referência: sem isso o Chrome às vezes some com o fim
-      const fim = r => { if (feito) return; feito = true; clearTimeout(t); vivas.delete(u); if (corta === cx) corta = null; ok(r); }, cx = () => { try { s.cancel(); } catch (e) {} fim('corte'); }; corta = cx;
+      const fim = r => { if (feito) return; feito = true; clearTimeout(t); vivas.delete(u); V.emite('boca', { fim: true }); if (corta === cx) corta = null; ok(r); }, cx = () => { try { s.cancel(); } catch (e) {} fim('corte'); }; corta = cx;
       u.lang = voz.lang || o.lang; u.voice = voz; u.rate = limita(o.v * f.v, .4, 2.2); u.pitch = limita(o.g * f.g, .1, 2); u.volume = limita(o.a, 0, 1);
       const dura = f.t.length * 95 / u.rate + 3000, vigia = () => { if (!comecou) { try { s.cancel(); } catch (e) {} fim('erro'); return; } if (s.speaking && !s.paused) { t = setTimeout(() => { try { s.cancel(); } catch (e) {} fim('fim'); }, dura * 1.5); } else fim('fim'); };
-      u.onstart = () => { comecou = true; clearTimeout(t); t = setTimeout(vigia, dura); if (o.aoComecar) { o.aoComecar(); o.aoComecar = null; } }; u.onend = () => fim('fim'); u.onerror = e => fim(/interrupt|cancel/.test(e.error) ? 'corte' : e.error === 'not-allowed' ? 'bloqueado' : 'erro');
+      u.onstart = () => { comecou = true; if (raiz(o.lang) === 'pt') { const tr = trilho(f.t, 1), dur = f.t.length * .068 / u.rate, k = tr.length ? dur / (tr[tr.length - 1].t + tr[tr.length - 1].d) : 1; tr.forEach(x => { x.t *= k; x.d *= k; }); V.emite('boca', { trilho: tr, texto: f.t }); } clearTimeout(t); t = setTimeout(vigia, dura); if (o.aoComecar) { o.aoComecar(); o.aoComecar = null; } }; u.onboundary = e => { if (e.name !== 'sentence' && e.charIndex >= 0) V.emite('boca', { marca: e.charIndex }); }; u.onend = () => fim('fim'); u.onerror = e => fim(/interrupt|cancel/.test(e.error) ? 'corte' : e.error === 'not-allowed' ? 'bloqueado' : 'erro');
       t = setTimeout(vigia, 5000); try { if (s.paused) s.resume(); s.speak(u); } catch (e) { fim('erro'); }
     });
   }
   const contexto = () => { const A = W.AudioContext || W.webkitAudioContext; if (!A) return null; ctxSom = ctxSom && ctxSom.state !== 'closed' ? ctxSom : new A(); return ctxSom; };
   async function comPropria(f, o) {          // a mesma frase no sintetizador próprio
     const c = contexto(); if (!c) return 'erro'; if (c.state === 'suspended') await Promise.race([c.resume().catch(() => {}), espera(400)]); if (c.state !== 'running') return 'bloqueado';
-    const x = falado(f.t, { vel: AJ.vel * limita(o.v * f.v, .5, 2), f0: AJ.f0 * o.g * f.g, sussurro: o.sussurro }), b = c.createBuffer(1, x.length, SR); b.copyToChannel(x, 0);
-    return new Promise(ok => { const n = c.createBufferSource(), g = c.createGain(); g.gain.value = limita(o.a, 0, 1); n.buffer = b; n.connect(g); g.connect(c.destination); const cx = () => { try { n.stop(); } catch (e) {} fim('corte'); }; let feito = false; const fim = r => { if (feito) return; feito = true; if (corta === cx) corta = null; ok(r); }; corta = cx; n.onended = () => fim('fim'); n.start(); if (o.aoComecar) { o.aoComecar(); o.aoComecar = null; } });
+    const vb = AJ.vel * limita(o.v * f.v, .5, 2), x = falado(f.t, { vel: vb, f0: AJ.f0 * o.g * f.g, sussurro: o.sussurro }), b = c.createBuffer(1, x.length, SR); b.copyToChannel(x, 0);
+    return new Promise(ok => { const n = c.createBufferSource(), g = c.createGain(); g.gain.value = limita(o.a, 0, 1); n.buffer = b; n.connect(g); g.connect(c.destination); const cx = () => { try { n.stop(); } catch (e) {} fim('corte'); }; let feito = false; const fim = r => { if (feito) return; feito = true; V.emite('boca', { fim: true }); if (corta === cx) corta = null; ok(r); }; corta = cx; n.onended = () => fim('fim'); n.start(); V.emite('boca', { trilho: trilho(f.t, vb), texto: f.t, ini: W.performance.now() + ((c.outputLatency || c.baseLatency || .02) * 1000) }); if (o.aoComecar) { o.aoComecar(); o.aoComecar = null; } });
   }
   async function dizFrase(f, it) {
     const o = it.o, pt = raiz(o.lang) === 'pt'; if (it.motor === 'aparelho') { const r = await comAparelho(f, it.voz, o); if (r !== 'erro' || !pt) return r; it.motor = 'propria'; }
@@ -477,7 +479,7 @@
 
   V.servico('voz', {
     fala, cala: () => calaJa(), get falando() { return !!atual; }, conversa, ditado, continua, repete, avisa, get modo() { return modo && modo.tipo; }, get estado() { return modo ? modo.estado || modo.tipo : atual ? 'falando' : 'parada'; }, get medidas() { return modo && modo.lat ? { latencia: modo.lat, cortes: modo.cortes, enganos: modo.enganos || 0 } : null; },
-    leitura, frases: (t, o) => [...frases(t, o)], extenso, silabas: divide, sons: fonemas, sintetiza: (t, o) => falado(leitura(t), o), taxa: SR, vozes, get ajustes() { return { ...pref }; }, ajusta: guardaPref, notificacoes: () => lista.slice(), _: { orelha, limpaEco, dita, novoDitado, parte, tonica, silabas, AJ },
+    leitura, frases: (t, o) => [...frases(t, o)], extenso, silabas: divide, sons: fonemas, trilho, sintetiza: (t, o) => falado(leitura(t), o), taxa: SR, vozes, get ajustes() { return { ...pref }; }, ajusta: guardaPref, notificacoes: () => lista.slice(), _: { orelha, limpaEco, dita, novoDitado, parte, tonica, silabas, AJ },
   });
   if (SS() && SS().getVoices) SS().getVoices();      // pede a lista cedo
 })(typeof window !== 'undefined' ? window : globalThis);

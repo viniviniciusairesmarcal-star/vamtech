@@ -313,3 +313,18 @@
 @media(max-width:420px){.vamia .barra .topo{padding-right:34px}}
 .vamia .par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .vamia .sites li span small{display:block}
+
+/* palco: a figura em 3D */
+.vamia .palco{flex:none;position:relative;height:calc(var(--alt,100dvh)*.36);background:radial-gradient(60% 75% at 50% 42%,#14303a 0,#0a151b 55%,var(--v0) 100%);overflow:hidden;transition:height .35s cubic-bezier(.2,.8,.2,1)}
+.vamia .palco::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(transparent,var(--v0));pointer-events:none}
+.vamia .fig{position:absolute;inset:0}
+.vamia .pbt{position:absolute;right:8px;bottom:8px;z-index:1;display:flex;flex-direction:column;gap:4px}
+.vamia .pbt .ib{background:#050709b3;border:1px solid #2a3740;color:#c9d6dd}
+.vamia .bcorpo.sim{color:var(--vc)}
+.vamia.vazia .palco{height:calc(var(--alt,100dvh)*.42)}
+.vamia.teclado .palco{height:calc(var(--alt,100dvh)*.30)}
+.vamia.falando .palco{height:calc(var(--alt,100dvh)*.56)}
+.vamia.compalco .inicio>svg.oculos{display:none}
+.vamia.compalco .inicio{gap:12px}
+@media(max-height:480px){.vamia .palco,.vamia.vazia .palco{height:calc(var(--alt,100dvh)*.30)}.vamia.teclado .palco{display:none}}
+@media(prefers-reduced-motion:reduce){.vamia .palco{transition:none}}
