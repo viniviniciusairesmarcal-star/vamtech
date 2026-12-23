@@ -1,0 +1,89 @@
+---
+palavras: lugares
+---
+# Lugares
+
+Exemplos usados para montar as frases de treino. Pode acrescentar linhas; depois treine de novo.
+
+- padaria
+- farmácia
+- hospital
+- mercado
+- supermercado
+- posto de gasolina
+- posto de saúde
+- banco
+- caixa eletrônico
+- escola
+- faculdade
+- rodoviária
+- aeroporto
+- estação de metrô
+- metrô
+- ponto de ônibus
+- parque
+- praça
+- praia
+- shopping
+- igreja
+- restaurante
+- lanchonete
+- pizzaria
+- hotel
+- delegacia
+- delegacia de polícia
+- corpo de bombeiros
+- correio
+- academia
+- cinema
+- museu
+- biblioteca
+- estádio
+- oficina
+- barbearia
+- papelaria
+- loja de roupa
+- pet shop
+- veterinário
+- clínica
+- dentista
+- açougue
+- feira
+- cartório
+- prefeitura
+- upa
+- pronto socorro
+- avenida paulista
+- rua augusta
+- rua das flores
+- praça da sé
+- shopping center norte
+- parque ibirapuera
+- mercado municipal
+- rua quinze de novembro
+- avenida brasil
+- centro da cidade
+- centro
+- trabalho
+- casa da minha avó
+- casa do joão
+- casa da maria
+- lagoa
+- mirante
+- zoológico
+- terminal de ônibus
+- campo de futebol
+- quadra
+- lotérica
+- livraria
+- sorveteria
+- cafeteria
+- bar do zé
+- rua sete de setembro número cem
+- estação central
+- porto
+- feira da rua dois
+- rodovia dos bandeirantes
+- condomínio
+- hospital das clínicas
+- santa casa

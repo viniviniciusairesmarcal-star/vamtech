@@ -5,3 +5,6 @@ stl/
 render_*.png
 __pycache__/
 .DS_Store
+
+# memória pessoal do dono: nunca vai para o GitHub
+cofre/Pessoal/

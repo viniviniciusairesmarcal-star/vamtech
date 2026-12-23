@@ -1,0 +1,73 @@
+---
+palavras: nomes
+---
+# Nomes
+
+Exemplos usados para montar as frases de treino. Pode acrescentar linhas; depois treine de novo.
+
+- mãe
+- pai
+- minha mãe
+- meu pai
+- joão
+- maria
+- josé
+- ana
+- pedro
+- lucas
+- gabriel
+- juliana
+- fernanda
+- carlos
+- marcos
+- paulo
+- beatriz
+- larissa
+- rafael
+- bruno
+- camila
+- letícia
+- tio
+- tia
+- tio marcos
+- tia ana
+- vó
+- vô
+- avó
+- avô
+- irmão
+- irmã
+- meu irmão
+- minha irmã
+- meu primo
+- chefe
+- meu chefe
+- amor
+- meu amigo
+- doutor paulo
+- doutora ana
+- vizinho
+- professor
+- professora
+- rodrigo
+- mateus
+- sofia
+- helena
+- arthur
+- miguel
+- laura
+- davi
+- isabela
+- gustavo
+- patrícia
+- sandra
+- cláudia
+- ricardo
+- eduardo
+- felipe
+- amanda
+- bia
+- duda
+- guilherme
+- vitor
+- luana

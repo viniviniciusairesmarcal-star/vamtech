@@ -1,0 +1,57 @@
+---
+palavras: cidades
+---
+# Cidades
+
+Exemplos usados para montar as frases de treino. Pode acrescentar linhas; depois treine de novo.
+
+- são paulo
+- rio de janeiro
+- curitiba
+- recife
+- salvador
+- fortaleza
+- belo horizonte
+- porto alegre
+- manaus
+- belém
+- goiânia
+- brasília
+- florianópolis
+- natal
+- joão pessoa
+- maceió
+- aracaju
+- teresina
+- são luís
+- campo grande
+- cuiabá
+- vitória
+- palmas
+- campinas
+- santos
+- sorocaba
+- londrina
+- maringá
+- niterói
+- uberlândia
+- ribeirão preto
+- são josé dos campos
+- caxias do sul
+- joinville
+- blumenau
+- feira de santana
+- juiz de fora
+- gramado
+- lisboa
+- porto
+- nova york
+- paris
+- buenos aires
+- minas gerais
+- bahia
+- foz do iguaçu
+- ouro preto
+- bauru
+- osasco
+- guarulhos
