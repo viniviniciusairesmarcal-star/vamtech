@@ -26,6 +26,14 @@ class Gera:
         s.arv = {k: [s.le(f) for f in v] for k, v in s.cmd.items()}; L = [l.rstrip("\n") for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voz", "pedidos.txt"), encoding="utf8")]
         s.gl = {l[1:].split(" ", 1)[0]: l.split(" ", 1)[1].split("|") for l in L if l[:1] == "@"}      # pedidos gerais: outra parte da VAMIA responde, o óculos não
         s.ger = [s.le(l) for l in L if l and l[0] not in "#@" and not re.match(r"\((lembra|quantos|que dia|obrigado|oi|e\||para de|quem é você|estou|fala|coloca|gastei|começa\|inicia|me conta)|quantos dias|que dia|quanto \(eu", l)]
+        A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conversa"); s.cl, s.con, c = {}, [], ""       # bate-papo: não é comando nem emergência. Tristeza e risco ficam de fora de propósito
+        for l in open(A + "/frases.txt", encoding="utf8"):
+            l = l.rstrip("\n")
+            if l[:1] == "@": s.cl[l[1:].split(" ", 1)[0]] = l.split(" ", 1)[1].split("|")
+            elif l[:1] == "#": c = l[1:]
+            elif l and c in "elogio xinga tedio feliz piada curiosidade adivinha historia jogo feita limites sente gosto opiniao amor desculpa ok cansado nada".split(): s.con.append(s.le(l))
+        for q in ("prova.tsv", "prova2.tsv"): s.fora |= {" ".join(cru(l.rstrip("\n").split("\t")[1])) for l in open(f"{A}/{q}", encoding="utf8") if "\t" in l}
+        s.ex = [s.le(l.strip()) for l in open(os.path.join(A, "..", "exemplos.txt"), encoding="utf8") if l.strip()]
     def le(s, t):                                       # texto -> árvore de escolhas
         def seq(i):
             alt, cur, buf = [], [], ""
@@ -74,8 +82,8 @@ class Gera:
     INI = "por favor|ei|ô|olha|então|e|aí|oi|agora|é|vamtech|cara|gente|rápido|ow|escuta|meu deus|eh|hum|será que você|dá pra|você pode|tem como|eu acho que|acho que".split("|")
     FIM = "por favor|agora|aí|pra mim|vamtech|tá|viu|rápido|aqui|né|ok|cara|logo|hoje|meu|por gentileza".split("|")
     def frase(s, k):
-        g = k == "nada" and s.r.random() < .4; t = s.abre(s.r.choice(s.ger if g else s.arv[k])); ps = []
-        if g: t = re.sub(r"\{(\w+)\}", lambda m: s.num() if m[1] == "n" else s.r.choice(s.gl[m[1]]), t)
+        g = s.r.choices((0, s.ger, s.con, s.ex), (.45, .3, .19, .06))[0] if k == "nada" else 0; t = s.abre(s.r.choice(g or s.arv[k])); ps = []
+        if g: L = s.cl if g is s.con else s.gl; t = re.sub(r"\{(\w+)\}", lambda m: s.num() if m[1] == "n" else s.r.choice(L.get(m[1], ["isso"])), t)
         for x in re.split(r"(\{\w+\})", t):
             if x[:1] == "{": ps += [(w, TAG.get(x[1:-1], 0)) for w in cru(s.valor(x[1:-1]))]
             else: ps += [(w, 0) for w in cru(x)]

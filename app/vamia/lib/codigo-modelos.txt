@@ -103,7 +103,7 @@ function primos(limite) {
 
 console.log(primos({{n}}).join(' '));
 @@ ehprimo | Verificar se um número é primo | n=int:97:0:1000000000
-nomes: verifica se e primo; e primo; numero e primo; se um numero e primo; testar primo
+nomes: verifica se e primo; se um numero e primo; testar primo
 sobre: Só precisa testar divisores até a raiz quadrada.
 confere: 97 é primo
 @ python
@@ -2203,3 +2203,1509 @@ for (let falta = {{n}}; falta > 0; falta--) {
   await espera(1000);
 }
 console.log('Acabou!');
+@@ tarefas | Lista de tarefas
+nomes: lista de tarefas; todo list; to do list; lista de afazeres; tarefas; lista de compras
+sobre: Adicionar, marcar e apagar. Guarda no aparelho quando a página é aberta fora da prévia.
+@ html
+{{topo:Lista de tarefas}}
+  ul { list-style: none; margin: 0; padding: 0; width: min(340px, 90vw); text-align: left; }
+  li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #223443; }
+  li span { flex: 1; overflow-wrap: anywhere; } .feita span { text-decoration: line-through; opacity: .6; }
+  li button { padding: 6px 12px; background: #223443; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Lista de tarefas</h1>
+<form class="linha" id="f"><input id="nova" placeholder="Nova tarefa" required maxlength="200" aria-label="Nova tarefa"><button>Adicionar</button></form>
+<ul id="lista"></ul>
+<p id="resto" aria-live="polite"></p>
+<script>
+const $ = id => document.getElementById(id);
+let tarefas = [];
+try { tarefas = JSON.parse(localStorage.getItem('tarefas')) || []; } catch { /* prévia: sem armazenamento */ }
+function salva() { try { localStorage.setItem('tarefas', JSON.stringify(tarefas)); } catch { /* idem */ } desenha(); }
+function desenha() {
+  $('lista').replaceChildren(...tarefas.map(t => {
+    const li = document.createElement('li'), marca = document.createElement('input'), nome = document.createElement('span'), apaga = document.createElement('button');
+    li.className = t.feita ? 'feita' : '';
+    marca.type = 'checkbox'; marca.checked = t.feita; marca.setAttribute('aria-label', 'Feita');
+    marca.onchange = () => { t.feita = marca.checked; salva(); };
+    nome.textContent = t.nome; // textContent: o que a pessoa digita nunca vira código
+    apaga.textContent = '×'; apaga.setAttribute('aria-label', 'Apagar');
+    apaga.onclick = () => { tarefas = tarefas.filter(x => x !== t); salva(); };
+    li.append(marca, nome, apaga);
+    return li;
+  }));
+  const n = tarefas.filter(t => !t.feita).length;
+  $('resto').textContent = tarefas.length ? `Faltam ${n} de ${tarefas.length}` : 'Nada por aqui.';
+}
+$('f').onsubmit = e => { e.preventDefault(); const nome = $('nova').value.trim(); if (nome) tarefas.push({ nome, feita: false }); $('nova').value = ''; salva(); };
+desenha();
+</script>
+</body>
+</html>
+@@ cobrinha | Jogo da cobrinha
+nomes: cobrinha; jogo da cobrinha; jogo da cobra; snake; snake game
+sobre: Setas do teclado, ou arraste o dedo no celular.
+@ html
+{{topo:Cobrinha}}
+</style>
+</head>
+<body>
+<h1>Cobrinha</h1>
+<p id="aviso" aria-live="polite">Pontos: 0</p>
+<canvas id="tela" width="340" height="340"></canvas>
+<button id="novo">Novo jogo</button>
+<script>
+const N = 17, L = 20, c = document.getElementById('tela'), x = c.getContext('2d'), aviso = document.getElementById('aviso');
+let cobra, dir, fila, comida, vivo;
+function comeca() { cobra = [[8, 8], [7, 8], [6, 8]]; dir = [1, 0]; fila = []; vivo = true; poeComida(); desenha(); }
+function poeComida() {
+  const livres = [];
+  for (let i = 0; i < N * N; i++) { const p = [i % N, Math.floor(i / N)]; if (!cobra.some(q => q[0] === p[0] && q[1] === p[1])) livres.push(p); }
+  comida = livres[Math.floor(Math.random() * livres.length)];
+}
+function vira(dx, dy) { // não deixa voltar por cima do próprio corpo
+  const u = fila.at(-1) || dir;
+  if (fila.length < 2 && !(u[0] === -dx && u[1] === -dy)) fila.push([dx, dy]);
+}
+function passo() {
+  if (!vivo) return;
+  dir = fila.shift() || dir;
+  const p = [cobra[0][0] + dir[0], cobra[0][1] + dir[1]], comeu = p[0] === comida[0] && p[1] === comida[1];
+  if (!comeu) cobra.pop();
+  if (p[0] < 0 || p[1] < 0 || p[0] >= N || p[1] >= N || cobra.some(q => q[0] === p[0] && q[1] === p[1])) vivo = false;
+  else { cobra.unshift(p); if (comeu) { if (cobra.length === N * N) vivo = false; else poeComida(); } }
+  desenha();
+}
+function desenha() {
+  x.clearRect(0, 0, c.width, c.height);
+  x.fillStyle = '#ff6b6b';
+  x.beginPath(); x.arc(comida[0] * L + L / 2, comida[1] * L + L / 2, L / 2 - 2, 0, 7); x.fill();
+  cobra.forEach((p, i) => { x.fillStyle = i ? '#19c3dd' : '#a8f0fb'; x.fillRect(p[0] * L + 1, p[1] * L + 1, L - 2, L - 2); });
+  aviso.textContent = (vivo ? 'Pontos: ' : 'Fim! Pontos: ') + (cobra.length - 3);
+}
+const T = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+addEventListener('keydown', e => { if (T[e.key]) { e.preventDefault(); vira(...T[e.key]); } });
+let toque;
+c.onpointerdown = e => { toque = [e.clientX, e.clientY]; };
+c.onpointermove = e => {
+  if (!toque) return;
+  const dx = e.clientX - toque[0], dy = e.clientY - toque[1];
+  if (Math.hypot(dx, dy) < 22) return;
+  if (Math.abs(dx) > Math.abs(dy)) vira(Math.sign(dx), 0); else vira(0, Math.sign(dy));
+  toque = [e.clientX, e.clientY];
+};
+document.getElementById('novo').onclick = comeca;
+comeca();
+setInterval(passo, 130);
+</script>
+</body>
+</html>
+@@ pong | Pong
+nomes: pong; ping pong; pingue pongue; jogo de pong; tenis
+sobre: Arraste o dedo ou o mouse para mover a sua raquete (à esquerda). Quem faz 5 ganha.
+@ html
+{{topo:Pong}}
+</style>
+</head>
+<body>
+<h1 id="placar" aria-live="polite">0 x 0</h1>
+<canvas id="tela" width="360" height="260"></canvas>
+<button id="novo">Novo jogo</button>
+<script>
+const c = document.getElementById('tela'), x = c.getContext('2d'), A = c.height, W = c.width, H = 54;
+let eu, pc, bola, pontos, fim;
+function saque(lado) { bola = { x: W / 2, y: A / 2, vx: 190 * lado, vy: (Math.random() - .5) * 200 }; }
+function comeca() { eu = pc = A / 2; pontos = [0, 0]; fim = false; saque(1); placar(); }
+function placar() { document.getElementById('placar').textContent = pontos.join(' x ') + (fim ? (pontos[0] > pontos[1] ? ' — você ganhou!' : ' — você perdeu') : ''); }
+function ponto(quem) { pontos[quem]++; fim = pontos[quem] === 5; saque(quem ? 1 : -1); placar(); }
+function anda(t) {
+  bola.x += bola.vx * t; bola.y += bola.vy * t;
+  if (bola.y < 6 || bola.y > A - 6) { bola.vy = Math.abs(bola.vy) * (bola.y < 6 ? 1 : -1); }
+  pc += Math.max(-150 * t, Math.min(150 * t, bola.y - pc));
+  const bate = (raquete, lado) => { bola.vx = lado * Math.min(480, Math.abs(bola.vx) * 1.06); bola.vy = (bola.y - raquete) * 7; };
+  if (bola.vx < 0 && bola.x < 20 && bola.x > 6 && Math.abs(bola.y - eu) < H / 2 + 6) bate(eu, 1);
+  if (bola.vx > 0 && bola.x > W - 20 && bola.x < W - 6 && Math.abs(bola.y - pc) < H / 2 + 6) bate(pc, -1);
+  if (bola.x < -8) ponto(1); else if (bola.x > W + 8) ponto(0);
+}
+function desenha() {
+  x.clearRect(0, 0, W, A);
+  x.fillStyle = '#2b4152'; for (let y = 6; y < A; y += 20) x.fillRect(W / 2 - 1, y, 2, 10);
+  x.fillStyle = '#19c3dd'; x.fillRect(8, eu - H / 2, 8, H);
+  x.fillStyle = '#ff9f43'; x.fillRect(W - 16, pc - H / 2, 8, H);
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(bola.x, bola.y, 6, 0, 7); x.fill();
+}
+c.onpointermove = c.onpointerdown = e => { const r = c.getBoundingClientRect(); eu = Math.max(H / 2, Math.min(A - H / 2, (e.clientY - r.top) / r.height * A)); };
+addEventListener('keydown', e => { if (/^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); eu = Math.max(H / 2, Math.min(A - H / 2, eu + (e.key === 'ArrowUp' ? -24 : 24))); } });
+document.getElementById('novo').onclick = comeca;
+let antes = performance.now();
+function quadro(agora) { const t = Math.min(.03, (agora - antes) / 1000); antes = agora; if (!fim) anda(t); desenha(); requestAnimationFrame(quadro); }
+comeca();
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>
+@@ cronometro | Cronômetro
+nomes: cronometro; cronometro com voltas; stopwatch
+sobre: Começa, pausa, marca voltas e zera. Continua certo mesmo se a aba dormir.
+@ html
+{{topo:Cronômetro}}
+  #tempo { font-size: 3rem; font-variant-numeric: tabular-nums; }
+  ol { max-height: 30vh; overflow: auto; text-align: left; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Cronômetro</h1>
+<div id="tempo">00:00,00</div>
+<div class="linha"><button id="vai">Começar</button><button id="volta" disabled>Volta</button><button id="zera">Zerar</button></div>
+<ol id="voltas"></ol>
+<script>
+const $ = id => document.getElementById(id);
+let soma = 0, inicio = null, relogio;
+const total = () => soma + (inicio === null ? 0 : performance.now() - inicio);
+const dois = n => String(Math.floor(n)).padStart(2, '0');
+const escreve = ms => `${dois(ms / 60000)}:${dois(ms / 1000 % 60)},${dois(ms / 10 % 100)}`;
+const mostra = () => { $('tempo').textContent = escreve(total()); };
+$('vai').onclick = () => {
+  if (inicio === null) { inicio = performance.now(); relogio = setInterval(mostra, 40); }
+  else { soma = total(); inicio = null; clearInterval(relogio); mostra(); }
+  $('vai').textContent = inicio === null ? 'Continuar' : 'Pausar';
+  $('volta').disabled = inicio === null;
+};
+$('volta').onclick = () => { const li = document.createElement('li'); li.textContent = escreve(total()); $('voltas').append(li); };
+$('zera').onclick = () => { clearInterval(relogio); soma = 0; inicio = null; $('vai').textContent = 'Começar'; $('volta').disabled = true; $('voltas').replaceChildren(); mostra(); };
+</script>
+</body>
+</html>
+@@ relogio | Relógio digital
+nomes: relogio digital; relogio; relogio em html; relogio analogico
+sobre: Mostra a hora e a data do aparelho.
+@ html
+{{topo:Relógio}}
+  #hora { font-size: 4rem; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Agora</h1>
+<div id="hora"></div>
+<div id="data"></div>
+<script>
+function mostra() {
+  const d = new Date();
+  document.getElementById('hora').textContent = d.toLocaleTimeString('pt-BR');
+  document.getElementById('data').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+mostra();
+setInterval(mostra, 250);
+</script>
+</body>
+</html>
+@@ velha | Jogo da velha
+nomes: jogo da velha; tic tac toe; velha
+sobre: Você contra o computador, que nunca erra: o máximo é empatar.
+@ html
+{{topo:Jogo da velha}}
+  #mesa { display: grid; grid-template-columns: repeat(3, 92px); gap: 8px; }
+  #mesa button { height: 92px; font-size: 2.6rem; background: #223443; color: #fff; padding: 0; opacity: 1; }
+</style>
+</head>
+<body>
+<h1 id="aviso" aria-live="polite">Sua vez (X)</h1>
+<div id="mesa"></div>
+<button id="novo">Novo jogo</button>
+<script>
+const LINHAS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+let mesa;
+const venceu = (m, j) => LINHAS.some(l => l.every(i => m[i] === j));
+const livres = m => m.flatMap((v, i) => (v ? [] : i));
+function nota(m, vez) { // minimax: tenta tudo até o fim
+  if (venceu(m, 'O')) return 1;
+  if (venceu(m, 'X')) return -1;
+  const l = livres(m);
+  if (!l.length) return 0;
+  const notas = l.map(i => { m[i] = vez; const n = nota(m, vez === 'O' ? 'X' : 'O'); m[i] = null; return n; });
+  return vez === 'O' ? Math.max(...notas) : Math.min(...notas);
+}
+function joga(i) {
+  mesa[i] = 'X';
+  if (!venceu(mesa, 'X') && livres(mesa).length) {
+    let melhor = -2, onde;
+    for (const k of livres(mesa)) { mesa[k] = 'O'; const n = nota(mesa, 'X'); mesa[k] = null; if (n > melhor) { melhor = n; onde = k; } }
+    mesa[onde] = 'O';
+  }
+  desenha();
+}
+function desenha() {
+  const fim = venceu(mesa, 'X') ? 'Você ganhou!' : venceu(mesa, 'O') ? 'O computador ganhou' : livres(mesa).length ? '' : 'Empate';
+  document.getElementById('aviso').textContent = fim || 'Sua vez (X)';
+  document.getElementById('mesa').replaceChildren(...mesa.map((v, i) => {
+    const b = document.createElement('button');
+    b.textContent = v || '';
+    b.disabled = !!v || !!fim;
+    b.setAttribute('aria-label', `Casa ${i + 1}: ${v || 'vazia'}`);
+    b.onclick = () => joga(i);
+    return b;
+  }));
+}
+function comeca() { mesa = Array(9).fill(null); desenha(); }
+document.getElementById('novo').onclick = comeca;
+comeca();
+</script>
+</body>
+</html>
+@@ memoria | Jogo da memória
+nomes: jogo da memoria; memory game; jogo de memoria; memoria
+sobre: Ache os oito pares.
+@ html
+{{topo:Jogo da memória}}
+  #mesa { display: grid; grid-template-columns: repeat(4, 72px); gap: 8px; }
+  #mesa button { height: 72px; font-size: 2rem; padding: 0; background: #223443; opacity: 1; } #mesa .aberta { background: #a8f0fb; }
+</style>
+</head>
+<body>
+<h1>Jogo da memória</h1>
+<p id="aviso" aria-live="polite"></p>
+<div id="mesa"></div>
+<button id="novo">Novo jogo</button>
+<script>
+const FIGURAS = ['🍎', '🚀', '🐶', '🌙', '⚽', '🎸', '🌻', '🚲'], $ = id => document.getElementById(id);
+let jogadas, abertas, achados;
+function embaralha(l) { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }
+function comeca() {
+  jogadas = achados = 0; abertas = [];
+  $('mesa').replaceChildren(...embaralha([...FIGURAS, ...FIGURAS]).map(f => {
+    const b = document.createElement('button');
+    b.dataset.f = f;
+    b.setAttribute('aria-label', 'Carta fechada');
+    b.onclick = () => vira(b);
+    return b;
+  }));
+  conta();
+}
+const conta = () => { $('aviso').textContent = (achados === 8 ? 'Você achou tudo! ' : '') + `Jogadas: ${jogadas}`; };
+function mostra(b, sim) { b.textContent = sim ? b.dataset.f : ''; b.classList.toggle('aberta', sim); b.setAttribute('aria-label', sim ? b.dataset.f : 'Carta fechada'); }
+function vira(b) {
+  if (abertas.length === 2 || b.textContent) return;
+  mostra(b, true);
+  abertas.push(b);
+  if (abertas.length < 2) return;
+  jogadas++;
+  const [a, c] = abertas;
+  if (a.dataset.f === c.dataset.f) { achados++; abertas = []; }
+  else setTimeout(() => { if (abertas[0] === a) { mostra(a, false); mostra(c, false); abertas = []; } }, 800);
+  conta();
+}
+$('novo').onclick = comeca;
+comeca();
+</script>
+</body>
+</html>
+@@ tijolos | Quebra-tijolos (breakout)
+nomes: breakout; quebra tijolos; arkanoid; jogo de quebrar blocos; quebrar tijolos
+sobre: Mova a barra com o dedo ou o mouse.
+@ html
+{{topo:Quebra-tijolos}}
+</style>
+</head>
+<body>
+<h1 id="aviso" aria-live="polite">Tijolos: 32</h1>
+<canvas id="tela" width="340" height="380"></canvas>
+<button id="novo">Novo jogo</button>
+<script>
+const c = document.getElementById('tela'), x = c.getContext('2d'), CORES = ['#ff6b6b', '#ff9f43', '#feca57', '#1dd1a1'];
+let barra, b, tijolos, fim;
+function comeca() {
+  barra = 170; fim = '';
+  b = { x: 170, y: 330, vx: 120, vy: -220 };
+  tijolos = Array.from({ length: 32 }, (_, i) => ({ x: 6 + (i % 8) * 41, y: 30 + Math.floor(i / 8) * 22, cor: CORES[Math.floor(i / 8)] }));
+}
+function anda(t) {
+  b.x += b.vx * t; b.y += b.vy * t;
+  if (b.x < 6) { b.x = 6; b.vx = Math.abs(b.vx); }
+  if (b.x > 334) { b.x = 334; b.vx = -Math.abs(b.vx); }
+  if (b.y < 6) { b.y = 6; b.vy = Math.abs(b.vy); }
+  if (b.vy > 0 && b.y > 350 && b.y < 366 && Math.abs(b.x - barra) < 38) { b.vy = -Math.abs(b.vy); b.vx = (b.x - barra) * 7; }
+  const i = tijolos.findIndex(t => b.x > t.x - 5 && b.x < t.x + 43 && b.y > t.y - 5 && b.y < t.y + 23);
+  if (i >= 0) { tijolos.splice(i, 1); b.vy *= -1; }
+  if (!tijolos.length) fim = 'Você ganhou!';
+  else if (b.y > 392) fim = 'Fim de jogo';
+}
+function desenha() {
+  x.clearRect(0, 0, c.width, c.height);
+  for (const t of tijolos) { x.fillStyle = t.cor; x.fillRect(t.x, t.y, 38, 18); }
+  x.fillStyle = '#19c3dd'; x.fillRect(barra - 34, 356, 68, 10);
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(b.x, b.y, 6, 0, 7); x.fill();
+  document.getElementById('aviso').textContent = fim || 'Tijolos: ' + tijolos.length;
+}
+c.onpointermove = c.onpointerdown = e => { const r = c.getBoundingClientRect(); barra = Math.max(34, Math.min(306, (e.clientX - r.left) / r.width * 340)); };
+document.getElementById('novo').onclick = comeca;
+let antes = performance.now();
+function quadro(agora) { const t = Math.min(.025, (agora - antes) / 1000); antes = agora; if (!fim) anda(t); desenha(); requestAnimationFrame(quadro); }
+comeca();
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>
+@@ minado | Campo minado
+nomes: campo minado; minesweeper
+sobre: Toque abre; segurar (ou botão direito) põe bandeira. O primeiro toque nunca é bomba.
+@ html
+{{topo:Campo minado}}
+  #mesa { display: grid; grid-template-columns: repeat(9, 34px); gap: 3px; }
+  #mesa button { height: 34px; padding: 0; border-radius: 6px; font-size: 1rem; background: #35505f; color: #fff; touch-action: manipulation; } #mesa .aberta { background: #14212b; }
+</style>
+</head>
+<body>
+<h1 id="aviso" aria-live="polite">10 bombas</h1>
+<div id="mesa"></div>
+<button id="novo">Novo jogo</button>
+<script>
+const N = 9, BOMBAS = 10, mesa = document.getElementById('mesa'), aviso = document.getElementById('aviso');
+let bombas, abertas, marcas, fim;
+const vizinhos = i => { const l = []; for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const cx = i % N + dx, cy = Math.floor(i / N) + dy; if ((dx || dy) && cx >= 0 && cy >= 0 && cx < N && cy < N) l.push(cy * N + cx); } return l; };
+function planta(livre) { const proibidas = new Set([livre, ...vizinhos(livre)]); while (bombas.size < BOMBAS) { const i = Math.floor(Math.random() * N * N); if (!proibidas.has(i)) bombas.add(i); } }
+function abre(inicio) {
+  if (fim || marcas.has(inicio) || abertas.has(inicio)) return;
+  if (!bombas.size) planta(inicio);
+  if (bombas.has(inicio)) fim = 'Bum! Tente de novo';
+  else {
+    const fila = [inicio];
+    for (const i of fila) { if (abertas.has(i)) continue; abertas.add(i); marcas.delete(i); const v = vizinhos(i); if (!v.some(k => bombas.has(k))) fila.push(...v.filter(k => !abertas.has(k))); }
+    if (abertas.size === N * N - BOMBAS) fim = 'Você limpou o campo!';
+  }
+  desenha();
+}
+function desenha() {
+  [...mesa.children].forEach((b, i) => {
+    const n = vizinhos(i).filter(k => bombas.has(k)).length;
+    b.className = abertas.has(i) ? 'aberta' : '';
+    b.textContent = fim && bombas.has(i) ? '💣' : abertas.has(i) ? n || '' : marcas.has(i) ? '🚩' : '';
+  });
+  aviso.textContent = fim || `${BOMBAS - marcas.size} bombas`;
+}
+function comeca() {
+  bombas = new Set(); abertas = new Set(); marcas = new Set(); fim = '';
+  mesa.replaceChildren(...Array.from({ length: N * N }, (_, i) => {
+    const b = document.createElement('button');
+    let segura, marcou = false;
+    const marca = () => { if (!fim && !abertas.has(i)) { marcas.has(i) ? marcas.delete(i) : marcas.add(i); marcou = true; desenha(); } };
+    b.setAttribute('aria-label', 'Casa ' + (i + 1));
+    b.onpointerdown = e => { marcou = false; if (e.button === 0) segura = setTimeout(marca, 400); };
+    b.onpointerup = b.onpointerleave = () => clearTimeout(segura);
+    b.oncontextmenu = e => { e.preventDefault(); clearTimeout(segura); if (!marcou) marca(); };
+    b.onclick = () => { if (!marcou) abre(i); };
+    return b;
+  }));
+  desenha();
+}
+document.getElementById('novo').onclick = comeca;
+comeca();
+</script>
+</body>
+</html>
+@@ passaro | Pássaro voador (estilo Flappy Bird)
+nomes: flappy bird; flappy; passaro voador; jogo do passarinho
+sobre: Toque ou aperte espaço para subir.
+@ html
+{{topo:Pássaro voador}}
+</style>
+</head>
+<body>
+<h1 id="aviso" aria-live="polite">Toque para começar</h1>
+<canvas id="tela" width="320" height="420"></canvas>
+<script>
+const c = document.getElementById('tela'), x = c.getContext('2d'), VAO = 130;
+let y, v, canos, pontos, estado = 'pronto';
+function comeca() { y = 200; v = 0; pontos = 0; canos = [0, 1].map(i => ({ x: 360 + i * 190, alto: 60 + Math.random() * 170 })); }
+function bate() { if (estado !== 'voando') { comeca(); estado = 'voando'; } v = -270; }
+function anda(t) {
+  v += 850 * t; y += v * t;
+  for (const p of canos) {
+    const antes = p.x;
+    p.x -= 125 * t;
+    if (antes >= 40 && p.x < 40) pontos++;
+    if (p.x < -50) { p.x += 380; p.alto = 60 + Math.random() * 170; }
+    if (p.x < 82 && p.x + 46 > 58 && (y - 11 < p.alto || y + 11 > p.alto + VAO)) estado = 'fim';
+  }
+  if (y > 410 || y < 0) estado = 'fim';
+}
+function desenha() {
+  x.clearRect(0, 0, c.width, c.height);
+  x.fillStyle = '#1dd1a1';
+  for (const p of canos) { x.fillRect(p.x, 0, 46, p.alto); x.fillRect(p.x, p.alto + VAO, 46, c.height); }
+  x.fillStyle = '#feca57'; x.beginPath(); x.arc(70, y, 12, 0, 7); x.fill();
+  document.getElementById('aviso').textContent = estado === 'pronto' ? 'Toque para começar' : (estado === 'fim' ? 'Fim! Pontos: ' : 'Pontos: ') + pontos;
+}
+c.onpointerdown = bate;
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); bate(); } });
+let antes = performance.now();
+function quadro(agora) { const t = Math.min(.03, (agora - antes) / 1000); antes = agora; if (estado === 'voando') anda(t); desenha(); requestAnimationFrame(quadro); }
+comeca();
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>
+@@ quiz | Quiz de perguntas
+nomes: quiz; jogo de perguntas; perguntas e respostas; questionario
+sobre: Troque as perguntas na lista do começo do código.
+@ html
+{{topo:Quiz}}
+  #opcoes { display: grid; gap: 10px; width: min(340px, 90vw); }
+</style>
+</head>
+<body>
+<h1 id="pergunta"></h1>
+<div id="opcoes"></div>
+<p id="aviso" aria-live="polite"></p>
+<script>
+const perguntas = [ // a primeira opção é a certa; a página embaralha
+  ['Qual é a capital do Brasil?', 'Brasília', 'Rio de Janeiro', 'Salvador'],
+  ['Quantos lados tem um hexágono?', 'Seis', 'Cinco', 'Oito'],
+  ['Qual planeta é o mais próximo do Sol?', 'Mercúrio', 'Vênus', 'Marte'],
+];
+const $ = id => document.getElementById(id);
+let i = 0, acertos = 0;
+function botao(texto, f) { const b = document.createElement('button'); b.textContent = texto; b.onclick = f; return b; }
+function mostra() {
+  if (i === perguntas.length) {
+    $('pergunta').textContent = `Você acertou ${acertos} de ${perguntas.length}`;
+    $('opcoes').replaceChildren(botao('Jogar de novo', () => { i = acertos = 0; $('aviso').textContent = ''; mostra(); }));
+    return;
+  }
+  const [p, certa, ...erradas] = perguntas[i];
+  $('pergunta').textContent = p;
+  const ops = [certa, ...erradas].map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
+  $('opcoes').replaceChildren(...ops.map(o => botao(o, () => {
+    if (o === certa) acertos++;
+    $('aviso').textContent = o === certa ? 'Certo!' : `Era: ${certa}`;
+    i++;
+    mostra();
+  })));
+}
+mostra();
+</script>
+</body>
+</html>
+@@ desenho | Quadro de desenho
+nomes: quadro de desenho; desenhar com o dedo; paint; tela de desenho; lousa; desenho livre
+sobre: Desenha com o dedo ou o mouse, com cor e espessura.
+@ html
+{{topo:Quadro de desenho}}
+  canvas { background: #fff; }
+</style>
+</head>
+<body>
+<canvas id="tela" width="720" height="900" style="width:min(360px,92vw)"></canvas>
+<div class="linha"><input id="cor" type="color" value="#0b7285" aria-label="Cor"><input id="grossura" type="range" min="2" max="60" value="10" aria-label="Espessura"><button id="limpa">Limpar</button><a id="baixa" download="desenho.png"><button>Baixar</button></a></div>
+<script>
+const $ = id => document.getElementById(id), c = $('tela'), x = c.getContext('2d');
+let ultimo = null;
+x.lineCap = x.lineJoin = 'round';
+const limpa = () => { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); };
+const ponto = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+function risca(e) { const p = ponto(e); x.strokeStyle = $('cor').value; x.lineWidth = $('grossura').value; x.beginPath(); x.moveTo(...ultimo); x.lineTo(...p); x.stroke(); ultimo = p; }
+c.onpointerdown = e => { c.setPointerCapture(e.pointerId); ultimo = ponto(e); risca(e); };
+c.onpointermove = e => { if (ultimo) risca(e); };
+c.onpointerup = c.onpointercancel = () => { ultimo = null; };
+$('limpa').onclick = limpa;
+$('baixa').onclick = () => { $('baixa').href = c.toDataURL('image/png'); };
+limpa();
+</script>
+</body>
+</html>
+@@ formulario | Formulário com validação
+nomes: formulario; formulario de contato; formulario de cadastro; formulario com validacao; form
+sobre: Confere os campos na página. Para receber as respostas é preciso ligar a um serviço de envio.
+@ html
+{{topo:Formulário}}
+  form { display: grid; gap: 12px; width: min(340px, 90vw); text-align: left; } form input, form textarea { width: 100%; }
+  textarea { font: inherit; padding: 11px; border-radius: 12px; border: 1px solid #3a5060; background: #172430; color: inherit; }
+  .erro { color: #ffb3b3; font-size: .85rem; min-height: 1.1em; }
+</style>
+</head>
+<body>
+<h1>Fale conosco</h1>
+<form id="f" novalidate>
+  <label>Nome<input name="nome" autocomplete="name" required minlength="2"><span class="erro"></span></label>
+  <label>E-mail<input name="email" type="email" autocomplete="email" required><span class="erro"></span></label>
+  <label>Mensagem<textarea name="mensagem" rows="4" required minlength="10"></textarea><span class="erro"></span></label>
+  <button>Enviar</button>
+</form>
+<p id="aviso" aria-live="polite"></p>
+<script>
+const f = document.getElementById('f');
+function motivo(c) {
+  const v = c.validity;
+  if (v.valueMissing) return 'Preencha este campo.';
+  if (v.typeMismatch) return 'Esse e-mail não parece certo.';
+  if (v.tooShort) return `Escreva pelo menos ${c.minLength} letras.`;
+  return v.valid ? '' : 'Confira este campo.';
+}
+function confere(c) { const m = motivo(c); c.nextElementSibling.textContent = m; c.setAttribute('aria-invalid', !!m); return !m; }
+const campos = [...f.querySelectorAll('input, textarea')];
+campos.forEach(c => c.addEventListener('blur', () => confere(c)));
+f.onsubmit = e => {
+  e.preventDefault();
+  const ruins = campos.filter(c => !confere(c));
+  if (ruins.length) return ruins[0].focus();
+  const dados = Object.fromEntries(new FormData(f));
+  document.getElementById('aviso').textContent = `Tudo certo, ${dados.nome}. (Aqui entraria o envio.)`;
+  f.reset();
+};
+</script>
+</body>
+</html>
+@@ modal | Janela modal
+nomes: modal; janela modal; popup; pop up; caixa de dialogo
+sobre: Usa o `dialog` do próprio navegador, que já cuida do teclado e da tecla Esc.
+@ html
+{{topo:Janela modal}}
+  dialog { border: 0; border-radius: 16px; padding: 24px; max-width: 320px; background: #172430; color: inherit; } dialog::backdrop { background: rgb(0 0 0 / .6); }
+</style>
+</head>
+<body>
+<button id="abre">Abrir janela</button>
+<p id="aviso" aria-live="polite"></p>
+<dialog id="janela">
+  <h1>Tem certeza?</h1>
+  <p>Escolha uma opção.</p>
+  <form method="dialog" class="linha"><button value="sim">Sim</button><button value="não">Não</button></form>
+</dialog>
+<script>
+const j = document.getElementById('janela');
+document.getElementById('abre').onclick = () => j.showModal();
+j.onclose = () => { document.getElementById('aviso').textContent = 'Resposta: ' + (j.returnValue || 'nenhuma'); };
+</script>
+</body>
+</html>
+@@ abas | Abas
+nomes: abas; tabs; sistema de abas; abas em html
+sobre: Troca o conteúdo sem mudar de página; funciona com as setas do teclado.
+@ html
+{{topo:Abas}}
+  [role=tab] { background: #223443; color: #fff; } [aria-selected=true] { background: #19c3dd; color: #06222a; } section { max-width: 340px; }
+</style>
+</head>
+<body>
+<div class="linha" role="tablist">
+  <button role="tab" id="a1" aria-controls="p1">Início</button>
+  <button role="tab" id="a2" aria-controls="p2">Preços</button>
+  <button role="tab" id="a3" aria-controls="p3">Contato</button>
+</div>
+<section role="tabpanel" id="p1" aria-labelledby="a1">Texto da primeira aba.</section>
+<section role="tabpanel" id="p2" aria-labelledby="a2">Texto da segunda aba.</section>
+<section role="tabpanel" id="p3" aria-labelledby="a3">Texto da terceira aba.</section>
+<script>
+const abas = [...document.querySelectorAll('[role=tab]')];
+function abre(a) {
+  for (const b of abas) {
+    b.setAttribute('aria-selected', b === a);
+    b.tabIndex = b === a ? 0 : -1;
+    document.getElementById(b.getAttribute('aria-controls')).hidden = b !== a;
+  }
+}
+abas.forEach((a, i) => {
+  a.onclick = () => abre(a);
+  a.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const b = abas[(i + d + abas.length) % abas.length]; abre(b); b.focus(); } };
+});
+abre(abas[0]);
+</script>
+</body>
+</html>
+@@ carrossel | Carrossel de fotos
+nomes: carrossel; slider; galeria de fotos; galeria de imagens; carrossel de imagens; slideshow
+sobre: Arrasta com o dedo. Troque os quadros coloridos por `<img>`.
+@ html
+{{topo:Carrossel}}
+  #trilho { display: flex; width: min(360px, 92vw); overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 16px; scrollbar-width: none; }
+  #trilho > * { flex: 0 0 100%; height: 240px; scroll-snap-align: center; display: grid; place-content: center; font-size: 2rem; }
+</style>
+</head>
+<body>
+<div id="trilho" tabindex="0" aria-label="Fotos">
+  <div style="background:#b3541e">Foto 1</div>
+  <div style="background:#1e6fb3">Foto 2</div>
+  <div style="background:#2d7a46">Foto 3</div>
+</div>
+<div class="linha"><button id="volta" aria-label="Anterior">‹</button><button id="vai" aria-label="Próxima">›</button></div>
+<script>
+const t = document.getElementById('trilho');
+const move = d => {
+  const n = t.children.length, i = Math.round(t.scrollLeft / t.clientWidth);
+  t.scrollTo({ left: ((i + d + n) % n) * t.clientWidth, behavior: 'smooth' });
+};
+document.getElementById('volta').onclick = () => move(-1);
+document.getElementById('vai').onclick = () => move(1);
+</script>
+</body>
+</html>
+@@ csscentro | Centralizar com CSS
+nomes: centralizar; centralizar uma div; centralizar div; centralizar com css; como centralizar
+sobre: O jeito mais curto de pôr algo no meio, nos dois sentidos.
+@ css
+.pai {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+@@ cssgrade | Grade de cartões responsiva
+nomes: grid css; grade de cartoes; layout responsivo; css grid; cards; flexbox
+sobre: Quantas colunas couberem, sem precisar de media query.
+@ css
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.cartao {
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / .08);
+}
+@@ cssbotao | Botão bonito
+nomes: botao css; botao bonito; estilo de botao; botao animado; botao em css
+sobre: Com efeito ao passar, ao apertar e contorno para quem usa teclado.
+@ css
+.botao {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b7285;
+  color: #fff;
+  font: 600 1rem system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform .15s, background .15s;
+}
+
+.botao:hover {
+  background: #095a69;
+}
+
+.botao:active {
+  transform: scale(.96);
+}
+
+.botao:focus-visible {
+  outline: 3px solid #19c3dd;
+  outline-offset: 3px;
+}
+@@ sqltabela | Criar tabelas e inserir dados
+nomes: criar tabela; criar tabela sql; create table; insert; inserir dados; banco de dados; tabela sql
+sobre: Clientes e pedidos ligados por chave.
+@ sql
+CREATE TABLE clientes (
+  id INTEGER PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  cidade VARCHAR(60)
+);
+
+CREATE TABLE pedidos (
+  id INTEGER PRIMARY KEY,
+  cliente_id INTEGER NOT NULL REFERENCES clientes (id),
+  valor DECIMAL(10, 2) NOT NULL
+);
+
+INSERT INTO clientes (id, nome, cidade) VALUES (1, 'Ana', 'Recife'), (2, 'Beto', 'Natal');
+INSERT INTO pedidos (id, cliente_id, valor) VALUES (1, 1, 50.00), (2, 1, 30.00);
+@@ sqljoin | Juntar e somar com SQL
+nomes: join; join sql; juntar tabelas; group by; select com join; consulta sql; consulta
+sobre: Total por cliente, contando também quem não comprou nada.
+@ sql
+SELECT c.nome, COUNT(p.id) AS pedidos, COALESCE(SUM(p.valor), 0) AS total
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.id, c.nome
+ORDER BY total DESC;
+@@ ledpisca | Piscar um LED | n=int:500:20:60000
+nomes: piscar led; piscar um led; pisca led; blink; led piscando; pisca pisca
+sobre: LED no D3 com resistor de 220 Ω a 330 Ω em série. D0 e D1 ficam livres porque no óculos são os botões.
+@ arduino
+const int LED = D3;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay({{n}});
+  digitalWrite(LED, LOW);
+  delay({{n}});
+}
+@@ ledmillis | Piscar sem travar (millis) | n=int:500:20:60000
+nomes: millis; piscar sem delay; sem delay; multitarefa; piscar led sem delay
+sobre: Sem `delay`, a placa continua livre para ler botões e receber mensagens.
+@ arduino
+const int LED = D3;
+const unsigned long INTERVALO = {{n}};
+unsigned long antes = 0;
+bool aceso = false;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  unsigned long agora = millis();
+  if (agora - antes >= INTERVALO) { // a subtração continua certa quando o millis dá a volta
+    antes = agora;
+    aceso = !aceso;
+    digitalWrite(LED, aceso);
+  }
+  // aqui cabem outras tarefas
+}
+@@ ledfade | LED acendendo aos poucos (PWM)
+nomes: fade; pwm; brilho do led; led acendendo aos poucos; controlar brilho do led; dimmer; led suave
+sobre: `analogWrite` vai de 0 a 255 e funciona em qualquer pino do ESP32-C6.
+@ arduino
+const int LED = D3;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  for (int b = 0; b <= 255; b++) {
+    analogWrite(LED, b);
+    delay(6);
+  }
+  for (int b = 255; b >= 0; b--) {
+    analogWrite(LED, b);
+    delay(6);
+  }
+}
+@@ botaoled | Botão que liga e desliga um LED
+nomes: botao liga led; ler botao; botao; botao liga e desliga; botao com led; push button; botao que acende led; debounce de botao
+sobre: Botão entre D0 e GND (como o botão esquerdo do óculos), sem resistor: usa o interno. Ignora tremidas de menos de 20 ms.
+@ arduino
+const int BOTAO = D0; // o mesmo pino do botão esquerdo do óculos
+const int LED = D3;
+bool estavel = HIGH, ultimo = HIGH, aceso = false;
+unsigned long mudou = 0;
+
+void setup() {
+  pinMode(BOTAO, INPUT_PULLUP); // solto = HIGH, apertado = LOW
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  bool leitura = digitalRead(BOTAO);
+  if (leitura != ultimo) {
+    ultimo = leitura;
+    mudou = millis();
+  }
+  if (millis() - mudou > 20 && leitura != estavel) {
+    estavel = leitura;
+    if (estavel == LOW) {
+      aceso = !aceso;
+      digitalWrite(LED, aceso);
+    }
+  }
+}
+@@ botaolongo | Toque curto, longo e duplo
+nomes: toque longo; clique duplo; toque duplo; botao toque longo; segurar botao; clique longo
+sobre: Mostra no Monitor Serial (115200) qual foi o toque.
+@ arduino
+const int BOTAO = D0;
+bool apertado = false, avisouLongo = false;
+unsigned long desceu = 0, soltou = 0;
+int toques = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BOTAO, INPUT_PULLUP);
+}
+
+void loop() {
+  unsigned long agora = millis();
+  bool leitura = digitalRead(BOTAO) == LOW;
+  if (leitura && !apertado && agora - soltou > 20) {
+    apertado = true;
+    avisouLongo = false;
+    desceu = agora;
+  }
+  if (apertado && leitura && !avisouLongo && agora - desceu > 700) {
+    avisouLongo = true;
+    toques = 0;
+    Serial.println("longo");
+  }
+  if (apertado && !leitura && agora - desceu > 20) {
+    apertado = false;
+    soltou = agora;
+    if (!avisouLongo) toques++;
+  }
+  if (toques && !apertado && agora - soltou > 300) {
+    Serial.println(toques > 1 ? "duplo" : "curto");
+    toques = 0;
+  }
+}
+@@ semaforo | Semáforo com LEDs
+nomes: semaforo; sinal de transito; farol
+sobre: Verde no D3, amarelo no D8 e vermelho no D9, cada um com o seu resistor.
+@ arduino
+const int VERDE = D3, AMARELO = D8, VERMELHO = D9;
+
+void acende(int pino, int tempo) {
+  digitalWrite(pino, HIGH);
+  delay(tempo);
+  digitalWrite(pino, LOW);
+}
+
+void setup() {
+  pinMode(VERDE, OUTPUT);
+  pinMode(AMARELO, OUTPUT);
+  pinMode(VERMELHO, OUTPUT);
+}
+
+void loop() {
+  acende(VERDE, 5000);
+  acende(AMARELO, 2000);
+  acende(VERMELHO, 5000);
+}
+@@ oledtexto | Texto no visor OLED | texto=txt:Ola
+nomes: oled; texto no oled; escrever no display; display oled; visor oled; mostrar texto no display; tela oled; ssd1306; display
+sobre: O mesmo visor do óculos: SSD1306 de 64x32 no I2C (SDA no D4, SCL no D5). Biblioteca: U8g2. Cabem uns 12 caracteres por linha.
+@ arduino
+#include <Wire.h>
+#include <U8g2lib.h>
+
+U8G2_SSD1306_64X32_1F_F_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE, SCL, SDA);
+
+void setup() {
+  Wire.begin(SDA, SCL);
+  tela.setBusClock(200000);
+  tela.begin();
+  tela.enableUTF8Print(); // para os acentos
+  tela.setFont(u8g2_font_5x7_tf);
+  tela.setFontPosTop();
+}
+
+void loop() {
+  tela.clearBuffer();
+  tela.setCursor(0, 0);
+  tela.print({{texto}});
+  tela.setCursor(0, 12);
+  tela.print(millis() / 1000);
+  tela.print(" s");
+  tela.sendBuffer();
+  delay(200);
+}
+@@ oledmenu | Menu no OLED com dois botões
+nomes: menu no oled; menu; menu com botoes; menu no display; oled com botao
+sobre: Botão direito (D1) passa, botão esquerdo (D0) escolhe, nos mesmos pinos do óculos. Biblioteca: U8g2.
+@ arduino
+#include <Wire.h>
+#include <U8g2lib.h>
+
+U8G2_SSD1306_64X32_1F_F_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE, SCL, SDA);
+const int PIN_L = D0, PIN_R = D1;
+const char *OPCOES[] = {"Hora", "Clima", "Notas", "Sair"};
+const int TOTAL = sizeof OPCOES / sizeof OPCOES[0];
+int atual = 0;
+
+bool apertou(int pino) { // verdadeiro uma vez por toque
+  static bool antes[2] = {HIGH, HIGH};
+  static unsigned long quando[2] = {0, 0};
+  int i = pino == PIN_L ? 0 : 1;
+  bool leitura = digitalRead(pino);
+  if (leitura != antes[i] && millis() - quando[i] > 20) {
+    antes[i] = leitura;
+    quando[i] = millis();
+    return leitura == LOW;
+  }
+  return false;
+}
+
+void desenha() {
+  tela.clearBuffer();
+  for (int i = 0; i < TOTAL; i++) {
+    if (i == atual) tela.drawStr(0, i * 8, ">");
+    tela.drawStr(8, i * 8, OPCOES[i]);
+  }
+  tela.sendBuffer();
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_L, INPUT_PULLUP);
+  pinMode(PIN_R, INPUT_PULLUP);
+  Wire.begin(SDA, SCL);
+  tela.setBusClock(200000);
+  tela.begin();
+  tela.setFont(u8g2_font_5x7_tf);
+  tela.setFontPosTop();
+  desenha();
+}
+
+void loop() {
+  if (apertou(PIN_R)) {
+    atual = (atual + 1) % TOTAL;
+    desenha();
+  }
+  if (apertou(PIN_L)) Serial.println(OPCOES[atual]);
+}
+@@ i2cscan | Achar aparelhos I2C
+nomes: scanner i2c; i2c scanner; i2c; procurar endereco i2c; achar endereco i2c; testar i2c
+sobre: No óculos devem aparecer 0x3C (visor) e 0x69 (sensor de movimento). Se não aparecer nada, confira SDA, SCL e GND.
+@ arduino
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(SDA, SCL);
+}
+
+void loop() {
+  int achados = 0;
+  for (uint8_t endereco = 1; endereco < 127; endereco++) {
+    Wire.beginTransmission(endereco);
+    if (Wire.endTransmission() == 0) {
+      Serial.printf("Achei em 0x%02X\n", endereco);
+      achados++;
+    }
+  }
+  if (!achados) Serial.println("Nada no I2C. Confira os fios.");
+  delay(3000);
+}
+@@ movimento | Sensor de movimento BMI160
+nomes: bmi160; acelerometro; sensor de movimento; giroscopio; imu; inclinacao; detectar movimento da cabeca
+sobre: Lê o acelerômetro do BMI160 no endereço 0x69, como no óculos, sem biblioteca. Mostra em g.
+@ arduino
+#include <Wire.h>
+
+const uint8_t IMU = 0x69;
+
+bool escreve(uint8_t registro, uint8_t valor) {
+  Wire.beginTransmission(IMU);
+  Wire.write(registro);
+  Wire.write(valor);
+  return Wire.endTransmission() == 0;
+}
+
+bool le(uint8_t registro, uint8_t *dados, int n) {
+  Wire.beginTransmission(IMU);
+  Wire.write(registro);
+  if (Wire.endTransmission(false) || Wire.requestFrom((int)IMU, n) != n) return false;
+  for (int i = 0; i < n; i++) dados[i] = Wire.read();
+  return true;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(SDA, SCL);
+  uint8_t id = 0;
+  if (!le(0x00, &id, 1) || id != 0xD1) Serial.println("BMI160 nao respondeu");
+  escreve(0x7E, 0x11); // liga o acelerômetro
+  delay(10);
+}
+
+void loop() {
+  uint8_t b[6];
+  if (le(0x12, b, 6)) {
+    float eixo[3];
+    for (int i = 0; i < 3; i++) eixo[i] = (int16_t)(b[2 * i] | b[2 * i + 1] << 8) / 16384.0; // faixa de 2 g
+    Serial.printf("x %.2f  y %.2f  z %.2f\n", eixo[0], eixo[1], eixo[2]);
+  }
+  delay(100);
+}
+@@ bateria | Medir a bateria
+nomes: medir bateria; nivel da bateria; tensao da bateria; ler bateria; porcentagem da bateria; bateria
+sobre: Divisor de dois resistores de 220 kΩ no D2, como no óculos. A porcentagem pela tensão é aproximada.
+@ arduino
+const int PIN_BAT = D2; // meio do divisor de 220k + 220k
+
+float voltsBateria() {
+  uint32_t soma = 0;
+  for (int i = 0; i < 16; i++) soma += analogReadMilliVolts(PIN_BAT);
+  return soma / 16.0 * 2 / 1000; // vezes 2: o divisor corta pela metade
+}
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  float v = voltsBateria();
+  int cheia = constrain((v - 3.3) / (4.2 - 3.3) * 100, 0, 100);
+  Serial.printf("%.2f V, perto de %d%%\n", v, cheia);
+  delay(2000);
+}
+@@ distancia | Sensor de distância HC-SR04
+nomes: ultrassonico; sensor ultrassonico; hc sr04; hcsr04; sensor de distancia; medir distancia; sensor de ultrassom
+sobre: Trig no D3 e Echo no D8. O Echo sai em 5 V: use um divisor (1 kΩ e 2 kΩ) para não estragar a placa, que é de 3,3 V.
+@ arduino
+const int TRIG = D3, ECHO = D8;
+
+float distanciaCm() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long tempo = pulseIn(ECHO, HIGH, 30000); // desiste depois de 30 ms
+  return tempo ? tempo * 0.0343 / 2 : -1;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  float cm = distanciaCm();
+  if (cm < 0) Serial.println("Sem eco");
+  else Serial.printf("%.1f cm\n", cm);
+  delay(200);
+}
+@@ luz | Sensor de luz (LDR) | n=int:1500:0:3300
+nomes: ldr; sensor de luz; sensor de luminosidade; acender quando escurecer; luz automatica; luminosidade
+sobre: LDR entre 3V3 e D2, resistor de 10 kΩ entre D2 e GND. No óculos o D2 já mede a bateria.
+@ arduino
+const int SENSOR = D2, LED = D3;
+const int ESCURO = {{n}}; // em milivolts: abaixo disso está escuro
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  int mv = analogReadMilliVolts(SENSOR);
+  digitalWrite(LED, mv < ESCURO);
+  Serial.println(mv);
+  delay(200);
+}
+@@ potenciometro | Potenciômetro controlando o LED
+nomes: potenciometro; ler potenciometro; entrada analogica; leitura analogica; analogread
+sobre: Pontas do potenciômetro em 3V3 e GND, o meio no D2. A leitura vai de 0 a 4095.
+@ arduino
+const int POT = D2, LED = D3;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  int valor = analogRead(POT);
+  analogWrite(LED, map(valor, 0, 4095, 0, 255));
+  Serial.println(valor);
+  delay(50);
+}
+@@ termistor | Temperatura com termistor NTC
+nomes: termistor; ntc; sensor de temperatura; medir temperatura; ler temperatura; termometro
+sobre: NTC de 10 kΩ (B = 3950) entre D2 e GND, resistor de 10 kΩ entre 3V3 e D2. Erro típico de 1 a 2 graus.
+@ arduino
+const int SENSOR = D2;
+const float R_FIXO = 10000, R25 = 10000, B = 3950, V = 3300;
+
+float temperatura() {
+  float mv = analogReadMilliVolts(SENSOR);
+  if (mv < 20 || mv > V - 20) return NAN; // fio solto ou em curto
+  float r = R_FIXO * mv / (V - mv);
+  return 1 / (1 / 298.15 + log(r / R25) / B) - 273.15;
+}
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  float t = temperatura();
+  if (isnan(t)) Serial.println("Confira o sensor");
+  else Serial.printf("%.1f C\n", t);
+  delay(1000);
+}
+@@ dht | Temperatura e umidade (DHT22)
+nomes: dht22; dht11; dht; temperatura e umidade; umidade; sensor de umidade; sensor dht
+sobre: Dados no D3 com resistor de 10 kΩ para 3V3. Biblioteca: DHT sensor library, da Adafruit. Para o DHT11 troque o tipo.
+@ arduino
+#include <DHT.h>
+
+DHT sensor(D3, DHT22);
+
+void setup() {
+  Serial.begin(115200);
+  sensor.begin();
+}
+
+void loop() {
+  float t = sensor.readTemperature(), u = sensor.readHumidity();
+  if (isnan(t) || isnan(u)) Serial.println("O sensor nao respondeu");
+  else Serial.printf("%.1f C, %.0f%% de umidade\n", t, u);
+  delay(2500); // o DHT22 só mede a cada 2 s
+}
+@@ presenca | Sensor de presença (PIR)
+nomes: pir; sensor de presenca; hc sr501; detectar presenca; alarme de presenca
+sobre: Saída do HC-SR501 no D8 (ele já sai em 3,3 V, mas é alimentado com 5 V). Espere 1 minuto depois de ligar.
+@ arduino
+const int PIR = D8, LED = D3;
+bool antes = false;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIR, INPUT);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  bool agora = digitalRead(PIR);
+  if (agora != antes) {
+    antes = agora;
+    digitalWrite(LED, agora);
+    Serial.println(agora ? "Alguem passou" : "Parado");
+  }
+  delay(20);
+}
+@@ buzzer | Melodia no buzzer
+nomes: buzzer; melodia; tocar som; bip; tocar musica no buzzer; apito
+sobre: Buzzer passivo no D3.
+@ arduino
+const int BUZZER = D3;
+const int NOTAS[] = {262, 294, 330, 349, 392, 440, 494, 523}; // dó a dó, em hertz
+
+void setup() {
+  for (int nota : NOTAS) {
+    tone(BUZZER, nota, 200);
+    delay(250);
+  }
+  noTone(BUZZER);
+}
+
+void loop() {}
+@@ servo | Mover um servo
+nomes: servo; servo motor; servomotor; mover servo; controlar servo
+sobre: Sinal no D3, alimentação de 5 V separada e GND em comum. Usa o PWM da placa, sem biblioteca.
+@ arduino
+const int SERVO = D3;
+
+void angulo(int graus) { // 0 a 180 graus = pulsos de 0,5 a 2,4 ms a cada 20 ms
+  uint32_t us = map(constrain(graus, 0, 180), 0, 180, 500, 2400);
+  ledcWrite(SERVO, us * 16383 / 20000);
+}
+
+void setup() {
+  ledcAttach(SERVO, 50, 14); // 50 Hz, 14 bits
+}
+
+void loop() {
+  for (int g = 0; g <= 180; g += 5) {
+    angulo(g);
+    delay(30);
+  }
+  angulo(0);
+  delay(800);
+}
+@@ rele | Relé com tempo | n=int:5:1:86400
+nomes: rele; ligar rele; modulo rele; acionar rele; controlar lampada
+sobre: Módulo de relé no D3. Muitos módulos ligam com LOW: se ficar invertido, troque os dois valores. Rede elétrica de 110/220 V pode matar: peça ajuda a quem conhece.
+@ arduino
+const int RELE = D3;
+const int LIGADO = HIGH, DESLIGADO = LOW;
+
+void setup() {
+  digitalWrite(RELE, DESLIGADO);
+  pinMode(RELE, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(RELE, LIGADO);
+  delay({{n}} * 1000UL);
+  digitalWrite(RELE, DESLIGADO);
+  delay({{n}} * 1000UL);
+}
+@@ rgb | LED RGB trocando de cor
+nomes: led rgb; rgb; led colorido; trocar cor do led; arco iris
+sobre: Catodo comum: vermelho D3, verde D8, azul D9, cada cor com o seu resistor.
+@ arduino
+const int R = D3, G = D8, B = D9;
+
+void cor(int r, int g, int b) {
+  analogWrite(R, r);
+  analogWrite(G, g);
+  analogWrite(B, b);
+}
+
+void setup() {
+  pinMode(R, OUTPUT);
+  pinMode(G, OUTPUT);
+  pinMode(B, OUTPUT);
+}
+
+void loop() {
+  for (int i = 0; i < 768; i++) { // vermelho -> verde -> azul -> vermelho
+    int p = i % 256;
+    if (i < 256) cor(255 - p, p, 0);
+    else if (i < 512) cor(0, 255 - p, p);
+    else cor(p, 0, 255 - p);
+    delay(8);
+  }
+}
+@@ wifi | Conectar no Wi-Fi
+nomes: wifi; wi fi; conectar no wifi; conectar wifi; rede sem fio; scanner wifi
+sobre: Troque o nome e a senha da rede. O ESP32-C6 só enxerga redes de 2,4 GHz.
+@ arduino
+#include <WiFi.h>
+
+const char *REDE = "NOME_DA_REDE";
+const char *SENHA = "SENHA_DA_REDE";
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(REDE, SENHA);
+  for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) {
+    delay(500);
+    Serial.print(".");
+  }
+  if (WiFi.status() == WL_CONNECTED) Serial.printf("\nConectado: %s\n", WiFi.localIP().toString().c_str());
+  else Serial.println("\nNao conectou. Confira o nome e a senha.");
+}
+
+void loop() {}
+@@ servidor | Página web que controla o LED
+nomes: servidor web; web server; pagina que controla led; controlar led pelo celular; controlar pelo wifi; servidor http
+sobre: Abra no navegador o endereço que aparece no Monitor Serial. Só funciona na mesma rede e sem senha: não exponha à internet.
+@ arduino
+#include <WiFi.h>
+#include <WebServer.h>
+
+const char *REDE = "NOME_DA_REDE";
+const char *SENHA = "SENHA_DA_REDE";
+const int LED = D3;
+WebServer servidor(80);
+bool aceso = false;
+
+void pagina() {
+  String html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>";
+  html += aceso ? "<h1>LED aceso</h1>" : "<h1>LED apagado</h1>";
+  html += "<form method=post action=/troca><button style='font-size:2em'>Trocar</button></form>";
+  servidor.send(200, "text/html", html);
+}
+
+void troca() {
+  aceso = !aceso;
+  digitalWrite(LED, aceso);
+  servidor.sendHeader("Location", "/");
+  servidor.send(303);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  WiFi.begin(REDE, SENHA);
+  while (WiFi.status() != WL_CONNECTED) delay(300);
+  Serial.println(WiFi.localIP());
+  servidor.on("/", HTTP_GET, pagina);
+  servidor.on("/troca", HTTP_POST, troca);
+  servidor.begin();
+}
+
+void loop() {
+  servidor.handleClient();
+  delay(2);
+}
+@@ ble | Receber mensagens por Bluetooth (BLE)
+nomes: ble; bluetooth; bluetooth low energy; receber por bluetooth; mensagem por bluetooth; bluetooth esp32
+sobre: Usa os mesmos códigos de serviço do óculos, então o app VAMTECH reconhece a placa. O que chega aparece no Monitor Serial.
+@ arduino
+#include <BLEDevice.h>
+#include <BLEServer.h>
+
+#define SVC "7a6d0001-5641-4d54-8543-480000000001"
+#define RX  "7a6d0002-5641-4d54-8543-480000000001"
+
+class Recebe : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) override {
+    Serial.println(c->getValue().c_str());
+  }
+};
+
+class Conexao : public BLEServerCallbacks {
+  void onDisconnect(BLEServer *s) override {
+    BLEDevice::startAdvertising(); // volta a aparecer para o celular
+  }
+};
+
+void setup() {
+  Serial.begin(115200);
+  BLEDevice::init("VAMTECH");
+  BLEServer *servidor = BLEDevice::createServer();
+  servidor->setCallbacks(new Conexao());
+  BLEService *servico = servidor->createService(SVC);
+  BLECharacteristic *rx = servico->createCharacteristic(RX, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
+  rx->setCallbacks(new Recebe());
+  servico->start();
+  BLEDevice::getAdvertising()->addServiceUUID(SVC);
+  BLEDevice::startAdvertising();
+}
+
+void loop() {
+  delay(1000);
+}
+@@ dormir | Dormir para economizar bateria | n=int:30:1:86400
+nomes: deep sleep; dormir; sono profundo; economizar bateria; economia de energia; acordar com botao
+sobre: Acorda pelo botão no D0 ou depois do tempo. Ao acordar, o programa recomeça do `setup`.
+@ arduino
+#include <driver/rtc_io.h>
+
+const gpio_num_t BOTAO = (gpio_num_t)D0;
+RTC_DATA_ATTR int vezes = 0; // sobrevive ao sono
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500); // tempo para o Monitor Serial abrir
+  Serial.printf("Acordei %d vezes\n", vezes++);
+  rtc_gpio_pullup_en(BOTAO);
+  rtc_gpio_pulldown_dis(BOTAO);
+  esp_sleep_enable_ext1_wakeup(1ULL << BOTAO, ESP_EXT1_WAKEUP_ANY_LOW);
+  esp_sleep_enable_timer_wakeup({{n}} * 1000000ULL);
+  Serial.flush();
+  esp_deep_sleep_start();
+}
+
+void loop() {}
+@@ serial | Comandos pelo Monitor Serial
+nomes: monitor serial; comandos pela serial; ler serial; comando serial; serial
+sobre: Escreva `liga`, `desliga` ou `tempo` no Monitor Serial (115200, com nova linha).
+@ arduino
+const int LED = D3;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  String c = Serial.readStringUntil('\n');
+  c.trim();
+  if (c == "liga") digitalWrite(LED, HIGH);
+  else if (c == "desliga") digitalWrite(LED, LOW);
+  else if (c == "tempo") Serial.println(millis() / 1000);
+  else Serial.println("Nao conheco: " + c);
+}
+@@ preferencias | Guardar um valor na placa
+nomes: guardar valor; salvar na memoria; eeprom; preferences; memoria permanente; guardar configuracao
+sobre: Continua guardado mesmo sem energia. Não grave a cada volta do `loop`: a memória gasta.
+@ arduino
+#include <Preferences.h>
+
+Preferences memoria;
+
+void setup() {
+  Serial.begin(115200);
+  memoria.begin("teste", false);
+  int ligadas = memoria.getInt("ligadas", 0) + 1;
+  memoria.putInt("ligadas", ligadas);
+  memoria.end();
+  Serial.printf("Ligada %d vezes\n", ligadas);
+}
+
+void loop() {}
+@@ lacofor | Repetição com for
+nomes: for; laco for; loop; repeticao; laco de repeticao; percorrer lista; repetir
+sobre: Conta de 1 a 3 e depois percorre uma lista.
+confere: 1 2 3; banana
+@ python
+for i in range(1, 4):
+    print(i, end=" ")
+print()
+for fruta in ["maçã", "banana"]:
+    print(fruta)
+@ js
+let contas = '';
+for (let i = 1; i <= 3; i++) contas += i + ' ';
+console.log(contas);
+for (const fruta of ['maçã', 'banana']) console.log(fruta);
+@ java
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 3; i++) System.out.print(i + " ");
+        System.out.println();
+        for (String fruta : new String[] {"maçã", "banana"}) System.out.println(fruta);
+    }
+}
+@ c
+#include <stdio.h>
+
+int main() {
+    const char *frutas[] = {"maçã", "banana"};
+    for (int i = 1; i <= 3; i++) printf("%d ", i);
+    printf("\n");
+    for (int i = 0; i < 2; i++) printf("%s\n", frutas[i]);
+    return 0;
+}
+@@ lacowhile | Repetição com while
+nomes: while; laco while; enquanto; repetir enquanto
+sobre: Repete enquanto a condição for verdadeira. Algo dentro dele precisa mudar a condição, senão nunca acaba.
+confere: 3; 1; Fim
+@ python
+falta = 3
+while falta > 0:
+    print(falta)
+    falta -= 1
+print("Fim")
+@ js
+let falta = 3;
+while (falta > 0) {
+  console.log(falta);
+  falta--;
+}
+console.log('Fim');
+@@ seentao | Decisão com if
+nomes: if; if else; if e else; condicional; se senao; elif; decisao
+sobre: Testa as condições de cima para baixo e fica na primeira que servir.
+confere: Recuperação
+@ python
+nota = 6
+if nota >= 7:
+    print("Aprovado")
+elif nota >= 5:
+    print("Recuperação")
+else:
+    print("Reprovado")
+@ js
+const nota = 6;
+if (nota >= 7) console.log('Aprovado');
+else if (nota >= 5) console.log('Recuperação');
+else console.log('Reprovado');
+@@ dicionario | Dicionário (chave e valor)
+nomes: dicionario; dicionario em python; map; chave e valor; objeto
+sobre: Guarda valores por nome.
+confere: Recife; não sei; Ana -> Natal
+@ python
+cidades = {"Beto": "Recife"}
+cidades["Ana"] = "Natal"
+print(cidades["Beto"])
+print(cidades.get("Carla", "não sei"))
+for nome, cidade in cidades.items():
+    print(nome, "->", cidade)
+@ js
+const cidades = new Map([['Beto', 'Recife']]);
+cidades.set('Ana', 'Natal');
+console.log(cidades.get('Beto'));
+console.log(cidades.get('Carla') ?? 'não sei');
+for (const [nome, cidade] of cidades) console.log(nome, '->', cidade);
+@@ tratar | Tratar erros
+nomes: tratar erro; try except; try catch; tratamento de erro; excecao; excecoes; tratar excecao; try
+sobre: O programa avisa e continua, em vez de parar.
+confere: não é um número
+@ python
+texto = "abc"
+try:
+    print(int(texto) * 2)
+except ValueError:
+    print(texto, "não é um número")
+@ js
+const texto = 'abc';
+try {
+  const n = Number(texto);
+  if (Number.isNaN(n)) throw new Error(`${texto} não é um número`);
+  console.log(n * 2);
+} catch (erro) {
+  console.log(erro.message);
+}

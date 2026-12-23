@@ -1,0 +1,734 @@
+{
+"pt-en": [
+[
+"Eu gosto de café.",
+"I like coffee."
+],
+[
+"Eu moro no Brasil.",
+"I live in Brazil."
+],
+[
+"Onde fica o banco?",
+"Where is the bank?"
+],
+[
+"Eu não falo espanhol.",
+"I don't speak Spanish."
+],
+[
+"Você tem irmãos?",
+"Do you have brothers?"
+],
+[
+"Quantos irmãos você tem?",
+"How many brothers do you have?"
+],
+[
+"A casa azul é bonita.",
+"The blue house is beautiful."
+],
+[
+"O carro do meu pai é novo.",
+"My father's car is new."
+],
+[
+"Ela está comendo uma maçã vermelha.",
+"She is eating a red apple."
+],
+[
+"Nós vamos viajar para a Itália amanhã.",
+"We are going to travel to Italy tomorrow."
+],
+[
+"Ontem eu comprei um livro interessante.",
+"Yesterday I bought an interesting book."
+],
+[
+"Ele não quer trabalhar hoje.",
+"He doesn't want to work today."
+],
+[
+"O que você quer comer?",
+"What do you want to eat?"
+],
+[
+"Preciso de ajuda.",
+"I need help."
+],
+[
+"Quem é ele?",
+"Who is he?"
+],
+[
+"Tem um banheiro aqui?",
+"Is there a bathroom here?"
+],
+[
+"Há muitas pessoas na rua.",
+"There are many people on the street. | There are a lot of people on the street."
+],
+[
+"Estou com fome.",
+"I am hungry."
+],
+[
+"Meu irmão tem 20 anos.",
+"My brother is 20 years old."
+],
+[
+"Você pode me ajudar?",
+"Can you help me?"
+],
+[
+"Eles moravam em Portugal.",
+"They lived in Portugal."
+],
+[
+"Se eu tivesse dinheiro, compraria um carro.",
+"If I had money, I would buy a car."
+],
+[
+"Abra a porta.",
+"Open the door."
+],
+[
+"Não abra a janela.",
+"Don't open the window."
+],
+[
+"A menina que mora aqui é minha amiga.",
+"The girl who lives here is my friend."
+],
+[
+"Eu acho que ele está cansado.",
+"I think that he is tired."
+],
+[
+"Este livro é mais caro que aquele.",
+"This book is more expensive than that. | This book is more expensive than that one."
+],
+[
+"Eu sempre acordo cedo.",
+"I always wake up early."
+],
+[
+"Eu nunca vi neve.",
+"I never saw snow."
+],
+[
+"O filme começa às oito horas.",
+"The movie starts at eight o'clock."
+],
+[
+"Eu quero um copo de água.",
+"I want a glass of water."
+],
+[
+"Suco de laranja é delicioso.",
+"Orange juice is delicious."
+],
+[
+"Vou estudar para passar na prova.",
+"I am going to study to pass on the test. | I am going to study to pass in the test."
+],
+[
+"Ele saiu sem falar nada.",
+"He left without saying anything. | He went out without speaking nothing."
+],
+[
+"Quanto custa esta camisa?",
+"How much does this shirt cost?"
+],
+[
+"Eu trabalho em uma escola.",
+"I work at a school."
+],
+[
+"Trabalho todos os dias.",
+"I work every day."
+],
+[
+"Cheguei há duas horas.",
+"I arrived two hours ago."
+],
+[
+"As crianças estavam brincando no parque.",
+"The children were playing in the park."
+],
+[
+"Minha mãe e meu pai são médicos.",
+"My mother and my father are doctors."
+],
+[
+"O cachorro grande correu rapidamente.",
+"The big dog ran quickly."
+],
+[
+"Você já comeu?",
+"Did you already eat?"
+],
+[
+"Quando você vai voltar?",
+"When are you going to come back?"
+],
+[
+"Por que ela está triste?",
+"Why is she sad?"
+],
+[
+"Eu tenho que ir para casa.",
+"I have to go home."
+],
+[
+"Quero que você venha.",
+"I want you to come."
+],
+[
+"Minha cabeça dói.",
+"My head hurts."
+],
+[
+"Eu sou estudante.",
+"I am a student. | I am student."
+],
+[
+"Isso é muito importante.",
+"That is very important."
+],
+[
+"Me ajuda, por favor.",
+"Help me, please."
+],
+[
+"Esse é o melhor filme do mundo.",
+"That is the best movie of the world."
+],
+[
+"A bateria do meu celular está fraca.",
+"The battery of my cell phone is weak. | My cell phone's battery is weak."
+],
+[
+"Onde fica a farmácia mais próxima?",
+"Where is the nearest pharmacy?"
+],
+[
+"Eu perdi meu passaporte no aeroporto.",
+"I lost my passport at the airport."
+],
+[
+"Minha filha está doente e precisa de um médico.",
+"My daughter is sick and needs a doctor."
+],
+[
+"Eu gostaria de reservar um quarto para duas pessoas.",
+"I would like to book a bedroom for two people."
+],
+[
+"Eu estava lendo quando ele chegou.",
+"I was reading when he arrived."
+],
+[
+"Você deveria estudar mais.",
+"You should study more."
+],
+[
+"Eles vão se casar em maio.",
+"They are going to get married in May."
+],
+[
+"O ônibus já saiu?",
+"Did the bus already leave?"
+],
+[
+"Qual é a capital da França?",
+"What is the capital of France?"
+],
+[
+"Eu não sei nadar.",
+"I don't know how to swim."
+],
+[
+"Ela tem olhos azuis e cabelo preto.",
+"She has blue eyes and black hair."
+],
+[
+"Você conhece esse lugar?",
+"Do you know that place?"
+],
+[
+"Posso usar o banheiro?",
+"Can I use the bathroom?"
+],
+[
+"Quando eu era criança, eu jogava futebol.",
+"When I was a child, I played soccer."
+],
+[
+"A vida é bela.",
+"Life is beautiful."
+],
+[
+"Ela é mais inteligente do que ele.",
+"She is more intelligent than him."
+],
+[
+"Tenho medo de aranhas.",
+"I am afraid of spiders."
+],
+[
+"voce esta feliz",
+"You are happy"
+],
+[
+"Ele trabalha como engenheiro.",
+"He works as an engineer."
+],
+[
+"Os livros que eu comprei são caros.",
+"The books that I bought are expensive."
+]
+],
+"en-pt": [
+[
+"I like coffee.",
+"Eu gosto de café."
+],
+[
+"She doesn't like dogs.",
+"Ela não gosta de cachorros."
+],
+[
+"Do you speak Portuguese?",
+"Você fala português?"
+],
+[
+"Where do you live?",
+"Onde você mora?"
+],
+[
+"Where is the train station?",
+"Onde fica a estação de trem?"
+],
+[
+"I have two brothers.",
+"Eu tenho dois irmãos."
+],
+[
+"The red car is fast.",
+"O carro vermelho é rápido."
+],
+[
+"I am tired.",
+"Eu estou cansado."
+],
+[
+"She is a teacher.",
+"Ela é professora."
+],
+[
+"They are playing soccer in the park.",
+"Eles estão jogando futebol no parque. | Eles estão brincando futebol no parque."
+],
+[
+"I bought a new computer yesterday.",
+"Eu comprei um computador novo ontem."
+],
+[
+"We will travel to Japan next year.",
+"Nós vamos viajar para o Japão no próximo ano. | Nós vamos viajar para o Japão ano que vem."
+],
+[
+"Can you help me?",
+"Você pode me ajudar?"
+],
+[
+"I have never seen snow.",
+"Eu nunca vi neve."
+],
+[
+"My mother's house is big.",
+"A casa da minha mãe é grande."
+],
+[
+"What do you want to eat?",
+"O que você quer comer?"
+],
+[
+"Open the door.",
+"Abra a porta."
+],
+[
+"Don't touch this.",
+"Não toque isto."
+],
+[
+"There is a dog in the garden.",
+"Há um cachorro no jardim."
+],
+[
+"Are there any questions?",
+"Há algumas perguntas?"
+],
+[
+"I was sleeping when you called.",
+"Eu estava dormindo quando você chamou. | Eu estava dormindo quando você ligou."
+],
+[
+"If I had money, I would buy a house.",
+"Se eu tivesse dinheiro, eu compraria uma casa. | Se eu tinha dinheiro, eu compraria uma casa."
+],
+[
+"He is taller than me.",
+"Ele é mais alto que eu. | Ele é mais alto do que eu."
+],
+[
+"This is the best book in the world.",
+"Isto é o melhor livro no mundo. | Este é o melhor livro no mundo. | Este é o melhor livro do mundo."
+],
+[
+"I am hungry.",
+"Eu estou com fome."
+],
+[
+"I am 15 years old.",
+"Eu tenho 15 anos."
+],
+[
+"I want to learn Spanish.",
+"Eu quero aprender espanhol."
+],
+[
+"She stopped smoking.",
+"Ela parou de fumar."
+],
+[
+"The children are at school.",
+"As crianças estão na escola."
+],
+[
+"He gave me a book.",
+"Ele me deu um livro."
+],
+[
+"I need to go to the hospital.",
+"Eu preciso ir para o hospital."
+],
+[
+"It is raining.",
+"Está chovendo."
+],
+[
+"How many languages do you speak?",
+"Quantas línguas você fala? | Quantos idiomas você fala?"
+],
+[
+"I think that she is right.",
+"Eu acho que ela está com razão. | Eu acho que ela tem razão."
+],
+[
+"My phone is broken.",
+"Meu telefone está quebrado."
+],
+[
+"The glasses are on the table.",
+"Os óculos estão na mesa."
+],
+[
+"You should drink more water.",
+"Você deveria beber mais água."
+],
+[
+"The window was closed.",
+"A janela estava fechada."
+],
+[
+"I love you.",
+"Eu te amo."
+],
+[
+"Turn the light on.",
+"Ligue a luz."
+],
+[
+"We ate at a good restaurant.",
+"Nós comemos em um bom restaurante. | Nós comemos num bom restaurante."
+],
+[
+"I don't know him.",
+"Eu não o conheço."
+],
+[
+"This phone was made in China.",
+"Este telefone foi feito na China."
+],
+[
+"Her name is Maria.",
+"O nome dela é Maria."
+],
+[
+"I don't have time.",
+"Eu não tenho tempo."
+],
+[
+"I lost my passport.",
+"Eu perdi meu passaporte."
+],
+[
+"My daughter is sick and needs a doctor.",
+"Minha filha está doente e precisa de um médico."
+],
+[
+"I would like a glass of water, please.",
+"Eu gostaria de um copo de água, por favor."
+],
+[
+"He was born in 1990.",
+"Ele nasceu em 1990."
+],
+[
+"She has blue eyes and long hair.",
+"Ela tem olhos azuis e cabelo longo."
+],
+[
+"What is the capital of France?",
+"Qual é a capital da França?"
+],
+[
+"He doesn't know how to swim.",
+"Ele não sabe nadar."
+],
+[
+"The man who lives here is my uncle.",
+"O homem que mora aqui é meu tio."
+],
+[
+"Did you see my keys?",
+"Você viu minhas chaves?"
+],
+[
+"Let's go to the beach.",
+"Vamos para a praia."
+],
+[
+"I can't find my wallet.",
+"Eu não consigo encontrar minha carteira."
+],
+[
+"Whose car is this?",
+"De quem é este carro?"
+],
+[
+"He works at a big company.",
+"Ele trabalha em uma empresa grande."
+],
+[
+"She will be happy.",
+"Ela estará feliz."
+],
+[
+"The kids ate all the cookies.",
+"As crianças comeram todos os biscoitos."
+],
+[
+"I met her at the airport.",
+"Eu a conheci no aeroporto."
+],
+[
+"We have to leave now.",
+"Nós temos que sair agora."
+]
+],
+"pt-es": [
+[
+"Eu gosto de café.",
+"Me gusta el café."
+],
+[
+"Onde fica o banco?",
+"¿Dónde está el banco?"
+],
+[
+"Quantos irmãos você tem?",
+"¿Cuántos hermanos tiene?"
+],
+[
+"Ela está comendo uma maçã vermelha.",
+"Ella está comiendo una manzana roja."
+],
+[
+"Nós vamos viajar para a Itália amanhã.",
+"Vamos a viajar a Italia mañana."
+],
+[
+"Há muitas pessoas na rua.",
+"Hay muchas personas en la calle."
+],
+[
+"Estou com fome.",
+"Tengo hambre."
+],
+[
+"Você pode me ajudar?",
+"¿Puede ayudarme?"
+],
+[
+"Se eu tivesse dinheiro, compraria um carro.",
+"Si tuviera dinero, compraría un coche."
+],
+[
+"Não abra a janela.",
+"No abra la ventana."
+],
+[
+"O filme começa às oito horas.",
+"La película empieza a las ocho."
+],
+[
+"Cheguei há duas horas.",
+"Llegué hace dos horas."
+],
+[
+"Eu tenho que ir para casa.",
+"Tengo que ir a casa."
+],
+[
+"Minha cabeça dói.",
+"Me duele la cabeza."
+],
+[
+"Me ajuda, por favor.",
+"Ayúdeme, por favor."
+],
+[
+"Esse é o melhor filme do mundo.",
+"Esa es la mejor película del mundo."
+]
+],
+"es-pt": [
+[
+"Me gusta el café.",
+"Eu gosto de café."
+],
+[
+"¿Dónde está el baño más cercano?",
+"Onde está o banheiro mais próximo?"
+],
+[
+"Tengo hambre y mi hijo tiene sed.",
+"Estou com fome e meu filho está com sede."
+],
+[
+"Ayer compré un libro muy interesante.",
+"Ontem comprei um livro muito interessante."
+],
+[
+"Hay muchas personas en la calle.",
+"Há muitas pessoas na rua."
+],
+[
+"Vamos a viajar a Italia mañana.",
+"Vamos viajar à Itália amanhã."
+],
+[
+"¿Puede ayudarme?",
+"Pode me ajudar?"
+],
+[
+"Me duele la cabeza.",
+"Minha cabeça dói."
+],
+[
+"Si tuviera dinero, compraría una casa.",
+"Se tivesse dinheiro, compraria uma casa."
+],
+[
+"Hemos visto a tu madre en el mercado.",
+"Vimos tua mãe no mercado."
+],
+[
+"Dígame la verdad.",
+"Me diga a verdade."
+]
+],
+"es-en": [
+[
+"Me gusta el café.",
+"I like coffee."
+],
+[
+"¿Dónde está el baño más cercano?",
+"Where is the nearest bathroom?"
+],
+[
+"¿Cuántos hermanos tienes?",
+"How many brothers do you have?"
+],
+[
+"Tengo hambre y mi hijo tiene sed.",
+"I am hungry and my son is thirsty."
+],
+[
+"Ayer compré un libro muy interesante.",
+"Yesterday I bought a very interesting book."
+],
+[
+"Me duele la cabeza.",
+"My head hurts."
+],
+[
+"Si tuviera dinero, compraría una casa.",
+"If I had money, I would buy a house."
+],
+[
+"Quiero que vengas.",
+"I want you to come."
+],
+[
+"¿A qué hora sale el tren?",
+"What time does the train leave?"
+],
+[
+"Dígame la verdad.",
+"Tell me the truth."
+]
+],
+"en-es": [
+[
+"I like coffee.",
+"Me gusta el café."
+],
+[
+"She doesn't like dogs.",
+"A ella no le gustan los perros."
+],
+[
+"Where is the train station?",
+"¿Dónde está la estación de tren?"
+],
+[
+"She is a teacher.",
+"Ella es profesora."
+],
+[
+"Can you help me?",
+"¿Puede ayudarme?"
+],
+[
+"If I had money, I would buy a house.",
+"Si tuviera dinero, compraría una casa."
+],
+[
+"I am hungry.",
+"Tengo hambre."
+],
+[
+"He gave me a book.",
+"Él me dio un libro."
+],
+[
+"The glasses are on the table.",
+"Las gafas están en la mesa."
+]
+]
+}

@@ -16,12 +16,12 @@ d = dict(H=H, D=D, C=C1, Z=Z, TMAX=TMAX, GMAX=GMAX, nomes=nomes, rot=ROT, conexo
 s = "/* gerado por ia/exporta.py; não edite à mão */\nwindow.CEREBRO_DADOS=" + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n"; open(AQUI + "/../app/cerebro-dados.js", "w", encoding="utf8").write(s); print(len(s) // 1024, "KB,", d["conexoes"], "conexões")
 F = [f for _, f in provas()]; Q, U = J.ler([cru(f) for f in F])
 json.dump([[f, nomes[q.argmax()], round(float(q.max()), 4), " ".join(w for w, t in zip(cru(f), u) if t)] for f, q, u in zip(F, Q, U)], open(sys.argv[1], "w")) if len(sys.argv) > 1 else None
-for p in ("prova.tsv", "prova2.tsv", "prova3.tsv"): print(p); nota(J, nomes, prova(f"{AQUI}/{p}"))
+for p in ("prova.tsv", "prova2.tsv", "prova3.tsv", "prova4.tsv"): print(p); nota(J, nomes, prova(f"{AQUI}/{p}"))
 
 import glob                                              # o cofre inteiro (menos a parte pessoal) vai junto do app, para "Baixar cofre" e para criar a pasta
 c = AQUI + "/../cofre/"
 b = "# Boletim\n\nNotas da rede nas provas, com frases que ela nunca viu no treino.\n\n| Prova | Comando certo | Emergência percebida | Alarme falso |\n|---|---|---|---|\n"
-for nome, p in (("Prova 1", "prova.tsv"), ("Prova 2", "prova2.tsv"), ("Prova 3, pedidos gerais", "prova3.tsv")):
+for nome, p in (("Prova 1", "prova.tsv"), ("Prova 2", "prova2.tsv"), ("Prova 3, pedidos gerais", "prova3.tsv"), ("Prova 4, conversa e emergência", "prova4.tsv")):
     P = prova(f"{AQUI}/{p}"); Q, _ = J.ler([cru(f) for _, f in P]); E = [nomes.index(k) for k in ("samu", "policia", "bombeiros", "socorro", "apoio")]; em = Q[:, E].sum(1) > .5; v = [k in ("samu", "policia", "bombeiros", "socorro", "apoio") for k, _ in P]
     b += f"| {nome} ({len(P)} frases) | {sum(nomes[q.argmax()] == k for q, (k, _) in zip(Q, P)) / len(P):.0%} | {sum(a and x for a, x in zip(em, v))} de {sum(v)} | {sum(a and not x for a, x in zip(em, v))} de {len(P) - sum(v)} |\n".replace("%", " %")
 x = AQUI + "/boletim_extra.md"; b += "\n" + (open(x, encoding="utf8").read() if os.path.exists(x) else "") + "\nVoltar ao [[Painel]].\n"; open(c + "IA/Boletim.md", "w", encoding="utf8").write(b)

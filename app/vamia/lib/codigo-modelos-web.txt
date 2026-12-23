@@ -1,0 +1,340 @@
+== topo
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{titulo}}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; font: 18px system-ui, sans-serif; background: #0f1720; color: #eef4f8; text-align: center; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  button { font: inherit; padding: 12px 18px; border: 0; border-radius: 12px; background: #19c3dd; color: #06222a; font-weight: 600; cursor: pointer; }
+  button:active { transform: scale(.96); }
+  button:disabled { opacity: .5; }
+  input, select { font: inherit; padding: 11px; border: 1px solid #3a5060; border-radius: 12px; background: #172430; color: inherit; max-width: 100%; }
+  canvas { background: #08111a; border-radius: 12px; max-width: 100%; touch-action: none; }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+== calculadora
+{{topo:Calculadora}}
+  .teclas { display: grid; grid-template-columns: repeat(4, 68px); gap: 8px; }
+  .teclas button { height: 60px; padding: 0; font-size: 1.3rem; background: #223443; color: #fff; }
+  .teclas .op { background: #19c3dd; color: #06222a; }
+  #visor { width: 296px; min-height: 64px; padding: 14px; border-radius: 12px; background: #08111a; font-size: 1.8rem; text-align: right; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Calculadora</h1>
+<div id="visor" aria-live="polite">0</div>
+<div class="teclas" id="teclas"></div>
+<script>
+const visor = document.getElementById('visor'), teclas = document.getElementById('teclas');
+const contas = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, '÷': (a, b) => a / b };
+let atual = '0', antes = null, sinal = null, novo = false;
+
+const mostra = n => (Number.isFinite(n) ? String(+n.toPrecision(12)) : 'Erro');
+function toca(t) {
+  if (t === 'C' || atual === 'Erro') { atual = '0'; antes = sinal = null; novo = false; if (t === 'C') return desenha(); }
+  if (/\d/.test(t)) { atual = novo || atual === '0' ? t : atual + t; novo = false; }
+  else if (t === ',') { if (novo) { atual = '0'; novo = false; } if (!atual.includes('.')) atual += '.'; }
+  else if (t === '⌫') atual = novo || atual.length < 2 ? '0' : atual.slice(0, -1);
+  else if (t === '±') atual = mostra(-Number(atual));
+  else {
+    if (sinal && !novo) atual = mostra(contas[sinal](antes, Number(atual)));
+    antes = Number(atual);
+    sinal = t === '=' ? null : t;
+    novo = true;
+  }
+  desenha();
+}
+const desenha = () => { visor.textContent = atual.replace('.', ','); };
+
+for (const t of ['C', '±', '⌫', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '=']) {
+  const b = document.createElement('button');
+  b.textContent = t;
+  if (contas[t] || t === '=') b.className = 'op';
+  if (t === '0') b.style.gridColumn = 'span 2';
+  b.onclick = () => toca(t);
+  teclas.append(b);
+}
+addEventListener('keydown', e => {
+  const t = { '*': '×', '/': '÷', '-': '−', '.': ',', Enter: '=', Backspace: '⌫', Escape: 'C' }[e.key] || e.key;
+  if (/^[\d,+−×÷=⌫C]$/.test(t)) { e.preventDefault(); toca(t); }
+});
+</script>
+</body>
+</html>
+== adivinha
+{{topo:Adivinhe o número}}
+</style>
+</head>
+<body>
+<h1>Pensei num número de 1 a {{n}}</h1>
+<form class="linha" id="f"><input id="palpite" type="number" min="1" max="{{n}}" required aria-label="Seu palpite"><button>Tentar</button></form>
+<p id="aviso" aria-live="polite">Qual é?</p>
+<button id="outra" hidden>Jogar de novo</button>
+<script>
+const f = document.getElementById('f'), palpite = document.getElementById('palpite'), aviso = document.getElementById('aviso'), outra = document.getElementById('outra');
+let segredo, tentativas;
+function comeca() {
+  segredo = Math.floor(Math.random() * {{n}}) + 1;
+  tentativas = 0;
+  f.hidden = false; outra.hidden = true; aviso.textContent = 'Qual é?';
+  palpite.value = '';
+}
+f.onsubmit = e => {
+  e.preventDefault();
+  const n = Number(palpite.value);
+  tentativas++;
+  if (n === segredo) { aviso.textContent = `Acertou em ${tentativas} tentativa${tentativas > 1 ? 's' : ''}!`; f.hidden = true; outra.hidden = false; }
+  else aviso.textContent = n < segredo ? `${n} é pouco. É maior.` : `${n} é muito. É menor.`;
+  palpite.select();
+};
+outra.onclick = comeca;
+comeca();
+</script>
+</body>
+</html>
+== jokenpo
+{{topo:Pedra, papel e tesoura}}
+  .linha button { font-size: 2rem; }
+</style>
+</head>
+<body>
+<h1>Pedra, papel e tesoura</h1>
+<div class="linha" id="opcoes"></div>
+<p id="aviso" aria-live="polite">Escolha a sua jogada.</p>
+<p id="placar">Você 0 x 0 Computador</p>
+<script>
+const jogadas = [['✊', 'pedra'], ['✋', 'papel'], ['✌️', 'tesoura']]; // cada uma ganha da anterior
+let voce = 0, pc = 0;
+jogadas.forEach(([desenho, nome], i) => {
+  const b = document.createElement('button');
+  b.textContent = desenho;
+  b.setAttribute('aria-label', nome);
+  b.onclick = () => {
+    const c = Math.floor(Math.random() * 3), r = (i - c + 3) % 3;
+    if (r === 1) voce++;
+    if (r === 2) pc++;
+    document.getElementById('aviso').textContent = `Computador: ${jogadas[c][1]}. ` + ['Empate.', 'Você ganhou!', 'Você perdeu.'][r];
+    document.getElementById('placar').textContent = `Você ${voce} x ${pc} Computador`;
+  };
+  document.getElementById('opcoes').append(b);
+});
+</script>
+</body>
+</html>
+== forca
+{{topo:Jogo da forca}}
+  #palavra { font-size: 2rem; letter-spacing: .3em; overflow-wrap: anywhere; }
+  #letras { max-width: 420px; } #letras button { padding: 8px 12px; }
+</style>
+</head>
+<body>
+<h1>Jogo da forca</h1>
+<div id="palavra"></div>
+<p id="aviso" aria-live="polite"></p>
+<div class="linha" id="letras"></div>
+<button id="outra">Outra palavra</button>
+<script>
+const palavras = [{{texto}}, 'computador', 'abacaxi', 'bicicleta', 'girassol', 'foguete', 'biblioteca'];
+const limpa = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const $ = id => document.getElementById(id);
+let palavra, usadas, vez = 0;
+function comeca() { palavra = palavras[vez++ % palavras.length]; usadas = new Set(); desenha(); }
+function desenha() {
+  const letras = [...palavra], erros = [...usadas].filter(l => !limpa(palavra).includes(l)).length;
+  const ganhou = letras.every(l => !/[a-z]/.test(limpa(l)) || usadas.has(limpa(l))), fim = ganhou || erros >= 6;
+  $('palavra').textContent = letras.map(l => (fim || !/[a-z]/.test(limpa(l)) || usadas.has(limpa(l)) ? l : '_')).join('');
+  $('aviso').textContent = ganhou ? 'Ganhou!' : fim ? 'Perdeu. A palavra está acima.' : `Erros: ${erros} de 6`;
+  $('letras').replaceChildren(...[...'abcdefghijklmnopqrstuvwxyz'].map(l => {
+    const b = document.createElement('button');
+    b.textContent = l;
+    b.disabled = fim || usadas.has(l);
+    b.onclick = () => { usadas.add(l); desenha(); };
+    return b;
+  }));
+}
+$('outra').onclick = comeca;
+comeca();
+</script>
+</body>
+</html>
+== senha
+{{topo:Gerador de senhas}}
+  #saida { font: 1.3rem ui-monospace, monospace; overflow-wrap: anywhere; max-width: 340px; }
+</style>
+</head>
+<body>
+<h1>Gerador de senhas</h1>
+<label>Tamanho: <b id="n">{{n}}</b><br><input id="tamanho" type="range" min="4" max="64" value="{{n}}"></label>
+<label><input id="simbolos" type="checkbox" checked> Usar símbolos</label>
+<div id="saida" aria-live="polite"></div>
+<div class="linha"><button id="nova">Gerar outra</button><button id="copia">Copiar</button></div>
+<script>
+const $ = id => document.getElementById(id);
+function gera() {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789' + ($('simbolos').checked ? '!@#$%&*-_' : '');
+  let s = '';
+  while (s.length < $('tamanho').value) {
+    const v = crypto.getRandomValues(new Uint8Array(1))[0];
+    if (v < 256 - (256 % letras.length)) s += letras[v % letras.length];
+  }
+  $('n').textContent = $('tamanho').value;
+  $('saida').textContent = s;
+}
+$('tamanho').oninput = $('simbolos').onchange = $('nova').onclick = gera;
+$('copia').onclick = async () => {
+  try { await navigator.clipboard.writeText($('saida').textContent); $('copia').textContent = 'Copiado'; }
+  catch { $('copia').textContent = 'Copie com o dedo'; }
+  setTimeout(() => { $('copia').textContent = 'Copiar'; }, 1500);
+};
+gera();
+</script>
+</body>
+</html>
+== dado
+{{topo:Dados}}
+  #dados { font-size: 5rem; line-height: 1; }
+</style>
+</head>
+<body>
+<h1>Rolar dados</h1>
+<label>Quantos: <input id="n" type="number" min="1" max="20" value="{{n}}"></label>
+<div id="dados"></div>
+<p id="total" aria-live="polite"></p>
+<button id="rola">Rolar</button>
+<script>
+const $ = id => document.getElementById(id);
+$('rola').onclick = () => {
+  const n = Math.min(20, Math.max(1, Number($('n').value) || 1));
+  const v = Array.from({ length: n }, () => Math.floor(Math.random() * 6) + 1);
+  $('dados').textContent = v.map(x => '⚀⚁⚂⚃⚄⚅'[x - 1]).join(' ');
+  $('total').textContent = 'Total: ' + v.reduce((a, b) => a + b);
+};
+$('rola').click();
+</script>
+</body>
+</html>
+== conversor
+{{topo:Conversor}}
+</style>
+</head>
+<body>
+<h1>Conversor</h1>
+<div class="linha">
+  <input id="valor" type="number" step="any" value="{{n}}" aria-label="Valor">
+  <select id="de" aria-label="De"></select>
+  <select id="para" aria-label="Para"></select>
+</div>
+<p id="saida" style="font-size:1.6rem" aria-live="polite"></p>
+<script>
+// cada unidade sabe ir e voltar da unidade base do seu grupo
+const vezes = k => [x => x * k, x => x / k];
+const U = {
+  '°C': ['t', x => x, x => x], '°F': ['t', x => (x - 32) * 5 / 9, x => x * 9 / 5 + 32], K: ['t', x => x - 273.15, x => x + 273.15],
+  metro: ['c', ...vezes(1)], km: ['c', ...vezes(1000)], cm: ['c', ...vezes(.01)], polegada: ['c', ...vezes(.0254)], milha: ['c', ...vezes(1609.344)],
+  kg: ['m', ...vezes(1)], grama: ['m', ...vezes(.001)], libra: ['m', ...vezes(.45359237)],
+};
+const $ = id => document.getElementById(id);
+function enche(alvo, nomes) { alvo.replaceChildren(...nomes.map(n => new Option(n, n))); }
+function trocaGrupo() { enche($('para'), Object.keys(U).filter(u => U[u][0] === U[$('de').value][0] && u !== $('de').value)); conta(); }
+function conta() {
+  const x = Number($('valor').value), r = U[$('para').value][2](U[$('de').value][1](x));
+  $('saida').textContent = r.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + ' ' + $('para').value;
+}
+enche($('de'), Object.keys(U));
+$('de').onchange = trocaGrupo;
+$('valor').oninput = $('para').onchange = conta;
+trocaGrupo();
+</script>
+</body>
+</html>
+== imc
+{{topo:Calculadora de IMC}}
+</style>
+</head>
+<body>
+<h1>Índice de massa corporal</h1>
+<label>Peso (kg)<br><input id="peso" type="number" step="any" min="1" value="{{a}}"></label>
+<label>Altura (m)<br><input id="altura" type="number" step="any" min="0.5" value="{{b}}"></label>
+<p id="saida" style="font-size:1.5rem" aria-live="polite"></p>
+<small>Faixas da OMS para adultos. Não substitui avaliação de saúde.</small>
+<script>
+const $ = id => document.getElementById(id);
+const faixas = [[18.5, 'abaixo do peso'], [25, 'peso normal'], [30, 'sobrepeso'], [Infinity, 'obesidade']];
+function conta() {
+  const p = Number($('peso').value), a = Number($('altura').value);
+  if (!(p > 0 && a > 0)) { $('saida').textContent = 'Preencha os dois campos.'; return; }
+  const imc = p / a ** 2;
+  $('saida').textContent = imc.toFixed(1).replace('.', ',') + ' — ' + faixas.find(f => imc < f[0])[1];
+}
+$('peso').oninput = $('altura').oninput = conta;
+conta();
+</script>
+</body>
+</html>
+== vida
+{{topo:Jogo da vida}}
+</style>
+</head>
+<body>
+<h1>Jogo da vida</h1>
+<canvas id="tela" width="360" height="360"></canvas>
+<div class="linha"><button id="anda">Pausar</button><button id="sorteia">Sortear</button><button id="limpa">Limpar</button></div>
+<small>Toque no quadro para criar ou apagar células.</small>
+<script>
+const N = 36, L = 10, c = document.getElementById('tela'), x = c.getContext('2d');
+let g, rodando = true;
+const novo = f => Array.from({ length: N * N }, f);
+const sorteia = () => { g = novo(() => (Math.random() < .28 ? 1 : 0)); desenha(); };
+function desenha() {
+  x.clearRect(0, 0, c.width, c.height);
+  x.fillStyle = '#19c3dd';
+  g.forEach((v, i) => v && x.fillRect((i % N) * L, Math.floor(i / N) * L, L - 1, L - 1));
+}
+function passo() {
+  g = g.map((v, i) => {
+    const cx = i % N, cy = Math.floor(i / N);
+    let n = 0;
+    for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (dx || dy) n += g[((cy + dy + N) % N) * N + ((cx + dx + N) % N)];
+    return n === 3 || (v && n === 2) ? 1 : 0;
+  });
+  desenha();
+}
+c.onpointerdown = e => {
+  const r = c.getBoundingClientRect(), cx = Math.floor((e.clientX - r.left) / r.width * N), cy = Math.floor((e.clientY - r.top) / r.height * N);
+  g[cy * N + cx] ^= 1;
+  desenha();
+};
+document.getElementById('anda').onclick = e => { rodando = !rodando; e.target.textContent = rodando ? 'Pausar' : 'Continuar'; };
+document.getElementById('sorteia').onclick = sorteia;
+document.getElementById('limpa').onclick = () => { g = novo(() => 0); desenha(); };
+sorteia();
+setInterval(() => rodando && passo(), 120);
+</script>
+</body>
+</html>
+== temporizador
+{{topo:Contagem regressiva}}
+  #falta { font-size: 4rem; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Contagem regressiva</h1>
+<label>Segundos: <input id="n" type="number" min="1" max="86400" value="{{n}}"></label>
+<div id="falta" aria-live="off">00:00</div>
+<div class="linha"><button id="vai">Começar</button><button id="para">Parar</button></div>
+<script>
+const $ = id => document.getElementById(id);
+let fim = 0, relogio;
+function mostra() {
+  const s = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+  $('falta').textContent = s ? String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : 'Acabou!';
+  if (!s) { clearInterval(relogio); navigator.vibrate?.(400); }
+}
+$('vai').onclick = () => { clearInterval(relogio); fim = Date.now() + Math.max(1, Number($('n').value) || 1) * 1000; relogio = setInterval(mostra, 200); mostra(); };
+$('para').onclick = () => clearInterval(relogio);
+</script>
+</body>
+</html>

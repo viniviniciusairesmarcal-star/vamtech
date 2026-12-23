@@ -184,7 +184,7 @@
 
   /* ---- 5. conversas: cada mensagem é um registro, então duas abas nunca apagam a fala uma da outra ---- */
   const cc = id => 'conversas/c:' + id, cm = (id, m = '') => 'conversas/m:' + id + ':' + m, cb = (id, b = '') => 'conversas/b:' + id + ':' + b, dePara = c => c.slice(12).split(':');
-  const sumiu = () => erro('Essa conversa foi apagada.', { apagada: true }), CAMPOS = ['texto', 'fala', 'hud', 'passos', 'fontes', 'quadro', 'sugestoes', 'links', 'origem', 'certeza', 'assunto', 'naoSei', 'habilidade'], refs = new WeakMap();
+  const sumiu = () => erro('Essa conversa foi apagada.', { apagada: true }), CAMPOS = ['texto', 'fala', 'hud', 'passos', 'fontes', 'quadro', 'sugestoes', 'links', 'origem', 'certeza', 'assunto', 'naoSei', 'habilidade', 'ms', 'nota'], refs = new WeakMap();
   function guardaAnexos(L, id, mais) {        // os bytes vão num registro à parte; na mensagem fica só a referência
     return (Array.isArray(L) ? L : []).filter(Boolean).map(a => {
       const tam = a.tam ?? (a.blob ? a.blob.size : String(a.texto || '').length), nomeA = String(a.nome || 'arquivo'), tipo = String(a.tipo || ''), ja = refs.get(a); if (a.ref || ja && ja.id === id) return { nome: nomeA, tipo, tam, ref: a.ref || ja.ref };

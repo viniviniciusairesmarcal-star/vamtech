@@ -76,6 +76,9 @@ quanto (eu|) (já|) gastei (esse mês|hoje|essa semana|com comida)
 (marca|anota) o remédio como tomado
 (liga|desliga|testa|cadastra) (o|um) (webhook|modo cego|sensor|robô)
 (põe|coloca|bota) (leite|pão|arroz|ovos|café|sabão) na lista de compras
+(o que é|o que causa|como se previne|quais os sintomas de|me explica|o que significa|como funciona) (um|uma|a|o|) (infarto|avc|convulsão|parada cardíaca|desmaio|hemorragia|overdose|asma|epilepsia|choque elétrico|envenenamento|desfibrilador)
+(o|a|meu|minha) (bolo|comida|arroz|pão|carne|bateria|lâmpada|tomada|chuveiro|motor|placa|fonte) (queimou|torrou|esquentou|pifou) (no forno|na panela|ontem|de novo|)
+(o que é|para que serve|como funciona) (o samu|o corpo de bombeiros|a polícia federal|um hospital|a defesa civil)
 @gente santos dumont|machado de assis|tiradentes|dom pedro|albert einstein|isaac newton|pelé|ayrton senna|monteiro lobato|marie curie|leonardo da vinci|cristóvão colombo|pedro álvares cabral|zumbi dos palmares|princesa isabel|getúlio vargas|oscar niemeyer|tarsila do amaral|carlos drummond de andrade|clarice lispector|napoleão|cleópatra|nelson mandela|galileu galilei|charles darwin|beethoven|mozart|shakespeare|neymar|jorge amado
 @pais brasil|argentina|portugal|frança|espanha|itália|alemanha|japão|china|índia|estados unidos|méxico|canadá|inglaterra|rússia|chile|peru|uruguai|paraguai|bolívia|colômbia|áfrica do sul|egito|austrália|grécia|suíça|holanda|bahia|são paulo|rio de janeiro|minas gerais|recife|curitiba|salvador|brasília|manaus|everest|lua|sol|terra
 @tema fotossíntese|gravidade|segunda guerra mundial|revolução francesa|independência do brasil|inteligência artificial|buraco negro|sistema solar|dinossauros|energia solar|aquecimento global|futebol|basquete|música|história|matemática|química|física|biologia|geografia|literatura|óculos|robôs|cinema|animais|plantas|saúde|dinheiro|viagem|feira de ciências|escravidão|república|átomo|célula|vulcão|terremoto|internet|computador

@@ -8,7 +8,7 @@
 
   /* ---------- peças sob demanda ---------- */
   const X = {}, indo = {};
-  const ANTES = { analise: ['erros', 'base', 'revisa'], util: ['analise', 'sql'], modelos: [], site: [] };     // uma peça pode precisar de outra
+  const ANTES = { analise: ['erros', 'base', 'revisa'], util: ['analise', 'sql'], modelos: [], site: ['util', 'site1'] };     // uma peça pode precisar de outra
   async function peca(nome) { for (const a of ANTES[nome] || []) await peca(a); return carrega(nome); }
   function carrega(nome) {                     // erros, analise, util, modelos, site
     if (X[nome]) return Promise.resolve(X[nome]);
@@ -329,7 +329,7 @@ _vamia_js.antes = _antes; _vamia_js.mostra = _show
       if (!livre(p) || p.texto.length > 700 || /```/.test(p.texto)) return null; const f = p.norm, faz = FAZ.test(f), ling = LINGF.test(f);
       if (JOGO.test(f) && (faz || ling || /^(jogo|joguinho|game)\b/.test(f))) return { certeza: .93 }; if (/\b(o que e|quem|quando|onde|por ?que|quanto custa|historia d)\b/.test(f) && !/\bcomo\b/.test(f)) return null;
       if (faz && COISA.test(f)) { if (/^programa\b/.test(f) && !ling && !/\b(que|para|pra|codigo)\b/.test(f)) return null; if (/\bprograma (de tv|de televisao|de radio|social|do governo|para (hoje|sabado|domingo|o fim))\b|\bprograma.{0,20}\b(aviso|lembrete|alarme)\b/.test(f)) return null; return { certeza: /\b(codigo|script|algoritmo|funcao|sketch|regex)\b/.test(f) || ling ? .93 : .8 }; }
-      if (faz && APP.test(f)) return { certeza: .92 }; if (faz && ling && !/\bem c[eé]u\b/.test(f)) return { certeza: .9 };
+      if (faz && APP.test(f)) return { certeza: .92 }; if (faz && /\b(cobrinha|tetris|jogo da velha|campo minado|flappy bird|pong|breakout|cronometro (?:em|com))\b/.test(f) && !/\b(abre|regras|historia|jogar)\b/.test(f)) return { certeza: .85 }; if (ling && /\bcodigo\b/.test(f) && f.length < 160) return { certeza: .82 }; if (faz && ling && !/\bem c[eé]u\b/.test(f)) return { certeza: .9 };
       if (faz && /\b(calculadora|jogo|joguinho)\b/.test(f) && !/\b(abre|abrir|liga)\b/.test(f) && /\b(faz|faca|cria|crie|gera|gere|monta|monte|desenvolv\w*|programe?)\b/.test(f)) return { certeza: .82 };
       if (/^(codigo|script|algoritmo|funcao|programa)\b.*\b(para|pra|que|de|do|da)\b/.test(f) && f.length < 160 && !/\bcodigo (de|do) (barras?|area|postal|etica|transito|processo|civil|penal|rastre\w*|verificacao|seguranca|consumidor|ddd|pix)\b/.test(f) && !/\bprograma\b/.test(f)) return { certeza: ling || PECAS.test(f) ? .92 : .72 };
       if (PECAS.test(f) && ling && /\b(arduino|esp ?32)\b/.test(f)) return { certeza: .9 };

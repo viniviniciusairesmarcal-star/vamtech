@@ -29,7 +29,8 @@
   const regrade = c => { if (c.modo === 'retrato') C.grade(c); };
   /* um passo da edição; devolve texto do que fez, ou { erro } */
   const passo = (c, fr) => {
-    const n = N(fr).replace(/-/g, ' ').replace(/[?!.;:]/g, ' ').replace(/\s+/g, ' ').trim(), tira = /\b(tir[ae]\w*|remov\w*|apag\w*|elimin\w*|sem|exclu\w*|sum[ae])\b/.test(n); let m;
+    let n = N(fr).replace(/-/g, ' ').replace(/[?!.;:]/g, ' ').replace(/\s+/g, ' ').trim(), tira = /\b(tir[ae]\w*|remov\w*|apag\w*|elimin\w*|sem|exclu\w*|sum[ae])\b/.test(n), m;
+    n = n.replace(/\b(?:a |o )?(?:noite|dia|por do sol|amanhecer|entardecer) (?:por|para|pra|pelo|pela|em) (?:o |a |um |uma )?(dia|noite|por do sol|amanhecer)\b/, 'de $1');      // "troca a noite por dia": vale a hora nova
     if ((m = n.match(/\b(?:troc\w*|substitu\w*|mud\w*|transform\w*|pass\w*|pint\w*|deix\w*|convert\w*)\b (.+?) (?:por|para|pra|em|de) (.+)$/))) {
       const [, A, B] = m, a = aponta(c, A), cor = corEm(limpa(B).replace(/^(a |o )?(cor )?(de )?/, '').split(' '), 0), b = cor ? null : le(B.replace(/^(a |o |um |uma )/, '')), alvo = b && b.itens[0];
       if (a && !a.v.length && !/\b(cor|fundo|estilo|hora)\b/.test(A) && (alvo || cor)) return { erro: `Não há ${OBJ[a.id].nome} neste desenho.` };

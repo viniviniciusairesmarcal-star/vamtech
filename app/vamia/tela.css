@@ -276,7 +276,7 @@
 .vamia .menu{position:fixed;z-index:9;background:var(--v3);border:1px solid #3d4b55;border-radius:14px;padding:5px;display:grid;width:max-content;max-width:min(320px,calc(100vw - 16px));max-height:70vh;overflow-y:auto;box-shadow:0 14px 40px #000b}
 .vamia .menu button{font-weight:400;padding:6px 14px 6px 10px}
 .vamia .menu .ic{color:var(--vs)}
-.vamia .torradas{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;pointer-events:none;z-index:9}
+.vamia .torradas{position:fixed;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top));display:grid;gap:8px;justify-items:center;pointer-events:none;z-index:9}
 .vamia .torrada{pointer-events:auto;background:#e8eef1;color:#0a1013;border-radius:12px 12px 18px 18px;padding:4px 8px 4px 16px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35;max-width:480px;animation:v-entra .2s ease-out}
 .vamia .torrada span{padding:6px 8px 6px 0}
 .vamia .torrada .bt{color:#00566a}

@@ -181,6 +181,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 <script src="vamia/logica.js"></script>
 <script src="vamia/financas.js"></script>
 <script src="vamia/linguagem.js"></script>
+<script src="vamia/conversa-dados.js"></script>
 <script src="vamia/conversa.js"></script>
 <script src="vamia/idiomas.js"></script>
 <script src="vamia/arquivos.js"></script>
@@ -368,7 +369,8 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => updateMode();
   function say(text) {
     if (!st.voice || !text) return Promise.resolve();
-    const clean = String(text).replace(/vamtech/ig, '').slice(0, 600);
+    const clean = String(text).replace(/vamtech/ig, '').slice(0, 600), vz = window.VAMIA && VAMIA.usa('voz');
+    if (vz) { if (!nossa) pauseEars(); return Promise.resolve(vz.fala(clean)).catch(() => {}).then(() => { if (!nossa) resumeEars(); }); }      // a voz da VAMIA escolhe uma voz do aparelho, pausa o próprio ouvido e tem reserva própria
     const v = ptVoice();
     if (v) return new Promise(res => {
       pauseEars();
@@ -1040,7 +1042,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   $('sosBtn').addEventListener('click', () => emergencia('socorro'));
   if (location.hash === '#sos') setTimeout(() => emergencia('socorro'), 0);      // atalho do ícone do app
-  $('sosFecha').addEventListener('click', () => { sosVez++; $('sos').hidden = true; if ('speechSynthesis' in window) speechSynthesis.cancel(); hold = 0; hudShow(['VAMTECH', 'PRONTO']); $('sosBtn').focus(); });
+  $('sosFecha').addEventListener('click', () => { sosVez++; $('sos').hidden = true; if (window.VAMIA && VAMIA.usa('voz')) VAMIA.usa('voz').cala(); if ('speechSynthesis' in window) speechSynthesis.cancel(); hold = 0; hudShow(['VAMTECH', 'PRONTO']); $('sosBtn').focus(); });
 
   /* ---------------- roteador ---------------- */
   function classify(c) {
@@ -1097,15 +1099,15 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); }
     $('heard').textContent = 'Você: ' + original + (nota || '');
     setStatus('Pensando…', 'busy'); hold = Date.now() + 30000; hudShow(['...']);
-    let r; const vez = sosVez, mole = !d.certo ? .8 : /^(nada|anotar|consultar|conversa|conta|hora|data)$/.test(d.k) && !forca ? .93 : 2;      // outra habilidade só passa na frente se tiver certeza
+    let r, nomeDia = ''; const vez = sosVez, mole = !d.certo ? .8 : /^(nada|anotar|consultar|conversa|conta|data)$/.test(d.k) && !forca ? .93 : 2;      // outra habilidade só passa na frente se tiver certeza
     if (window.VAMIA && mole < 2) { const x = VAMIA.candidatos(VAMIA.pedido(semNome(original)), ctxVoz)[0]; if (!x || x.h.id === 'oculos' || x.d.certeza < mole) H_pula = true; } else H_pula = true;
-    if (!H_pula) { const x = await perguntaVamia(original); if (x) { d.certo = true; d.k = 'nada'; H_pronta = x; } }
+    if (!H_pula) { const x = await perguntaVamia(original); if (x) { nomeDia = d.certo && d.k !== 'nada' ? d.k : x.habilidade || 'conversa'; d.certo = true; d.k = 'nada'; H_pronta = x; } }
     try { r = H_pronta ? H_pronta : d.certo ? await H[d.k](cmd, d.n, original) : { text: 'Fiquei em dúvida. Você quis dizer:', hud: ['QUAL?'] }; }
     catch (e) { r = { text: 'Algo deu errado. Tente de novo.', hud: ['ERRO'] }; }
     H_pronta = null; H_pula = false; st.busy = false; idleStatus();
     if (d.k !== 'repetir' && d.certo && (d.k !== 'nada' || r.nova)) ultima = r;
     feito = { cmd, original }; $('nao').hidden = !!forca;
-    addLog(original, r.text); if (d.certo && d.k !== 'nada') diario(original, d.k);
+    addLog(original, r.text); if (nomeDia || (d.certo && d.k !== 'nada')) diario(original, nomeDia || d.k);
     if (vez !== sosVez && !$('sos').hidden) return;                                        // a emergência tomou a tela: não cobre
     showReply(r);
     if (!d.certo) opcoes([...(d.n.emergencia > .12 ? ['socorro'] : []), ...d.n.ordem.map(([x]) => SOSK[x] ? 'socorro' : x).filter((x, i, a) => x !== 'nada' && a.indexOf(x) === i).slice(0, 3), 'nada'], cmd, original);

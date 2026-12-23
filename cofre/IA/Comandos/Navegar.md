@@ -9,6 +9,8 @@ Parecidos: [[Parar]], [[Onde estou]]
 
 ## Frases
 
+- (põe|coloca|bota|joga|marca|abre) (aí|) no (gps|mapa|waze|maps|navegador) (o|a|o endereço do|o endereço da|o caminho do|) {lugar}
+- (coloca|põe|bota|liga|abre) o gps (para|pra|até) (o|a|) {lugar}
 - (gps|navegar|navega|navegação|rota|caminho|direção|ir) (para|pra|até|pro) (o|a|) {lugar}
 - (me leva|me leve|leva eu|me guia|me guie|me ajuda a ir|me ajuda a chegar) (para|pra|até|no|na|em|ao|à) (o|a|) {lugar}
 - (como|como é que) (chego|eu chego|faço para chegar|vou|eu vou|chegar|se chega) (em|no|na|até|para|pra|ao|à) (o|a|) {lugar}

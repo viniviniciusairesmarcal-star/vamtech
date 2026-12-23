@@ -22,7 +22,7 @@ const TXT = 'Reunião de sexta. Decidimos trocar o fornecedor de tinta porque o 
     [10, 'não sei', async () => { const r = await d('qual o nome do cachorro da vizinha do meu professor?'); return [!!r.naoSei || /n[ãa]o sei|n[ãa]o tenho|n[ãa]o encontr/i.test(r.texto), r.texto]; }],
     [11, 'visão', async () => { const r = await p.evaluate(async () => { const bl = await foto(g => { g.font = '34px sans-serif'; g.fillText('Prova de historia', 40, 90); g.fillText('dia 14 de abril', 40, 150); }); return D('o que está escrito aqui?', { anexos: [{ nome: 'f.png', tipo: 'image/png', blob: bl }] }); }); return [/hist/i.test(r.texto) && /14/.test(r.texto), r.texto]; }],
     [12, 'desenho', async () => { const r = await d('desenha uma casa na praia à noite com dois coqueiros'); return [r.quadro && /svg|imagem/.test(r.quadro.tipo), r.texto, r.quadro]; }],
-    [13, 'edição', async () => { const r = await d('troca a noite por dia e deixa a casa vermelha'); return [r.quadro && /svg|imagem/.test(r.quadro.tipo), r.texto]; }],
+    [13, 'edição', async () => { const r = await d('troca a noite por dia e deixa a casa vermelha'); return [r.quadro && /svg|imagem/.test(r.quadro.tipo) && /dia/i.test(r.texto) && /casa/i.test(r.texto), r.texto]; }],
     [14, 'ouvido', async () => [await p.evaluate(() => !!(window.ESCUTA && VAMIA.usa('som') && VAMIA.usa('som').transcreve)), 'serviço de transcrição']],
     [15, 'fala', async () => [await p.evaluate(() => !!(VAMIA.usa('voz') && VAMIA.usa('voz').fala)), 'serviço de voz']],
     [16, 'conversa por voz', async () => [await p.evaluate(() => !!(VAMIA.usa('voz') && VAMIA.usa('voz').conversa)), 'modo conversa']],

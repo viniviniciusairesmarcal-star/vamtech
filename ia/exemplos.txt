@@ -1,0 +1,235 @@
+100 fahrenheit em celsius
+13 em binário
+2 xícaras de farinha em gramas
+2026 em romano
+5 km em metros
+97 é primo?
+Ana é mais alta que Bia e Bia é mais alta que Caio. Quem é a mais baixa?
+a senha Gato123 é forte?
+acróstico com o nome Ana
+afinador de violão
+agenda a rotina bom dia todo dia às 7
+anagrama de amor
+anagramas de BANANA
+analise esse argumento: …
+analise meu plano de negócio: …
+analise os dados
+anima o desenho em GIF
+apaga essa conversa
+apaga todos os meus dados
+aponte as contradições
+artigos científicos sobre grafeno
+aumenta o volume em 6 dB
+baixa a última resposta em Word
+baixa o site em zip
+barulho de porta rangendo
+barulho do mar
+base64 de "olá mundo"
+bebi um copo de água
+cem dólares em reais
+chance de tirar 6 num dado
+coloca na agenda dentista amanhã às 15h
+coloca uma senha
+começa um projeto chamado Feira de Ciências
+como se diz obrigado em japonês
+compara essas duas fotos
+compare os dois textos: …
+compartilha essa conversa
+compartilha essa conversa com senha
+compartilha isso no Notion
+compõe uma música lo-fi para estudar
+conecta o servidor mcp casa https://…
+confere esse boleto
+conjuga go em inglês
+conjuga o verbo fazer
+conjugar pedir no presente
+converte 255 para binário
+converte esse csv em xlsx
+corrige esse texto: eu fui a escola ontem mais nao vi ninguem
+corrige este código
+cotação do bitcoin
+cria um convite
+cria um logo para Padaria Sol
+cria um samba em dó maior a 100 bpm
+cria uma planilha de gastos
+cria uma senha forte de 16 caracteres
+cria uma sigla para Grupo de Estudos de Física
+cria uma skill
+código de arduino para piscar um led
+código de barras 7891000100103
+ddd 31 é de onde
+deixa esse texto mais curto
+descreve essa imagem
+desenhe y = 2x + 1 de -5 a 5
+diapasão
+diferença de fuso entre Brasil e Japão
+do que a gente estava falando?
+dúvida no stack overflow sobre promise
+e amanhã?
+em que tom está essa música
+envia para o webhook casa: cheguei
+escreve um e-mail ao professor pedindo mais prazo
+esse código de barras está certo?
+esse link é seguro? bit.ly/exemplo
+esse texto é fácil de ler?
+estou de fone
+explica melhor
+exporta meus dados
+exportar meus dados
+extrai o áudio do vídeo
+fala em inglês: good morning
+fale formal
+faz a ata dessa gravação
+faz a legenda desse vídeo
+faz som de laser
+faz um QR code do meu site
+faz um código em python que ordena uma lista
+faz um jogo da cobrinha
+faz um pedido de desculpas
+faz um plano para aprender violão em 3 meses
+faz um poema sobre o mar
+faz um resumo em 3 frases
+faz um site para uma padaria com cardápio, fotos e contato
+faz um slide sobre fotossíntese: usa luz; produz oxigênio
+faz um zip com esses arquivos
+faz uma checklist disso
+faz uma trilha épica de 40 segundos
+faça o gráfico de x² - 4
+filtra cidade igual a Recife
+fipe do onix 2020
+fixa essa conversa
+fiz o hábito ler
+formata esse código
+força para acelerar 10 kg a 2 m/s²
+frases em japonês
+gera um PIN de 6 números
+gera um UUID
+gira o PDF
+grava essa aula e faz a ata
+gráfico de barras: janeiro 10, fevereiro 25, março 18
+gírias da Bahia
+hipotenusa dos catetos 3 e 4
+importar meus dados
+instruções do projeto: responda curto
+isso é golpe? Oi mãe, mudei de número, faz um pix
+jogo da velha
+junta esses PDFs
+leia em inglês: good morning
+leia em voz alta: bom dia, pessoal
+lista os webhooks
+livros de Machado de Assis
+lê em voz alta
+lê esse arquivo
+lê esse gráfico
+lê esse print
+lê o código de barras
+manda um whatsapp para 11 91234-5678 dizendo cheguei
+mas ou mais?
+massa molar de H2SO4
+me ajuda a organizar uma ideia
+me chame de Capitão
+me conta uma curiosidade
+me faz uma adivinha
+meu aniversário é 3 de maio
+meus projetos
+minhas conversas
+minhas tarefas
+modo anônimo
+monta meu currículo
+muda a cor para verde
+notícias de hoje
+notícias sobre tecnologia
+o CPF 529.982.247-25 é válido?
+o que está escrito aqui?
+o que eu disse no começo?
+o que há de novo?
+o que mudou entre as duas versões
+o que o contrato fala sobre multa?
+o que posso cozinhar com ovo e queijo
+o que rima com coração
+o que saiu do aparelho?
+o que significa "good morning"
+o que significa efêmero
+o que significa farmar aura
+o que você sabe sobre mim?
+pacote npm express
+para a gravação
+para o som
+permissões de internet
+ponto de equilíbrio com custo fixo de 2000, preço 15 e custo 6
+por que esse código não funciona
+probabilidade de 2 caras em 3 moedas
+procura "multa" no contrato
+procura nas conversas quando falei de viagem
+procura parafuso m3 no mercado livre
+projetos no github sobre óculos inteligente
+quais os pontos-chave desse arquivo
+qual a complexidade desse código
+qual a fórmula da energia cinética
+qual a selic hoje
+qual a sílaba tônica de café
+qual o bpm dessa música
+qual o número atômico do ferro
+qual o prazo no documento?
+qual o sentimento desse comentário: …
+quando foi que eu falei de bicicleta?
+quando nasceu Ayrton Senna
+quantas moedas tem nessa foto?
+quantas palavras tem: …
+quantas páginas tem
+quantas vezes falei de futebol?
+quanto custa um esp32
+quanto está o dólar
+quanto você já gastou?
+quanto é o salário mínimo
+quantos mols tem 36 g de água
+que banco é o código 260
+que cor é essa?
+que idioma é este: ich bin müde
+quem assina esse contrato?
+quem foi Santos Dumont
+quero uma história de escolhas
+raízes de x² - 5x + 6
+reescreve de um jeito descontraído: …
+renomeia essa conversa para Viagem
+resolve a conta dessa foto
+resuma a reunião
+resume a página https://pt.wikipedia.org/wiki/Brasil
+resume esse vídeo
+roteiro de vídeo curto sobre reciclagem
+se 3 canetas custam 12 reais, quanto custam 7?
+sempre mostre os passos
+separa as sílabas de paralelepípedo
+simplifique 2x + 3x - 4
+sinônimo de bonito
+som de chuva para dormir por 30 minutos
+soma a coluna valor
+soma dos 100 primeiros termos da PA 2, 5, 8
+tem atualização?
+terminar ditado
+testa a regex /\d+/ em "abc 123"
+teve terremoto hoje
+tira a senha
+tira um quadro em 1:20
+toca ruído marrom
+toca um lá 440
+todo cachorro é mamífero, Rex é cachorro, então Rex é mamífero?
+traduz "onde fica o hospital" para o inglês
+traduz as gírias: mano, tô de boa
+traduz o que está escrito
+transcreve esse áudio
+transforma em tabela: …
+transforma isso em PDF
+troca a senha
+tô com tédio
+um carro anda 150 km em 2 horas, qual a velocidade média
+uma quadrinha de amizade
+urna com 3 bolas vermelhas e 5 azuis: chance de tirar vermelha
+vamos conversar por voz
+vamos jogar forca
+você usa meus dados?
+você é confiável?
+volume da esfera de raio 3
+x² - 4 menor ou igual a 0
+álbuns de Legião Urbana
+área do círculo de raio 5 cm

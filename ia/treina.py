@@ -5,7 +5,7 @@ from rede import *; from rede import Rede
 from dados import Gera, COFRE
 AQUI = os.path.dirname(os.path.abspath(__file__)); EMERG = ["samu", "policia", "bombeiros", "socorro", "apoio"]
 def prova(p=AQUI + "/prova.tsv"): return [l.rstrip("\n").split("\t")[:2] for l in open(p, encoding="utf8") if "\t" in l]
-def provas(): return [x for f in ("prova.tsv", "prova2.tsv", "prova3.tsv") if os.path.exists(f"{AQUI}/{f}") for x in prova(f"{AQUI}/{f}")]
+def provas(): return [x for f in ("prova.tsv", "prova2.tsv", "prova3.tsv", "prova4.tsv") if os.path.exists(f"{AQUI}/{f}") for x in prova(f"{AQUI}/{f}")]
 def monta(a):
     seed, n = a; g = Gera(seed, [f for _, f in provas()]); k = [None] * 15 + ["nada"] * 5
     return [g.um(k[i % 20] or None) for i in range(n)]
