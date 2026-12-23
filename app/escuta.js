@@ -1,9 +1,10 @@
 /* Microfone da VAMIA: acha onde a fala começa e termina e entrega cada trecho para o ouvido. Nada sai do aparelho. */
 window.ESCUTA = (() => {
   let W = null, espera = new Map(), num = 0, estado = 'parado', conexoes = 0, ctx = null, fluxo = null, no = null, fonte = null, pausado = false, aoTrecho = () => {}, aoFalar = () => {}, aoEstado = () => {};
+  let versao = '', temVersao; const sabeVersao = new Promise(ok => { temVersao = ok; });
   function acorda() {                        // carrega o ouvido uma vez só
     if (W) return; estado = 'carregando'; W = new Worker('ouvido-trabalho.js');
-    W.onmessage = ({ data: m }) => { if (m.tipo === 'pronto') { estado = 'pronto'; conexoes = m.conexoes; aoEstado(estado); } else if (m.tipo === 'falhou') { estado = 'falhou'; aoEstado(estado); } else { const f = espera.get(m.id); espera.delete(m.id); if (f) f(m.r); } };
+    W.onmessage = ({ data: m }) => { if (m.tipo === 'pronto') { estado = 'pronto'; conexoes = m.conexoes; versao = m.versao; temVersao(); aoEstado(estado); } else if (m.tipo === 'falhou') { estado = 'falhou'; aoEstado(estado); } else { const f = espera.get(m.id); espera.delete(m.id); if (f) f(m.r); } };
     W.onerror = () => { estado = 'falhou'; aoEstado(estado); };
   }
   const pede = m => new Promise(ok => { acorda(); m.id = ++num; espera.set(m.id, ok); W.postMessage(m); });
@@ -34,8 +35,15 @@ window.ESCUTA = (() => {
   const banco = () => new Promise((ok, no) => { const r = indexedDB.open('vamia-voz', 1); r.onupgradeneeded = () => r.result.createObjectStore('x'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const bd = async (modo, f) => { const b = await banco(); return new Promise((ok, no) => { const q = f(b.transaction('x', modo).objectStore('x')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
   const guarda = (k, v) => bd('readwrite', s => s.put(v, k)), le = k => bd('readonly', s => s.get(k)).catch(() => null);
-  async function aprende(L) { const velho = await le('ajuste'), tudo = [...(await le('falas') || []), ...L].slice(-60), r = await pede({ tipo: 'adapta', L: tudo, antes: velho }); await guarda('falas', tudo); if (r.p) await guarda('ajuste', r.p); return r; }
-  async function lembra() { const p = await le('ajuste'); if (p) await pede({ tipo: 'pessoal', p }); return !!p; }
+  async function aprende(L) { acorda(); await sabeVersao; const velho = await le('versao') === versao ? await le('ajuste') : null, tudo = [...(await le('falas') || []), ...L].slice(-60), r = await pede({ tipo: 'adapta', L: tudo, antes: velho }); await guarda('falas', tudo); if (r.p || !velho) await guarda('ajuste', r.p || null); await guarda('versao', versao); return r; }
+  /* o ajuste só serve para o ouvido em que foi feito. Quando o app traz um ouvido novo, refaz com as gravações guardadas, num segundo trabalhador, para ela não ficar surda enquanto isso */
+  const refaz = L => new Promise(ok => { const w = new Worker('ouvido-trabalho.js'), fim = r => { w.terminate(); ok(r); }; w.onerror = () => fim(null); w.onmessage = ({ data: m }) => { if (m.tipo === 'falhou') fim(null); else if (m.tipo === 'resposta') fim(m.r); }; w.postMessage({ tipo: 'adapta', id: 1, L }); });
+  let refazendo = null;
+  async function lembra() {
+    const p = await le('ajuste'), L = await le('falas') || []; if (!p && !L.length) return false; acorda(); await sabeVersao;
+    if (await le('versao') === versao) { if (p) await pede({ tipo: 'pessoal', p }); return !!p; }
+    refazendo = refazendo || (async () => { const r = L.length ? await refaz(L) : { p: null }; if (!r || r.erro || !(await le('falas') || []).length) return false; if (await le('versao') === versao) return true; await guarda('ajuste', r.p || null); await guarda('versao', versao); if (r.p) await pede({ tipo: 'pessoal', p: r.p }); return !!r.p; })().finally(() => { refazendo = null; }); return refazendo;
+  }
   async function esquece() { await bd('readwrite', s => s.clear()).catch(() => {}); if (W) await pede({ tipo: 'pessoal', p: null }); }
-  return { acorda, inicia, para, detector, pausa: () => { pausado = true; }, volta: () => { pausado = false; }, ouve: x => pede({ tipo: 'ouve', x }), aprende, lembra, esquece, temVoz: async () => !!(await le('ajuste')), aoEstado: f => { aoEstado = f; }, pode: () => !!(window.Worker && window.AudioWorkletNode && window.WebAssembly && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && /^http/.test(location.protocol)), get estado() { return estado; }, get conexoes() { return conexoes; }, get ligado() { return !!ctx; } };
+  return { acorda, inicia, para, detector, pausa: () => { pausado = true; }, volta: () => { pausado = false; }, ouve: x => pede({ tipo: 'ouve', x }), aprende, lembra, esquece, temVoz: async () => !!(await le('ajuste')), temFalas: async () => !!(await le('falas') || []).length, aoEstado: f => { aoEstado = f; }, pode: () => !!(window.Worker && window.AudioWorkletNode && window.WebAssembly && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && /^http/.test(location.protocol)), get estado() { return estado; }, get conexoes() { return conexoes; }, get ligado() { return !!ctx; } };
 })();

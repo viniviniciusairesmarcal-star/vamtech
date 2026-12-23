@@ -598,6 +598,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     const e = Object.entries(learned).sort((a, b) => b[1] - a[1]);
     $('vozLista').textContent = e.length ? 'Quando você diz VAMTECH, eu ouço: ' + e.map(([k, n]) => '"' + k + '"' + (n > 1 ? ' ×' + n : '')).join(', ') + '.' : 'Ainda não treinei com a sua voz.';
     $('vozApaga').hidden = !e.length;
+    if (propria() && ESCUTA.temFalas) ESCUTA.temFalas().then(t => { if (t) $('vozApaga').hidden = false; });
     if (propria()) ESCUTA.temVoz().then(t => { if (t) { $('vozApaga').hidden = false; $('vozLista').textContent = 'A VAMIA está ajustada à sua voz.'; } else if (!e.length) $('vozLista').textContent = ''; });
   }
   function trainStep(msg) { $('vozPasso').textContent = msg; $('heard').textContent = msg; }

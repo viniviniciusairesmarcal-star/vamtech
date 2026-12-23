@@ -1,5 +1,5 @@
 // guarda o app para abrir sem internet. O essencial vem na instalação; o pesado (ouvido, leitor de PDF, Python…) entra quando for usado.
-const V = 'vamia-7', NUCLEO = ['./', 'index.html', 'cerebro-dados.js', 'cerebro.js', 'memoria.js', 'escuta.js', 'ouvido.js', 'ouvido-trabalho.js', 'nucleo.wasm', 'ouvido-dados.bin', 'lingua.bin', 'cofre.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const V = 'vamia-8', NUCLEO = ['./', 'index.html', 'cerebro-dados.js', 'cerebro.js', 'memoria.js', 'escuta.js', 'ouvido.js', 'ouvido-trabalho.js', 'nucleo.wasm', 'ouvido-dados.bin', 'lingua.bin', 'cofre.json', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(V), M = await (await fetch('vamia/lista.json', { cache: 'no-cache' })).json();      // feita por ia/lista.py
   await c.addAll(NUCLEO.map(u => new Request(u, { cache: 'no-cache' }))); await Promise.all(M.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {}))); await self.skipWaiting();

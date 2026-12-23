@@ -28,8 +28,8 @@ if (typeof importScripts === 'function') importScripts('ouvido.js');
     const antes = nota(B), depois = nota(B, treina(A)); return { p: depois < antes ? treina(D) : null, antes, depois };      // só aceita se melhorou em frases que não usou para aprender
   }
   R.ADAPTA = adapta; if (typeof importScripts !== 'function') return;
-  const pronto = (async () => { const b = await Promise.all(['nucleo.wasm', 'ouvido-dados.bin', 'lingua.bin'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }))); await O.carrega(...b); return O.cfg.conexoes; })();
-  pronto.then(n => postMessage({ tipo: 'pronto', conexoes: n }), e => postMessage({ tipo: 'falhou', erro: String(e.message || e) }));
+  const pronto = (async () => { const b = await Promise.all(['nucleo.wasm', 'ouvido-dados.bin', 'lingua.bin'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }))); const u = new Uint8Array(b[1]); let h = 2166136261 ^ u.length; for (let i = 0; i < u.length; i += 101) h = Math.imul(h ^ u[i], 16777619); await O.carrega(...b); return [O.cfg.conexoes, (h >>> 0).toString(36)]; })();      // a marca muda quando o ouvido é treinado de novo
+  pronto.then(([n, versao]) => postMessage({ tipo: 'pronto', conexoes: n, versao }), e => postMessage({ tipo: 'falhou', erro: String(e.message || e) }));
   onmessage = async ({ data: m }) => {
     try { await pronto; } catch (e) { return; } let r = null;
     try { if (m.tipo === 'ouve') { const t = Date.now(); r = O.ouve(m.x, 5); r.ms = Date.now() - t; } else if (m.tipo === 'pessoal') O.pessoal = m.p; else if (m.tipo === 'adapta') { r = adapta(m.L); O.pessoal = r.p || m.antes || null; } } catch (e) { r = { erro: String(e.message || e), cru: '', alts: [] }; }
