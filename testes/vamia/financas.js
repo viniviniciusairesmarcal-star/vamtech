@@ -7,7 +7,7 @@ const FR = [
 ];
 const ALHEIAS = ['socorro', 'quanto custa um óculos de sol', 'meu pai desmaiou', 'que horas são', 'me lembre de pagar a conta amanhã', 'oi', 'quantos dias faltam pro natal', 'vamos ao banco amanhã', 'a divisão de 10 por 2', 'qual o peso de um elefante', 'juntos somos mais fortes', 'Ana tem 4 vezes a idade de Bruno e juntos têm 80 anos'];
 (async () => {
-  VAMIA.agora = new Date('2026-12-23T12:00:00Z');
+  VAMIA.agora = () => new Date('2026-12-23T12:00:00Z');
   for (const [s, r] of FR) { const a = await diz(s); certo(s, r.test(a.texto), a.texto); }
   certo('juros avisa que não é conselho', /não é conselho/.test((await diz('1000 reais a 1% ao mês por 12 meses')).texto));
   for (const s of ALHEIAS) certo('alheia: ' + s, !quem(s).some(i => /^financas/.test(i)), quem(s));

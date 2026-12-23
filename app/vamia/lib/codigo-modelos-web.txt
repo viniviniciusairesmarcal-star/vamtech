@@ -70,7 +70,7 @@ addEventListener('keydown', e => {
 </head>
 <body>
 <h1>Pensei num número de 1 a {{n}}</h1>
-<form class="linha" id="f"><input id="palpite" type="number" min="1" max="{{n}}" required aria-label="Seu palpite"><button>Tentar</button></form>
+<div class="linha" id="f"><input id="palpite" type="number" min="1" max="{{n}}" aria-label="Seu palpite"><button id="tenta">Tentar</button></div>
 <p id="aviso" aria-live="polite">Qual é?</p>
 <button id="outra" hidden>Jogar de novo</button>
 <script>
@@ -82,8 +82,10 @@ function comeca() {
   f.hidden = false; outra.hidden = true; aviso.textContent = 'Qual é?';
   palpite.value = '';
 }
-f.onsubmit = e => {
-  e.preventDefault();
+const tenta = document.getElementById('tenta');
+palpite.onkeydown = e => { if (e.key === 'Enter') tenta.click(); };
+tenta.onclick = () => {
+  if (!palpite.value) return;
   const n = Number(palpite.value);
   tentativas++;
   if (n === segredo) { aviso.textContent = `Acertou em ${tentativas} tentativa${tentativas > 1 ? 's' : ''}!`; f.hidden = true; outra.hidden = false; }

@@ -29,6 +29,29 @@ A escuta compara pelo som, não pela escrita: "vão ter que" ou "van tech" segui
 
 Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve assim. A sua voz não sai do celular. Só se você ligar "Usar o ouvido do Chrome" nos Ajustes o áudio passa a ir para o Google. GPS e clima mandam a posição para o OpenStreetMap (Nominatim) e o Open-Meteo.
 
+### VAMIA também conversa
+
+Toque em **Conversar com a VAMIA**. Tudo roda no aparelho: sem servidor, sem conta, sem chave e sem custo.
+
+| Você pede | Ela faz |
+|---|---|
+| "resolve x² - 5x + 6 = 0" | contas, equações, estatística, problemas com o passo a passo, dinheiro e gastos |
+| "resume essa reunião: …" | resumo, revisão, tom, modelos de texto, crítica de argumentos, gírias |
+| "desenha uma casa na praia à noite" | desenhos, gráficos, diagramas, logos, GIFs e vídeos curtos, tudo por código |
+| "lê esse print" | texto impresso em fotos, QR code, código de barras |
+| "soma a coluna valor" | lê e cria PDF, Word, Excel, PowerPoint, CSV e outros |
+| "faz uma trilha calma de 30 segundos" | música, efeitos, gravação, edição e transcrição |
+| "corrige esse código" | roda JavaScript e Python num espaço isolado, corrige erros e cria sites |
+| "quem foi Santos Dumont" | busca em fontes abertas e mostra os links; pergunta antes de usar a internet |
+| "cria uma rotina bom dia" | rotinas, listas, lembretes, webhooks, skills |
+| "traduz bom dia para inglês" | tradução simples, quiz, cartões de estudo, tabuada |
+
+**O que ela não é.** Não é um modelo gigante de linguagem. As redes entendem o pedido, a voz e o texto das fotos; as respostas saem de regras, contas e fontes. Assunto muito aberto ela pode não entender, e diz que não sabe. A tradução é por dicionário e erra em frase longa. As imagens são ilustrações, não fotos. Rotinas e lembretes só funcionam com o app aberto.
+
+**Privacidade.** Conversas, projetos e memória ficam cifrados no aparelho, com senha opcional. Sem senha, quem abrir o seu navegador lê. Se esquecer a senha, não há como recuperar. Arquivo e página da internet são tratados como dado, nunca como ordem.
+
+**Bibliotecas que vão junto:** pdf.js (Apache 2.0), pdf-lib (MIT) e Pyodide (MPL 2.0), para PDF e Python. As licenças estão ao lado de cada uma, em `app/vamia/lib/`.
+
 ## Firmware
 
 1. Arduino IDE, pacote de placas **esp32** (Espressif) 3.x, placa **XIAO_ESP32C6** (a C3 carrega a bateria rápido demais para 200 mAh).

@@ -94,9 +94,9 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     <p class="cap">Prévia da telinha do óculos (OLED 64×32, ciano)</p>
   </div>
 
-  <p class="heard" id="heard">Diga "VAMTECH" e depois o comando.</p>
+  <p class="heard" id="heard">Diga "VAMIA" e depois o pedido.</p>
   <div class="duo" id="ask" hidden></div>
-  <p class="reply" id="reply">Exemplo: "VAMTECH, quanto é 15% de 80?"</p>
+  <p class="reply" id="reply">Exemplo: "VAMIA, quanto é 15% de 80?"</p>
   <div class="extra" id="extra"></div>
   <button type="button" class="nao" id="nao" hidden>Não era isso</button>
 
@@ -803,7 +803,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   async function gps(c, n) {
     if (/\b(parar|pare|cancelar|cancela|encerrar)\b/.test(c)) { stopNav(true); return { text: 'Navegação encerrada.', hud: ['GPS', 'PAROU'] }; }
-    const dest = n ? (n.comando === 'navegar' ? lugarDe(c, n) || extractDest(c) : '') : extractDest(c);
+    const dest = (n ? (n.comando === 'navegar' ? lugarDe(c, n) || extractDest(c) : '') : extractDest(c)).replace(/\s+(?:por favor|mais (?:proxim[oa]s?|perto)(?: (?:daqui|de mim))?)\b/g, '').trim();
     let p = null;
     try { const k = await getPos(8000); p = { lat: k.latitude, lon: k.longitude, acc: k.accuracy }; st.pos = p; } catch (e) {}
     const mapsDir = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(dest);
@@ -1070,10 +1070,12 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   function decide(c) {                       // a rede escolhe; as regras antigas só desempatam quando ela está em dúvida
     const n = pensou(c); if (/^(?:ajuda|ajudar|comandos)$/.test(c)) return { k: 'ajuda', n, certo: true };      // a tela de ajuda traz o botão de emergência junto
     if (n.emergencia > .35) return { k: n.ordem.find(([x]) => SOSK[x])[0], n, certo: true };
+    const ap = MEMORIA.M.aprendi.find(x => x.f === c); if (ap) return { k: ap.k, n, certo: true };      // a pessoa já ensinou esta frase
     if (n.comando !== 'conta' && n.certeza < .8 && /\d|\b(vezes|mais|menos|dividido|raiz|por cento)\b/.test(c) && temConta(c) && n.comando !== 'avisar' && n.comando !== 'anotar') return { k: 'conta', n, certo: true };
     if (n.comando !== 'nada' && n.certeza >= .5) return { k: n.comando, n, certo: true };
     const a = { calc: temConta(c) && 'conta', hora: 'hora', gps: extractDest(c) ? 'navegar' : 'onde_estou', clima: 'clima' }[classify(c)];
     if (a && a !== 'conta' && (n.ordem.find(([x]) => x === a) || [0, 0])[1] > .1) return { k: a, n, certo: true };
+    if (/^(?:eu )?(?:quero|queria|preciso) (?:ir|chegar) .+ mais (?:proxim[oa]|perto)\b/.test(c)) return { k: 'navegar', n: { ...n, comando: 'navegar' }, certo: true };      // "quero ir na farmácia mais próxima"
     if (!window.CEREBRO) return { k: a || 'nada', n, certo: true };
     return { k: 'nada', n, certo: n.comando === 'nada' && n.certeza > .85 };
   }

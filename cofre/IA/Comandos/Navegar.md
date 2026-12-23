@@ -9,6 +9,7 @@ Parecidos: [[Parar]], [[Onde estou]]
 
 ## Frases
 
+- (me leva|me leve|quero ir|preciso ir|vamos|bora|como chego|como vou|tenho que ir|preciso chegar) (no|na|até o|até a|ao|à|pro|pra) {lugar} (mais próxima|mais próximo|mais perto|aqui perto|perto daqui|) (por favor|agora|)
 - (põe|coloca|bota|joga|marca|abre) (aí|) no (gps|mapa|waze|maps|navegador) (o|a|o endereço do|o endereço da|o caminho do|) {lugar}
 - (coloca|põe|bota|liga|abre) o gps (para|pra|até) (o|a|) {lugar}
 - (gps|navegar|navega|navegação|rota|caminho|direção|ir) (para|pra|até|pro) (o|a|) {lugar}

@@ -487,7 +487,7 @@ for (const [p, n] of [...vezes].sort((a, b) => b[1] - a[1]).slice(0, 5)) console
 @@ vogais | Contar vogais e consoantes | texto=txt:Programação é divertido
 nomes: contar vogais; conta vogais; contar letras; vogais e consoantes; quantas vogais
 sobre: Tira os acentos antes de contar.
-confere: Vogais: 11; Consoantes: 10
+confere: Vogais: 10; Consoantes: 11
 @ python
 import unicodedata
 
@@ -2152,7 +2152,7 @@ try:
     with urllib.request.urlopen(endereco, timeout=10) as resposta:
         dados = json.load(resposta)
     print(dados["street"], "-", dados["city"])
-except OSError as erro:
+except (OSError, RuntimeError) as erro:  # RuntimeError: a caixa da VAMIA não tem rede
     print("Não deu certo:", erro)
 @@ debounce | Esperar a pessoa parar de digitar (debounce) | n=int:300:0:60000
 nomes: debounce; esperar parar de digitar; throttle
@@ -2216,7 +2216,7 @@ sobre: Adicionar, marcar e apagar. Guarda no aparelho quando a página é aberta
 </head>
 <body>
 <h1>Lista de tarefas</h1>
-<form class="linha" id="f"><input id="nova" placeholder="Nova tarefa" required maxlength="200" aria-label="Nova tarefa"><button>Adicionar</button></form>
+<div class="linha"><input id="nova" placeholder="Nova tarefa" maxlength="200" aria-label="Nova tarefa"><button id="poe">Adicionar</button></div>
 <ul id="lista"></ul>
 <p id="resto" aria-live="polite"></p>
 <script>
@@ -2239,7 +2239,8 @@ function desenha() {
   const n = tarefas.filter(t => !t.feita).length;
   $('resto').textContent = tarefas.length ? `Faltam ${n} de ${tarefas.length}` : 'Nada por aqui.';
 }
-$('f').onsubmit = e => { e.preventDefault(); const nome = $('nova').value.trim(); if (nome) tarefas.push({ nome, feita: false }); $('nova').value = ''; salva(); };
+$('poe').onclick = () => { const nome = $('nova').value.trim(); if (nome) tarefas.push({ nome, feita: false }); $('nova').value = ''; salva(); };
+$('nova').onkeydown = e => { if (e.key === 'Enter') $('poe').click(); };
 desenha();
 </script>
 </body>
@@ -2730,7 +2731,7 @@ sobre: Confere os campos na página. Para receber as respostas é preciso ligar 
   <label>Nome<input name="nome" autocomplete="name" required minlength="2"><span class="erro"></span></label>
   <label>E-mail<input name="email" type="email" autocomplete="email" required><span class="erro"></span></label>
   <label>Mensagem<textarea name="mensagem" rows="4" required minlength="10"></textarea><span class="erro"></span></label>
-  <button>Enviar</button>
+  <button type="button" id="envia">Enviar</button>
 </form>
 <p id="aviso" aria-live="polite"></p>
 <script>
@@ -2745,8 +2746,7 @@ function motivo(c) {
 function confere(c) { const m = motivo(c); c.nextElementSibling.textContent = m; c.setAttribute('aria-invalid', !!m); return !m; }
 const campos = [...f.querySelectorAll('input, textarea')];
 campos.forEach(c => c.addEventListener('blur', () => confere(c)));
-f.onsubmit = e => {
-  e.preventDefault();
+document.getElementById('envia').onclick = () => {
   const ruins = campos.filter(c => !confere(c));
   if (ruins.length) return ruins[0].focus();
   const dados = Object.fromEntries(new FormData(f));
@@ -2770,11 +2770,12 @@ sobre: Usa o `dialog` do próprio navegador, que já cuida do teclado e da tecla
 <dialog id="janela">
   <h1>Tem certeza?</h1>
   <p>Escolha uma opção.</p>
-  <form method="dialog" class="linha"><button value="sim">Sim</button><button value="não">Não</button></form>
+  <div class="linha"><button value="sim">Sim</button><button value="não">Não</button></div>
 </dialog>
 <script>
 const j = document.getElementById('janela');
 document.getElementById('abre').onclick = () => j.showModal();
+j.querySelectorAll('button').forEach(b => { b.onclick = () => j.close(b.value); });
 j.onclose = () => { document.getElementById('aviso').textContent = 'Resposta: ' + (j.returnValue || 'nenhuma'); };
 </script>
 </body>

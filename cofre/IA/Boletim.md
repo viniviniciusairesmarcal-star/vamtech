@@ -5,8 +5,9 @@ Notas da rede nas provas, com frases que ela nunca viu no treino.
 | Prova | Comando certo | Emergência percebida | Alarme falso |
 |---|---|---|---|
 | Prova 1 (176 frases) | 98 % | 50 de 50 | 1 de 126 |
-| Prova 2 (128 frases) | 98 % | 34 de 34 | 1 de 94 |
-| Prova 3, pedidos gerais (44 frases) | 98 % | 8 de 8 | 1 de 36 |
+| Prova 2 (128 frases) | 98 % | 34 de 34 | 0 de 94 |
+| Prova 3, pedidos gerais (44 frases) | 98 % | 8 de 8 | 0 de 36 |
+| Prova 4, conversa e emergência (39 frases) | 92 % | 10 de 10 | 0 de 29 |
 
 ## O que esses números não dizem
 
