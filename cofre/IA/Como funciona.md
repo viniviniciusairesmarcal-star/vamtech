@@ -1,6 +1,17 @@
 # Como funciona
 
-O VAMTECH usa uma rede neural própria, criada do zero. Não usa Ollama, ChatGPT nem outro modelo pronto, e pensa dentro do celular, sem internet.
+A **VAMIA** é a inteligência do óculos VAMTECH, criada do zero. Não usa Ollama, ChatGPT nem outro modelo pronto, e escuta e pensa dentro do celular, sem internet. Ela atende por "VAMIA" e por "VAMTECH".
+
+## O ouvido
+
+1. O app espera alguém falar e recorta só o trecho com voz.
+2. O som vira um desenho de graves e agudos, 100 colunas por segundo.
+3. Uma rede de 3,5 milhões de conexões olha esse desenho e diz qual letra soa em cada instante.
+4. Um dicionário de português, com as palavras que costumam andar juntas, escolhe a frase mais provável.
+
+A sua voz não sai do celular.
+
+## O cérebro
 
 1. A frase vira palavras, e cada palavra vira pedaços ("farmácia" → "far", "arm", "mác"…). Assim ele entende mesmo com um erro de escrita.
 2. Duas camadas olham cada palavra junto com as vizinhas.
@@ -8,7 +19,9 @@ O VAMTECH usa uma rede neural própria, criada do zero. Não usa Ollama, ChatGPT
 4. Outra saída marca as palavras que são lugar, texto ou nome.
 5. Duas redes treinadas separadas votam juntas: 435 mil conexões.
 
-Quem transforma a sua **voz em texto** ainda é o Chrome. O cérebro começa a trabalhar depois disso.
+## Ensinar a sua voz
+
+No app, toque em **Ensinar minha voz** e leia as 20 frases em voz alta. Ela separa algumas para conferir e só guarda o ajuste se passar a errar menos. As gravações ficam no celular, e **Esquecer** apaga tudo.
 
 ## Ensinar frases novas
 

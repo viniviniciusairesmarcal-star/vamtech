@@ -1,4 +1,8 @@
-# O cérebro do VAMTECH
+# VAMIA: cérebro e ouvido
+
+O ouvido (voz para texto) está em [`voz/`](voz/LEIA-ME.md). Esta pasta é o cérebro (texto para comando).
+
+## O cérebro
 
 Rede neural escrita do zero, com numpy só para as multiplicações. As derivadas do treino foram feitas à mão e conferidas numericamente (`python rede.py`).
 

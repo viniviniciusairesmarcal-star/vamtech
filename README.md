@@ -18,7 +18,7 @@
 
 Diga "VAMTECH" e o comando, ou toque em **Falar agora** e diga só o comando. Entende contas, hora, data, clima, rotas, notas, lugares guardados, avisos, bateria, ligações e emergências.
 
-Quem entende o pedido é uma rede neural própria, feita do zero (435 mil conexões), que roda no celular sem internet e sem modelo de terceiros. O Chrome ainda faz a parte de transformar voz em texto. Quando ela errar, toque em **Não era isso** e escolha o certo: ela aprende. Como funciona: [`ia/LEIA-ME.md`](ia/LEIA-ME.md). Notas nas provas: [`cofre/IA/Boletim.md`](cofre/IA/Boletim.md).
+Quem escuta e entende é a **VAMIA**, inteligência própria treinada do zero: uma rede transforma a voz em texto (3,5 milhões de conexões) e outra entende o pedido (435 mil). As duas rodam no celular, sem internet e sem modelo de terceiros. Para ela se acostumar com você, toque em **Ensinar minha voz** e leia as 20 frases. Quando ela errar, toque em **Não era isso** e escolha o certo: ela aprende. Como funciona: [`ia/LEIA-ME.md`](ia/LEIA-ME.md). Notas nas provas: [`cofre/IA/Boletim.md`](cofre/IA/Boletim.md).
 
 **Emergência:** "socorro", "meu pai desmaiou", "tem um ladrão aqui" ou o botão **SOS** abrem uma tela com os botões 192, 190, 193 ou 188, seu contato e o endereço. Você precisa tocar para ligar; nada é enviado sozinho. É um protótipo: se der, ligue direto.
 
@@ -26,7 +26,7 @@ Quem entende o pedido é uma rede neural própria, feita do zero (435 mil conex�
 
 A escuta compara pelo som, não pela escrita: "vão ter que" ou "van tech" seguidos de um comando contam como VAMTECH, mas "vão ter que sair cedo" não. Na dúvida ela pergunta. Em **Ensinar minha voz**, diga VAMTECH 5 vezes e ela aprende como a sua voz é transcrita (fica guardado só no navegador).
 
-Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve assim. O reconhecimento de voz do Chrome manda o áudio para o Google. GPS e clima mandam a posição para o OpenStreetMap (Nominatim) e o Open-Meteo.
+Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve assim. A sua voz não sai do celular. Só se você ligar "Usar o ouvido do Chrome" nos Ajustes o áudio passa a ir para o Google. GPS e clima mandam a posição para o OpenStreetMap (Nominatim) e o Open-Meteo.
 
 ## Firmware
 

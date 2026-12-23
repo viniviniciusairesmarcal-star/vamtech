@@ -71,7 +71,9 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 .itens{list-style:none;padding:0;margin:0 0 8px}.itens li>span{min-width:0}.itens li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;overflow-wrap:anywhere}.itens button{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;min-height:44px;flex:none;white-space:nowrap;cursor:pointer}
 #ask.muitos{flex-wrap:wrap}
 @media(max-width:420px){header{flex-wrap:wrap}.status{flex:1}}
+.leia{font:600 24px/1.3 "Space Grotesk",sans-serif;color:var(--cyan);margin:6px 0 14px}
 </style>
+<link rel="stylesheet" href="vamia/tela.css">
 </head>
 <body>
 <header>
@@ -106,11 +108,12 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     <button type="button" id="ptt">Falar agora</button>
     <button type="button" id="ble" hidden>Conectar óculos</button>
   </div>
-  <p class="hint" id="micHint">Com a escuta ligada, comece com "VAMTECH". No "Falar agora", diga só o comando, igual ao botão esquerdo do óculos.</p>
+  <p class="hint" id="micHint">Com a escuta ligada, comece com "VAMIA" ou "VAMTECH". No "Falar agora", diga só o comando, igual ao botão esquerdo do óculos.</p>
 
   <section class="voz">
-    <h2>Ensine a sua voz</h2>
-    <p class="small" id="vozPasso">Se ele não reconhece quando você chama, diga VAMTECH 5 vezes e ele aprende.</p>
+    <h2>Treine a VAMIA com a sua voz</h2>
+    <p class="small" id="vozPasso">Você lê 20 frases curtas e ela se ajusta ao seu jeito de falar. As gravações ficam só neste aparelho.</p>
+    <p class="leia" id="leia" aria-live="polite" hidden></p>
     <div class="duo"><button type="button" id="ensina">Ensinar minha voz</button><button type="button" id="vozApaga" hidden>Esquecer</button></div>
     <p class="small" id="vozLista"></p>
   </section>
@@ -128,6 +131,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
         <input type="text" id="city" placeholder="ex.: Curitiba">
       </label>
       <label class="sw"><input type="checkbox" id="voice" checked> Responder em voz</label>
+      <label class="sw"><input type="checkbox" id="chrome"> Usar o ouvido do Chrome (manda sua voz para o Google)</label>
       <p class="small" id="mode">Verificando o que este aparelho permite…</p>
     </div>
   </details>
@@ -170,6 +174,25 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 <script src="cerebro-dados.js"></script>
 <script src="cerebro.js"></script>
 <script src="memoria.js"></script>
+<script src="escuta.js"></script>
+<script src="vamia/nucleo.js"></script>
+<script src="vamia/confianca.js"></script>
+<script src="vamia/guarda.js"></script>
+<script src="vamia/logica.js"></script>
+<script src="vamia/financas.js"></script>
+<script src="vamia/linguagem.js"></script>
+<script src="vamia/conversa.js"></script>
+<script src="vamia/idiomas.js"></script>
+<script src="vamia/arquivos.js"></script>
+<script src="vamia/visao.js"></script>
+<script src="vamia/criacao.js"></script>
+<script src="vamia/som.js"></script>
+<script src="vamia/voz.js"></script>
+<script src="vamia/web.js"></script>
+<script src="vamia/codigo.js"></script>
+<script src="vamia/automacao.js"></script>
+<script src="vamia/estudo.js"></script>
+<script src="vamia/tela.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -397,10 +420,25 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     try { rec.start(); } catch (e) { return false; }
     return true;
   }
-  function pauseEars() { if (rec && st.want) { pausedForTalk = true; try { rec.stop(); } catch (e) {} } }
-  function resumeEars() { if (rec && st.want && pausedForTalk) { pausedForTalk = false; try { rec.start(); } catch (e) {} } }
+  /* ---- ouvido próprio (VAMIA): microfone -> letras -> palavras, sem mandar a voz para lugar nenhum ---- */
+  const propria = () => !window.claude && !LS.get('chrome', false) && !!window.ESCUTA && ESCUTA.pode() && ESCUTA.estado !== 'falhou';
+  let nossa = false;
+  async function startNossa() {
+    nossa = true; setListening(true); if (ESCUTA.estado !== 'pronto') { setStatus('Acordando a VAMIA…', 'busy'); $('heard').textContent = 'Carregando o ouvido da VAMIA (só na primeira vez demora).'; }
+    try { await ESCUTA.inicia(trecho, f => { if (f) heardPartial('ouvindo'); }); }
+    catch (e) { nossa = false; st.want = false; setListening(false); setStatus('Microfone bloqueado. Libere o microfone ou use o campo de texto.'); }
+  }
+  async function trecho(x) {                 // chegou um pedaço de fala
+    if (leitura) { leitura.ouviu(x); return; }
+    const r = await ESCUTA.ouve(x); if (!st.want && !st.once) return; window.__ultimoSom = r;
+    const a = (r.alts || []).map(z => z.bonito || z.texto).filter(Boolean); if (a.length) { heardPartial(a[0]); heardFinal(a, r.confia); }
+  }
+  if (window.ESCUTA) ESCUTA.aoEstado(e => { if (e === 'falhou' && nossa) { nossa = false; ESCUTA.para(); st.want = false; setListening(false); setStatus('Não consegui carregar o ouvido da VAMIA. Confira a internet e abra o app de novo.'); } else if (nossa) { setListening(true); if (!leitura) $('heard').textContent = 'Pronto, pode falar.'; } updateMode(); ESCUTA.lembra().catch(() => {}); });
+  function pauseEars() { if (nossa) { ESCUTA.pausa(); return; } if (rec && st.want) { pausedForTalk = true; try { rec.stop(); } catch (e) {} } }
+  function resumeEars() { if (nossa) { setTimeout(() => ESCUTA.volta(), 250); return; } if (rec && st.want && pausedForTalk) { pausedForTalk = false; try { rec.start(); } catch (e) {} } }
   function stopEars() {
     st.want = false; pausedForTalk = false;
+    if (nossa) { nossa = false; ESCUTA.para(); }
     if (dict) dict.stop().catch(() => {});
     if (rec) { try { rec.stop(); } catch (e) {} }
     setListening(false);
@@ -419,6 +457,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   $('mic').addEventListener('click', () => {
     if (st.want || st.listening) { stopEars(); return; }
     st.want = true; beep();
+    if (propria()) { startNossa(); return; }
     if (dict) {
       dict.start().catch(err => {
         st.want = false; setListening(false);
@@ -467,7 +506,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   let learned = LS.get('voz', {});           // { "vao ter que": 3, ... } aprendido no "Ensinar minha voz"
   const COMUM = new Set('vao vai vamos vamo vem vou bem tem ter te que ver quem de e um uma em a o ta tao pra'.split(' '));
   function wakeScore(words) {
-    const key = words.join(' '); if (learned[key]) return 1;
+    const key = words.join(' '); if (learned[key] || /^va(?:m|mm|n|nm)h?[iey]+a$/.test(words.join('')) && words.join('') !== 'vania') return 1;
     const k = som(words.map(w => w === 'vamos' || w === 'vamo' ? 'vamu' : w));
     if (k.length < 4) return 0;
     const s1 = Math.max(...ALVO.map(a => 1 - gap(k, a) / 5));
@@ -493,7 +532,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   const INICIO = /^(?:(?:e|ai|oi|entao|agora|por favor|me|diz|diga|fala|fale|mostra|mostre|sabe|qual|qual e|quais|o|a|que|quero saber)\s+){0,3}(?:horas?|horario|dia|data|quant[oa]s?|calcul\w*|conta|raiz|soma|\d|clima|tempo|temperatura|previsao|vai chover|chove\w*|como|onde|gps|ir (?:para|pra|ate)|leva|naveg\w*|rota|caminho|localizacao|minha posicao|parar?|pare|cancela\w*|quem|quando|por que|porque|esta (?:frio|calor)|menos \w+|(?:um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|vinte|trinta|cem|mil)\b)/;
   const VERBO = /^(?:\w*[aei]r|por)$/;         // "vão ter que IR": depois de "ter que", verbo no infinitivo é conversa comum
-  function pensa(alts, armed) {              // devolve { tipo: 'comando' | 'chamou' | 'duvida' | 'nada', cmd, ouvido, ... }
+  function pensa(alts, armed, confia = 1) {              // devolve { tipo: 'comando' | 'chamou' | 'duvida' | 'nada', cmd, ouvido, ... }
     let best = { v: -1, tipo: 'nada', frase: alts[0] };
     const put = o => { if (o.v > best.v) best = o; };
     alts.forEach((frase, n) => {
@@ -502,7 +541,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
         const win = w.slice(i, i + k), s0 = wakeScore(win); if (s0 < .55) continue;
         const rest = conserta(w.slice(i + k).join(' ')), c = INICIO.test(rest) || sabe(rest) ? cmdScore(rest) : Math.min(.3, cmdScore(rest)), com = win.every(x => COMUM.has(x)), known = !!learned[win.join(' ')];
         const dq = w[i + k] === 'que', conversa = com && (dq || win[win.length - 1] === 'que') && VERBO.test(w[i + k + (dq ? 1 : 0)] || ''); if (win.some((x, q) => q && win[q - 1] === 'que' && VERBO.test(x))) continue;
-        const marca = /te[ck]|tch/.test(win.join('')) || known;
+        const marca = /te[ck]|tch|vamia/.test(win.join('')) || known;
         const o = { frase, ouvido: win.join(' '), cmd: rest, som: s0, com: c, v: s0 * .6 + c * .5 - i * .04 - pen };
         if (!rest) o.tipo = i <= 1 && s0 >= (com ? .8 : .72) ? 'chamou' : 'nada';
         else if (conversa) o.tipo = i === 0 && INICIO.test(rest) && pensou(rest).emergencia <= .5 && regras(rest) >= .9 ? 'duvida' : 'nada';
@@ -516,20 +555,21 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
       }
       const c = cmdScore(whole);
       if (armed) put({ frase, cmd: whole, tipo: 'comando', v: .5 + c * .5 - pen });
-      else if (pensou(whole).emergencia > .9) put({ frase, cmd: whole, tipo: 'comando', v: 2 - pen });      // pedido de socorro não precisa da palavra VAMTECH
+      else if (pensou(whole).emergencia > .9 && confia >= .6) put({ frase, cmd: whole, tipo: 'comando', v: 2 - pen });      // pedido de socorro não precisa da palavra VAMTECH
       else if (c >= .9 && w.length <= 8 && (INICIO.test(whole) || pensou(whole).certeza > .97 && !/^(nada|conversa|ajuda|anotar|parar)$/.test(pensou(whole).comando))) put({ frase, cmd: whole, tipo: 'duvida', com: c, v: .3 - pen });
     });
+    if (!armed && confia < .5 && best.tipo === 'comando') best.tipo = 'duvida';      // o som não garante: pergunta
     if (armed && best.tipo === 'duvida') best.tipo = 'comando';
     return best;
   }
   function findWake(text) { const r = pensa([text], false); return r.tipo === 'comando' && r.ouvido ? r.cmd : r.tipo === 'chamou' ? '' : null; }
-  function heardFinal(x) {
+  function heardFinal(x, confia = 1) {
     const alts = (Array.isArray(x) ? x : [x]).map(t => String(t).trim()).filter(Boolean); if (!alts.length) return;
     if (train) { trainHear(alts); return; }
-    const r = pensa(alts, Date.now() < st.armedUntil); askBox(null);
-    if (r.tipo === 'comando') { st.armedUntil = 0; run(r.cmd, r.ouvido && !/tec/.test(r.ouvido) ? r.frase + ' (entendi "' + r.ouvido + '" como VAMTECH)' : r.frase); return; }
+    const r = pensa(alts, Date.now() < st.armedUntil, confia); askBox(null);
+    if (r.tipo === 'comando') { st.armedUntil = 0; run(r.cmd, r.ouvido && !/tec|vamia/.test(r.ouvido) ? r.frase + ' (entendi "' + r.ouvido + '" como VAMTECH)' : r.frase); return; }
     if (r.tipo === 'chamou') {
-      st.armedUntil = Date.now() + 9000; st.beepOnStart = !!rec && !dict; if (!st.beepOnStart) beep();
+      st.armedUntil = Date.now() + 9000; st.beepOnStart = !!rec && !dict && !nossa; if (!st.beepOnStart) beep();
       $('heard').textContent = 'Ouvi "' + r.ouvido + '". Pode falar o comando.'; hudShow(['VAMTECH', '?']); return;
     }
     if (r.tipo === 'duvida') { $('heard').textContent = 'Ouvi: "' + r.frase + '". Era comigo?'; askBox(r); return; }
@@ -551,6 +591,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     const e = Object.entries(learned).sort((a, b) => b[1] - a[1]);
     $('vozLista').textContent = e.length ? 'Quando você diz VAMTECH, eu ouço: ' + e.map(([k, n]) => '"' + k + '"' + (n > 1 ? ' ×' + n : '')).join(', ') + '.' : 'Ainda não treinei com a sua voz.';
     $('vozApaga').hidden = !e.length;
+    if (propria()) ESCUTA.temVoz().then(t => { if (t) { $('vozApaga').hidden = false; $('vozLista').textContent = 'A VAMIA está ajustada à sua voz.'; } else if (!e.length) $('vozLista').textContent = ''; });
   }
   function trainStep(msg) { $('vozPasso').textContent = msg; $('heard').textContent = msg; }
   function trainEnd(msg) { const once = train && train.once; train = null; $('ensina').textContent = 'Ensinar minha voz'; trainStep(msg); if (once) stopEars(); hudShow(['VAMTECH', 'PRONTO']); }
@@ -561,13 +602,30 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     beep(); train.n++;
     if (train.n >= 5) trainEnd('Pronto! Aprendi como a sua voz chega aqui.'); else trainStep('Boa. De novo: VAMTECH (' + (train.n + 1) + ' de 5).');
   }
+  const LEIA = ['VAMIA, que horas são', 'VAMTECH, vai chover amanhã', 'VAMIA, me leva até a farmácia', 'quanto é quinze por cento de oitenta', 'VAMTECH, socorro, preciso de ajuda', 'liga para minha mãe', 'VAMIA, anota que a vaga é a trinta e dois', 'chama uma ambulância, meu pai desmaiou', 'VAMTECH, me avisa em dez minutos', 'onde eu deixei o carro', 'VAMIA, chama a polícia', 'cento e vinte e sete vezes quarenta e três', 'VAMTECH, onde estou', 'tem cheiro de gás na cozinha', 'VAMIA, o que eu anotei hoje', 'qual a temperatura em Belo Horizonte', 'VAMTECH, parar', 'me lembra às seis e meia de buscar o pão', 'VAMIA, chama os bombeiros', 'como está a bateria do óculos'];
+  let leitura = null;
+  function leFrases() {
+    const once = !(st.want || st.listening), L = []; let i = 0, ruins = 0;
+    const mostra = () => { $('leia').hidden = false; $('leia').textContent = LEIA[i]; $('vozPasso').textContent = 'Leia em voz alta e espere o bipe (' + (i + 1) + ' de ' + LEIA.length + ').'; hudShow(['LEIA', (i + 1) + '/' + LEIA.length]); };
+    const fim = async () => {
+      leitura = null; $('leia').hidden = true; if (once) stopEars(); if (L.length < 8) { $('vozPasso').textContent = 'Parei. Preciso de pelo menos 8 frases para aprender.'; $('ensina').textContent = 'Ensinar minha voz'; return; }
+      $('ensina').disabled = true; $('vozPasso').textContent = 'Treinando com a sua voz… pode levar um minuto.'; const r = await ESCUTA.aprende(L), pc = v => Math.round(v * 100) + '%';
+      $('ensina').disabled = false; $('ensina').textContent = 'Treinar de novo'; $('vozPasso').textContent = r.erro ? 'Não consegui treinar agora. Tente de novo.' : r.p ? 'Aprendi! Em frases que separei para conferir, o erro de letras caiu de ' + pc(r.antes) + ' para ' + pc(r.depois) + '.' : 'Guardei as frases, mas o ajuste não melhorou (erro de letras ' + pc(r.antes) + '). Continuo como estava.'; showVoice(); beep();
+    };
+    leitura = { fim, async ouviu(x) {
+      if (this.ocupado) return; this.ocupado = true; const t = LEIA[i], r = await ESCUTA.ouve(x), s = x.length / 16000; this.ocupado = false; if (leitura !== this) return;
+      const minimo = t.length * .035; if (s < minimo || !r.cru || r.cru.length < t.length * .3) { $('vozPasso').textContent = 'Não peguei inteira. Leia de novo, sem pausa (' + (i + 1) + ' de ' + LEIA.length + ').'; if (++ruins > 8) fim(); return; }
+      L.push({ x: x.slice(), t }); beep(); if (++i >= LEIA.length) fim(); else mostra(); } };
+    $('ensina').textContent = 'Terminar'; mostra(); if (once) { st.want = true; startNossa(); }
+  }
   $('ensina').addEventListener('click', () => {
+    if (leitura) { leitura.fim(); return; } if (propria() && !train) { leFrases(); return; }
     if (train) { trainEnd('Treino parado.'); return; }
     train = { n: 0, bad: 0, once: !(st.want || st.listening) }; $('ensina').textContent = 'Parar treino'; askBox(null);
     trainStep('Diga VAMTECH e espere o bipe (1 de 5).'); hudShow(['DIGA', 'VAMTECH']);
     if (train.once) $('mic').click();
   });
-  $('vozApaga').addEventListener('click', () => { learned = {}; LS.set('voz', learned); showVoice(); });
+  $('vozApaga').addEventListener('click', () => { learned = {}; LS.set('voz', learned); if (window.ESCUTA) ESCUTA.esquece().then(showVoice); showVoice(); $('vozPasso').textContent = 'Esqueci a sua voz e apaguei as gravações.'; });
   showVoice();
   $('form').addEventListener('submit', e => {
     e.preventDefault();
@@ -952,7 +1010,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   const ajuda = () => ({ text: 'Eu faço contas, digo hora, data e clima, mostro onde você está e o caminho, guardo notas e lugares, marco avisos e abro ligações. Em emergência diga "socorro", ou conte o que houve, como "meu pai desmaiou".', hud: ['AJUDA', 'DIGA: SOCORRO, HORA, CLIMA, ROTA, NOTA, AVISO'], sos: true });
   function conversa(c) {
-    const h = new Date().getHours(), t = /obrigad|valeu/.test(c) ? 'De nada!' : /tchau|ate mais|ate logo/.test(c) ? 'Até mais!' : /boa noite/.test(c) ? 'Boa noite!' : /bom dia/.test(c) ? 'Bom dia!' : /boa tarde/.test(c) ? 'Boa tarde!' : /quem e voce|seu nome|que e voce/.test(c) ? 'Sou o VAMTECH, o assistente do seu óculos.' : /tudo|como vai|como voce/.test(c) ? 'Tudo certo por aqui. Do que você precisa?' : (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + '! Pode pedir.';
+    const h = new Date().getHours(), t = /obrigad|valeu/.test(c) ? 'De nada!' : /tchau|ate mais|ate logo/.test(c) ? 'Até mais!' : /boa noite/.test(c) ? 'Boa noite!' : /bom dia/.test(c) ? 'Bom dia!' : /boa tarde/.test(c) ? 'Boa tarde!' : /quem e voce|seu nome|que e voce/.test(c) ? 'Sou a VAMIA, a inteligência do seu óculos VAMTECH.' : /tudo|como vai|como voce/.test(c) ? 'Tudo certo por aqui. Do que você precisa?' : (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + '! Pode pedir.';
     return { text: t, hud: [t] };
   }
 
@@ -1081,11 +1139,12 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 
   /* ---------------- o que este aparelho permite ---------------- */
   function updateMode() {
-    const voz = dict ? 'voz pelo Claude' : (SR ? 'voz do navegador' : 'sem voz (use o texto)');
+    const voz = propria() ? 'ouvido próprio da VAMIA' + (ESCUTA.conexoes ? ' (' + (ESCUTA.conexoes / 1e6).toFixed(1).replace('.', ',') + ' milhões de conexões)' : '') : dict ? 'voz pelo Claude' : (SR ? 'voz do navegador' : 'sem voz (use o texto)');
     const fala = ptVoice() ? 'fala do navegador' : (ttsCap ? 'fala do Claude' : 'resposta só na tela');
     const extra = window.CEREBRO ? 'cérebro próprio, ' + Math.round(CEREBRO.conexoes / 1000) + ' mil conexões, sem internet' : 'cérebro não carregou';
     $('mode').textContent = 'Neste aparelho: ' + voz + ' · ' + fala + ' · ' + extra + '. ' + (window.claude ? 'Dentro do Claude, GPS e clima abrem o Google.' : 'GPS e clima diretos ligados.');
   }
+  $('chrome').checked = LS.get('chrome', false); $('chrome').addEventListener('change', e => { stopEars(); LS.set('chrome', e.target.checked); updateMode(); showVoice(); });
   updateMode();
   if (window.claude && typeof window.claude.use === 'function') {
     window.claude.use('dictation').then(d => { if (d) { dict = d; setupDict(); } updateMode(); }).catch(() => {});
@@ -1095,7 +1154,18 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  window.__vamtech = { glassSays, frame, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run, decide, quando, emergencia, st, avisos: () => avisos };
+  /* ---- a VAMIA conversa: o óculos é uma das habilidades dela ---- */
+  if (window.VAMIA) {
+    VAMIA.servico('oculos', {
+      emergencia(t) { const d = decide(norm(t).trim()); if (!SOSK[d.k]) return false; run(norm(t).trim(), t); return true; },
+      sabe(t) { const d = decide(conserta(strip(t).join(' '))); return d.certo && d.k !== 'nada' ? { k: d.k, certeza: d.n.certeza } : null; },
+      async faz(t) { const c = conserta(strip(t).join(' ')), d = decide(c); if (!d.certo || d.k === 'nada' || SOSK[d.k]) return null; const r = await H[d.k](c, d.n, t); if (d.k !== 'repetir') ultima = r; hudOn = true; hudShow(r.hud || [r.text], r.arrow, r.geo); MEMORIA.anotaDia(t, d.k); return { texto: r.text, fala: r.say, hud: r.hud, fontes: (r.sources || []).map(s => ({ titulo: s.title, url: s.url })), links: [...(r.link ? [{ rotulo: r.link.label, url: r.link.href }] : []), ...(r.acoes || []).map(a => ({ rotulo: a.rotulo, url: a.href }))] }; },
+      hud: l => { hudOn = true; hudShow(l); }, fala: t => say(t), st,
+    });
+    VAMIA.registra({ id: 'oculos', nome: 'Óculos', exemplos: ['que horas são', 'vai chover amanhã?', 'me avisa em 10 minutos'], prioridade: 50,
+      entende: p => { if (p.anexos.length || p.texto.length > 160) return null; const d = VAMIA.usa('oculos').sabe(p.texto); return d && d.k !== 'conversa' && d.k !== 'conta' ? { certeza: Math.min(.9, d.certeza) } : d ? { certeza: .5 } : null; }, faz: p => VAMIA.usa('oculos').faz(p.texto) });
+  }
+  window.__vamtech = { glassSays, frame, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run, decide, quando, trecho, leitura: () => leitura, pensou, cmdScore, emergencia, st, avisos: () => avisos };
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
