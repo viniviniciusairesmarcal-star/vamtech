@@ -1,0 +1,2205 @@
+@@ ola | Olá, mundo | texto=txt:Olá, mundo!
+nomes: ola mundo; hello world; primeiro programa; programa que mostra uma mensagem; mostra um texto
+sobre: Escreve uma mensagem na tela.
+confere: Olá, mundo!
+@ python
+print({{texto}})
+@ js
+console.log({{texto}});
+@ java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println({{texto}});
+    }
+}
+@ c
+#include <stdio.h>
+
+int main() {
+    printf("%s\n", {{texto}});
+    return 0;
+}
+@@ fibonacci | Sequência de Fibonacci | n=int:10:1:300
+nomes: fibonacci; sequencia de fibonacci
+sobre: Cada número é a soma dos dois anteriores.
+confere: 0 1 1 2 3 5 8 13 21 34
+@ python
+def fibonacci(quantos):
+    a, b, lista = 0, 1, []
+    for _ in range(quantos):
+        lista.append(a)
+        a, b = b, a + b
+    return lista
+
+
+print(*fibonacci({{n}}))
+@ js
+function fibonacci(quantos) {
+  const lista = [];
+  let a = 0n, b = 1n;
+  for (let i = 0; i < quantos; i++) {
+    lista.push(a);
+    [a, b] = [b, a + b];
+  }
+  return lista;
+}
+
+console.log(fibonacci({{n}}).join(' '));
+@ java
+import java.math.BigInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        BigInteger a = BigInteger.ZERO, b = BigInteger.ONE;
+        for (int i = 0; i < {{n}}; i++) {
+            System.out.print(a + " ");
+            BigInteger proximo = a.add(b);
+            a = b;
+            b = proximo;
+        }
+        System.out.println();
+    }
+}
+@ c
+#include <stdio.h>
+
+int main() {
+    unsigned long long a = 0, b = 1; /* guarda certo até o 94º número */
+    for (int i = 0; i < {{n}}; i++) {
+        printf("%llu ", a);
+        unsigned long long proximo = a + b;
+        a = b;
+        b = proximo;
+    }
+    printf("\n");
+    return 0;
+}
+@@ primos | Números primos até um limite | n=int:50:2:100000
+nomes: numeros primos; primos ate; lista de primos; crivo de eratostenes; primos
+sobre: Crivo de Eratóstenes: risca os múltiplos e o que sobra é primo.
+confere: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47
+@ python
+def primos(limite):
+    crivo = [True] * (limite + 1)
+    crivo[0:2] = [False, False]
+    for i in range(2, int(limite ** 0.5) + 1):
+        if crivo[i]:
+            for multiplo in range(i * i, limite + 1, i):
+                crivo[multiplo] = False
+    return [i for i, eh_primo in enumerate(crivo) if eh_primo]
+
+
+print(*primos({{n}}))
+@ js
+function primos(limite) {
+  const riscado = new Array(limite + 1).fill(false), lista = [];
+  for (let i = 2; i <= limite; i++) {
+    if (riscado[i]) continue;
+    lista.push(i);
+    for (let m = i * i; m <= limite; m += i) riscado[m] = true;
+  }
+  return lista;
+}
+
+console.log(primos({{n}}).join(' '));
+@@ ehprimo | Verificar se um número é primo | n=int:97:0:1000000000
+nomes: verifica se e primo; e primo; numero e primo; se um numero e primo; testar primo
+sobre: Só precisa testar divisores até a raiz quadrada.
+confere: 97 é primo
+@ python
+def eh_primo(n):
+    if n < 2:
+        return False
+    divisor = 2
+    while divisor * divisor <= n:
+        if n % divisor == 0:
+            return False
+        divisor += 1
+    return True
+
+
+numero = {{n}}
+print(numero, "é primo" if eh_primo(numero) else "não é primo")
+@ js
+function ehPrimo(n) {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+}
+
+const numero = {{n}};
+console.log(numero, ehPrimo(numero) ? 'é primo' : 'não é primo');
+@ java
+public class Main {
+    static boolean ehPrimo(int n) {
+        if (n < 2) return false;
+        for (int d = 2; (long) d * d <= n; d++) if (n % d == 0) return false;
+        return true;
+    }
+
+    public static void main(String[] args) {
+        int numero = {{n}};
+        System.out.println(numero + (ehPrimo(numero) ? " é primo" : " não é primo"));
+    }
+}
+@@ fatorial | Fatorial | n=int:5:0:500
+nomes: fatorial
+sobre: Multiplica todos os números de 1 até n.
+confere: 5! = 120
+@ python
+def fatorial(n):
+    resultado = 1
+    for i in range(2, n + 1):
+        resultado *= i
+    return resultado
+
+
+print(f"{{n}}! = {fatorial({{n}})}")
+@ js
+function fatorial(n) {
+  let resultado = 1n;
+  for (let i = 2n; i <= n; i++) resultado *= i;
+  return resultado;
+}
+
+console.log(`{{n}}! = ${fatorial({{n}})}`);
+@ java
+import java.math.BigInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        BigInteger resultado = BigInteger.ONE;
+        for (int i = 2; i <= {{n}}; i++) resultado = resultado.multiply(BigInteger.valueOf(i));
+        System.out.println("{{n}}! = " + resultado);
+    }
+}
+@@ mdc | MDC e MMC | a=int:12:1:1000000000; b=int:18:1:1000000000
+nomes: mdc; mmc; maximo divisor comum; minimo multiplo comum; algoritmo de euclides
+sobre: Algoritmo de Euclides: troca o par pelo resto até o resto dar zero.
+confere: MDC: 6; MMC: 36
+@ python
+def mdc(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+
+a, b = {{a}}, {{b}}
+print("MDC:", mdc(a, b))
+print("MMC:", a * b // mdc(a, b))
+@ js
+const mdc = (a, b) => (b ? mdc(b, a % b) : a);
+
+const a = {{a}}, b = {{b}};
+console.log('MDC:', mdc(a, b));
+console.log('MMC:', a / mdc(a, b) * b);
+@@ bolha | Ordenação por bolha (bubble sort) | lista=nums:5,2,9,1,7
+nomes: bubble sort; ordenacao bolha; ordenacao por bolha; metodo da bolha; bolha
+sobre: Compara vizinhos e troca. Simples de entender, lenta para listas grandes.
+confere: 1, 2, 5, 7, 9
+@ python
+def bolha(lista):
+    lista = lista[:]
+    for fim in range(len(lista) - 1, 0, -1):
+        trocou = False
+        for i in range(fim):
+            if lista[i] > lista[i + 1]:
+                lista[i], lista[i + 1] = lista[i + 1], lista[i]
+                trocou = True
+        if not trocou:
+            break
+    return lista
+
+
+print(bolha([{{lista}}]))
+@ js
+function bolha(lista) {
+  lista = [...lista];
+  for (let fim = lista.length - 1; fim > 0; fim--) {
+    let trocou = false;
+    for (let i = 0; i < fim; i++) {
+      if (lista[i] > lista[i + 1]) {
+        [lista[i], lista[i + 1]] = [lista[i + 1], lista[i]];
+        trocou = true;
+      }
+    }
+    if (!trocou) break;
+  }
+  return lista;
+}
+
+console.log(bolha([{{lista}}]));
+@ c
+#include <stdio.h>
+
+int main() {
+    double v[] = {{{lista}}};
+    int n = sizeof v / sizeof v[0];
+    for (int fim = n - 1; fim > 0; fim--)
+        for (int i = 0; i < fim; i++)
+            if (v[i] > v[i + 1]) {
+                double t = v[i];
+                v[i] = v[i + 1];
+                v[i + 1] = t;
+            }
+    for (int i = 0; i < n; i++) printf("%s%g", i ? ", " : "", v[i]);
+    printf("\n");
+    return 0;
+}
+@@ selecao | Ordenação por seleção | lista=nums:5,2,9,1,7
+nomes: selection sort; ordenacao por selecao; selecao
+sobre: Procura o menor e põe no começo, uma posição por vez.
+confere: 1, 2, 5, 7, 9
+@ python
+def selecao(lista):
+    lista = lista[:]
+    for i in range(len(lista)):
+        menor = min(range(i, len(lista)), key=lista.__getitem__)
+        lista[i], lista[menor] = lista[menor], lista[i]
+    return lista
+
+
+print(selecao([{{lista}}]))
+@ js
+function selecao(lista) {
+  lista = [...lista];
+  for (let i = 0; i < lista.length; i++) {
+    let menor = i;
+    for (let j = i + 1; j < lista.length; j++) if (lista[j] < lista[menor]) menor = j;
+    [lista[i], lista[menor]] = [lista[menor], lista[i]];
+  }
+  return lista;
+}
+
+console.log(selecao([{{lista}}]));
+@@ insercao | Ordenação por inserção | lista=nums:5,2,9,1,7
+nomes: insertion sort; ordenacao por insercao; insercao
+sobre: Como arrumar cartas na mão: cada uma entra no lugar certo.
+confere: 1, 2, 5, 7, 9
+@ python
+def insercao(lista):
+    lista = lista[:]
+    for i in range(1, len(lista)):
+        atual, j = lista[i], i - 1
+        while j >= 0 and lista[j] > atual:
+            lista[j + 1] = lista[j]
+            j -= 1
+        lista[j + 1] = atual
+    return lista
+
+
+print(insercao([{{lista}}]))
+@ js
+function insercao(lista) {
+  lista = [...lista];
+  for (let i = 1; i < lista.length; i++) {
+    const atual = lista[i];
+    let j = i - 1;
+    while (j >= 0 && lista[j] > atual) {
+      lista[j + 1] = lista[j];
+      j--;
+    }
+    lista[j + 1] = atual;
+  }
+  return lista;
+}
+
+console.log(insercao([{{lista}}]));
+@@ merge | Merge sort | lista=nums:5,2,9,1,7
+nomes: merge sort; mergesort; ordenacao por intercalacao; ordenacao por mistura
+sobre: Divide ao meio, ordena cada parte e junta. Rápido mesmo com listas grandes.
+confere: 1, 2, 5, 7, 9
+@ python
+def merge_sort(lista):
+    if len(lista) < 2:
+        return lista
+    meio = len(lista) // 2
+    a, b = merge_sort(lista[:meio]), merge_sort(lista[meio:])
+    junta, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            junta.append(a[i])
+            i += 1
+        else:
+            junta.append(b[j])
+            j += 1
+    return junta + a[i:] + b[j:]
+
+
+print(merge_sort([{{lista}}]))
+@ js
+function mergeSort(lista) {
+  if (lista.length < 2) return lista;
+  const meio = lista.length >> 1;
+  const a = mergeSort(lista.slice(0, meio)), b = mergeSort(lista.slice(meio)), junta = [];
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) junta.push(a[i] <= b[j] ? a[i++] : b[j++]);
+  return [...junta, ...a.slice(i), ...b.slice(j)];
+}
+
+console.log(mergeSort([{{lista}}]));
+@@ quick | Quick sort | lista=nums:5,2,9,1,7
+nomes: quick sort; quicksort; ordenacao rapida
+sobre: Escolhe um pivô e separa menores, iguais e maiores.
+confere: 1, 2, 5, 7, 9
+@ python
+def quick_sort(lista):
+    if len(lista) < 2:
+        return lista
+    pivo = lista[len(lista) // 2]
+    menores = [x for x in lista if x < pivo]
+    iguais = [x for x in lista if x == pivo]
+    maiores = [x for x in lista if x > pivo]
+    return quick_sort(menores) + iguais + quick_sort(maiores)
+
+
+print(quick_sort([{{lista}}]))
+@ js
+function quickSort(lista) {
+  if (lista.length < 2) return lista;
+  const pivo = lista[lista.length >> 1];
+  return [
+    ...quickSort(lista.filter(x => x < pivo)),
+    ...lista.filter(x => x === pivo),
+    ...quickSort(lista.filter(x => x > pivo)),
+  ];
+}
+
+console.log(quickSort([{{lista}}]));
+@@ ordena | Ordenar uma lista | lista=nums:5,2,9,1,7
+nomes: ordenar uma lista; ordena uma lista; ordenar numeros; ordene uma lista; colocar em ordem; ordem crescente; ordem decrescente; ordenar lista; ordena numeros; ordenar
+sobre: Usa a ordenação que já vem na linguagem, a melhor escolha no dia a dia.
+confere: Crescente: [1, 2, 5, 7, 9]; Decrescente: [9, 7, 5, 2, 1]
+@ python
+lista = [{{lista}}]
+print("Crescente:", sorted(lista))
+print("Decrescente:", sorted(lista, reverse=True))
+@ js
+const lista = [{{lista}}];
+// sem a função, o JavaScript compararia os números como texto (10 viria antes de 9)
+console.log('Crescente:', [...lista].sort((a, b) => a - b));
+console.log('Decrescente:', [...lista].sort((a, b) => b - a));
+@@ binaria | Busca binária | lista=nums:1,3,5,7,9,11; x=int:7
+nomes: busca binaria; pesquisa binaria; binary search
+sobre: Em lista ordenada, olha o meio e descarta metade a cada passo.
+confere: Achei na posição 3
+@ python
+def busca_binaria(lista, alvo):
+    inicio, fim = 0, len(lista) - 1
+    while inicio <= fim:
+        meio = (inicio + fim) // 2
+        if lista[meio] == alvo:
+            return meio
+        if lista[meio] < alvo:
+            inicio = meio + 1
+        else:
+            fim = meio - 1
+    return -1
+
+
+posicao = busca_binaria(sorted([{{lista}}]), {{x}})
+print(f"Achei na posição {posicao}" if posicao >= 0 else "Não está na lista")
+@ js
+function buscaBinaria(lista, alvo) {
+  let inicio = 0, fim = lista.length - 1;
+  while (inicio <= fim) {
+    const meio = (inicio + fim) >> 1;
+    if (lista[meio] === alvo) return meio;
+    if (lista[meio] < alvo) inicio = meio + 1;
+    else fim = meio - 1;
+  }
+  return -1;
+}
+
+const posicao = buscaBinaria([{{lista}}].sort((a, b) => a - b), {{x}});
+console.log(posicao >= 0 ? `Achei na posição ${posicao}` : 'Não está na lista');
+@@ linear | Busca linear | lista=nums:4,8,15,16,23; x=int:15
+nomes: busca linear; busca sequencial; procurar na lista; procura um valor; buscar um item
+sobre: Olha um por um até achar.
+confere: Achei na posição 2
+@ python
+def procura(lista, alvo):
+    for posicao, valor in enumerate(lista):
+        if valor == alvo:
+            return posicao
+    return -1
+
+
+posicao = procura([{{lista}}], {{x}})
+print(f"Achei na posição {posicao}" if posicao >= 0 else "Não está na lista")
+@ js
+const posicao = [{{lista}}].indexOf({{x}});
+console.log(posicao >= 0 ? `Achei na posição ${posicao}` : 'Não está na lista');
+@@ palindromo | Palíndromo | texto=txt:A base do teto desaba
+nomes: palindromo; le igual de tras para frente
+sobre: Ignora espaços, acentos e maiúsculas.
+confere: é palíndromo
+@ python
+import unicodedata
+
+
+def eh_palindromo(texto):
+    sem_acento = unicodedata.normalize("NFD", texto.lower())
+    letras = [c for c in sem_acento if c.isalnum()]
+    return letras == letras[::-1]
+
+
+texto = {{texto}}
+print(texto, "é palíndromo" if eh_palindromo(texto) else "não é palíndromo")
+@ js
+function ehPalindromo(texto) {
+  const letras = texto.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  return letras === [...letras].reverse().join('');
+}
+
+const texto = {{texto}};
+console.log(texto, ehPalindromo(texto) ? 'é palíndromo' : 'não é palíndromo');
+@@ inverter | Inverter um texto | texto=txt:VAMTECH
+nomes: inverter texto; inverter uma string; inverte uma palavra; texto ao contrario; de tras para frente; inverter string
+sobre: Lê o texto do fim para o começo.
+confere: HCETMAV
+@ python
+texto = {{texto}}
+print(texto[::-1])
+@ js
+const texto = {{texto}};
+console.log([...texto].reverse().join(''));
+@@ contapalavras | Contar palavras | texto=txt:o rato roeu a roupa do rei e o rei riu
+nomes: contar palavras; conta palavras; frequencia de palavras; contador de palavras; palavras mais usadas
+sobre: Conta cada palavra e mostra as mais usadas.
+confere: o: 2; rei: 2; Total: 11
+@ python
+import re
+from collections import Counter
+
+texto = {{texto}}
+palavras = re.findall(r"\w+", texto.lower())
+print("Total:", len(palavras))
+for palavra, vezes in Counter(palavras).most_common(5):
+    print(f"{palavra}: {vezes}")
+@ js
+const texto = {{texto}};
+const palavras = texto.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+const vezes = new Map();
+for (const p of palavras) vezes.set(p, (vezes.get(p) || 0) + 1);
+console.log('Total:', palavras.length);
+for (const [p, n] of [...vezes].sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`${p}: ${n}`);
+@@ vogais | Contar vogais e consoantes | texto=txt:Programação é divertido
+nomes: contar vogais; conta vogais; contar letras; vogais e consoantes; quantas vogais
+sobre: Tira os acentos antes de contar.
+confere: Vogais: 11; Consoantes: 10
+@ python
+import unicodedata
+
+texto = {{texto}}
+letras = [c for c in unicodedata.normalize("NFD", texto.lower()) if c.isalpha()]
+vogais = sum(c in "aeiou" for c in letras)
+print("Vogais:", vogais)
+print("Consoantes:", len(letras) - vogais)
+@ js
+const texto = {{texto}};
+const letras = texto.toLowerCase().normalize('NFD').match(/[a-z]/g) || [];
+const vogais = letras.filter(c => 'aeiou'.includes(c)).length;
+console.log('Vogais:', vogais);
+console.log('Consoantes:', letras.length - vogais);
+@@ anagrama | Anagramas | texto=txt:amor; texto2=txt:Roma
+nomes: anagrama; anagramas; mesmas letras
+sobre: Duas palavras são anagramas quando têm as mesmas letras.
+confere: são anagramas
+@ python
+def sao_anagramas(a, b):
+    limpa = lambda s: sorted(s.lower().replace(" ", ""))
+    return limpa(a) == limpa(b)
+
+
+a, b = {{texto}}, {{texto2}}
+print(a, "e", b, "são anagramas" if sao_anagramas(a, b) else "não são anagramas")
+@ js
+const limpa = s => [...s.toLowerCase().replaceAll(' ', '')].sort().join('');
+
+const a = {{texto}}, b = {{texto2}};
+console.log(a, 'e', b, limpa(a) === limpa(b) ? 'são anagramas' : 'não são anagramas');
+@@ tabuada | Tabuada | n=int:7:0:1000
+nomes: tabuada
+sobre: Multiplica o número de 1 a 10.
+confere: 7 x 8 = 56
+@ python
+numero = {{n}}
+for i in range(1, 11):
+    print(f"{numero} x {i} = {numero * i}")
+@ js
+const numero = {{n}};
+for (let i = 1; i <= 10; i++) console.log(`${numero} x ${i} = ${numero * i}`);
+@ java
+public class Main {
+    public static void main(String[] args) {
+        int numero = {{n}};
+        for (int i = 1; i <= 10; i++) {
+            System.out.println(numero + " x " + i + " = " + numero * i);
+        }
+    }
+}
+@ c
+#include <stdio.h>
+
+int main() {
+    int numero = {{n}};
+    for (int i = 1; i <= 10; i++) {
+        printf("%d x %d = %d\n", numero, i, numero * i);
+    }
+    return 0;
+}
+@@ parimpar | Par ou ímpar | n=int:7
+nomes: par ou impar; e par; e impar; numero par; numeros pares; pares e impares
+sobre: O resto da divisão por 2 diz tudo.
+confere: 7 é ímpar
+@ python
+numero = {{n}}
+print(numero, "é par" if numero % 2 == 0 else "é ímpar")
+@ js
+const numero = {{n}};
+console.log(numero, numero % 2 === 0 ? 'é par' : 'é ímpar');
+@ c
+#include <stdio.h>
+
+int main() {
+    int numero = {{n}};
+    printf("%d é %s\n", numero, numero % 2 == 0 ? "par" : "ímpar");
+    return 0;
+}
+@@ media | Média, mediana e desvio | lista=nums:7,8,10,5
+nomes: media; mediana; desvio padrao; media de notas; calcula a media; estatistica
+sobre: Desvio padrão populacional (divide por n).
+confere: Média: 7.5; Mediana: 7.5; Desvio padrão: 1.80
+@ python
+import statistics
+
+valores = [{{lista}}]
+print("Média:", statistics.mean(valores))
+print("Mediana:", statistics.median(valores))
+print(f"Desvio padrão: {statistics.pstdev(valores):.2f}")
+@ js
+const valores = [{{lista}}];
+const media = valores.reduce((a, b) => a + b, 0) / valores.length;
+const ordem = [...valores].sort((a, b) => a - b), m = ordem.length >> 1;
+const mediana = ordem.length % 2 ? ordem[m] : (ordem[m - 1] + ordem[m]) / 2;
+const desvio = Math.sqrt(valores.reduce((s, x) => s + (x - media) ** 2, 0) / valores.length);
+console.log('Média:', media);
+console.log('Mediana:', mediana);
+console.log('Desvio padrão:', desvio.toFixed(2));
+@@ maiormenor | Maior, menor e soma | lista=nums:12,4,33,7
+nomes: maior e menor; maior numero; menor numero; soma dos numeros; somar uma lista; soma de uma lista; maior valor; soma os numeros
+sobre: Percorre a lista uma vez, guardando o que interessa.
+confere: Maior: 33; Menor: 4; Soma: 56
+@ python
+lista = [{{lista}}]
+print("Maior:", max(lista))
+print("Menor:", min(lista))
+print("Soma:", sum(lista))
+@ js
+const lista = [{{lista}}];
+console.log('Maior:', Math.max(...lista));
+console.log('Menor:', Math.min(...lista));
+console.log('Soma:', lista.reduce((a, b) => a + b, 0));
+@@ soma2 | Função que soma dois números | a=num:3; b=num:4
+nomes: soma dois numeros; somar dois numeros; soma de dois numeros; funcao soma; soma; recebe dois numeros e devolve a soma
+sobre: Recebe dois valores e devolve a soma.
+confere: 7
+@ python
+def soma(a, b):
+    return a + b
+
+
+print(soma({{a}}, {{b}}))
+@ js
+function soma(a, b) {
+  return a + b;
+}
+
+console.log(soma({{a}}, {{b}}));
+@ java
+public class Main {
+    static double soma(double a, double b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(soma({{a}}, {{b}}));
+    }
+}
+@ c
+#include <stdio.h>
+
+double soma(double a, double b) {
+    return a + b;
+}
+
+int main() {
+    printf("%g\n", soma({{a}}, {{b}}));
+    return 0;
+}
+@@ hanoi | Torre de Hanói | n=int:3:1:12
+nomes: torre de hanoi; hanoi
+sobre: Recursão clássica: 2ⁿ − 1 movimentos.
+confere: Total: 7 movimentos
+@ python
+def hanoi(n, origem="A", destino="C", apoio="B"):
+    if n == 0:
+        return 0
+    passos = hanoi(n - 1, origem, apoio, destino)
+    print(f"Disco {n}: {origem} -> {destino}")
+    return passos + 1 + hanoi(n - 1, apoio, destino, origem)
+
+
+print("Total:", hanoi({{n}}), "movimentos")
+@ js
+function hanoi(n, origem = 'A', destino = 'C', apoio = 'B') {
+  if (n === 0) return 0;
+  const antes = hanoi(n - 1, origem, apoio, destino);
+  console.log(`Disco ${n}: ${origem} -> ${destino}`);
+  return antes + 1 + hanoi(n - 1, apoio, destino, origem);
+}
+
+console.log('Total:', hanoi({{n}}), 'movimentos');
+@@ fizzbuzz | FizzBuzz | n=int:15:1:1000
+nomes: fizzbuzz; fizz buzz
+sobre: Múltiplo de 3 vira Fizz, de 5 vira Buzz, dos dois vira FizzBuzz.
+confere: 14; FizzBuzz
+@ python
+for i in range(1, {{n}} + 1):
+    print("Fizz" * (i % 3 == 0) + "Buzz" * (i % 5 == 0) or i)
+@ js
+for (let i = 1; i <= {{n}}; i++) {
+  console.log((i % 3 ? '' : 'Fizz') + (i % 5 ? '' : 'Buzz') || i);
+}
+@@ pilha | Pilha
+nomes: pilha; stack; estrutura de pilha
+sobre: O último que entra é o primeiro que sai.
+confere: Tirei: c; Topo: b; Tamanho: 2
+@ python
+class Pilha:
+    def __init__(self):
+        self._itens = []
+
+    def empilha(self, item):
+        self._itens.append(item)
+
+    def desempilha(self):
+        if not self._itens:
+            raise IndexError("a pilha está vazia")
+        return self._itens.pop()
+
+    def topo(self):
+        return self._itens[-1] if self._itens else None
+
+    def __len__(self):
+        return len(self._itens)
+
+
+pilha = Pilha()
+for letra in "abc":
+    pilha.empilha(letra)
+print("Tirei:", pilha.desempilha())
+print("Topo:", pilha.topo())
+print("Tamanho:", len(pilha))
+@ js
+class Pilha {
+  #itens = [];
+  empilha(item) { this.#itens.push(item); }
+  desempilha() {
+    if (!this.#itens.length) throw new Error('a pilha está vazia');
+    return this.#itens.pop();
+  }
+  get topo() { return this.#itens.at(-1); }
+  get tamanho() { return this.#itens.length; }
+}
+
+const pilha = new Pilha();
+for (const letra of 'abc') pilha.empilha(letra);
+console.log('Tirei:', pilha.desempilha());
+console.log('Topo:', pilha.topo);
+console.log('Tamanho:', pilha.tamanho);
+@@ fila | Fila
+nomes: fila; queue; fila de espera; fila de atendimento
+sobre: O primeiro que chega é o primeiro a ser atendido.
+confere: Atendendo: Ana; Atendendo: Beto; Faltam: 1
+@ python
+from collections import deque
+
+fila = deque()
+for nome in ("Ana", "Beto", "Carla"):
+    fila.append(nome)
+for _ in range(2):
+    print("Atendendo:", fila.popleft())
+print("Faltam:", len(fila))
+@ js
+class Fila {
+  #itens = new Map();
+  #inicio = 0;
+  #fim = 0;
+  entra(item) { this.#itens.set(this.#fim++, item); }
+  sai() {
+    const item = this.#itens.get(this.#inicio);
+    if (this.#itens.delete(this.#inicio)) this.#inicio++;
+    return item;
+  }
+  get tamanho() { return this.#fim - this.#inicio; }
+}
+
+const fila = new Fila();
+for (const nome of ['Ana', 'Beto', 'Carla']) fila.entra(nome);
+for (let i = 0; i < 2; i++) console.log('Atendendo:', fila.sai());
+console.log('Faltam:', fila.tamanho);
+@@ ligada | Lista ligada
+nomes: lista ligada; lista encadeada; linked list
+sobre: Cada nó guarda um valor e aponta para o próximo.
+confere: 1 -> 2 -> 3; 1 -> 3
+@ python
+class No:
+    def __init__(self, valor, proximo=None):
+        self.valor, self.proximo = valor, proximo
+
+
+class ListaLigada:
+    def __init__(self):
+        self.inicio = None
+
+    def adiciona(self, valor):
+        if self.inicio is None:
+            self.inicio = No(valor)
+            return
+        no = self.inicio
+        while no.proximo:
+            no = no.proximo
+        no.proximo = No(valor)
+
+    def remove(self, valor):
+        falso = anterior = No(None, self.inicio)
+        while anterior.proximo:
+            if anterior.proximo.valor == valor:
+                anterior.proximo = anterior.proximo.proximo
+                break
+            anterior = anterior.proximo
+        self.inicio = falso.proximo
+
+    def __str__(self):
+        partes, no = [], self.inicio
+        while no:
+            partes.append(str(no.valor))
+            no = no.proximo
+        return " -> ".join(partes)
+
+
+lista = ListaLigada()
+for valor in (1, 2, 3):
+    lista.adiciona(valor)
+print(lista)
+lista.remove(2)
+print(lista)
+@ js
+class ListaLigada {
+  inicio = null;
+  adiciona(valor) {
+    const no = { valor, proximo: null };
+    if (!this.inicio) { this.inicio = no; return; }
+    let atual = this.inicio;
+    while (atual.proximo) atual = atual.proximo;
+    atual.proximo = no;
+  }
+  remove(valor) {
+    const falso = { proximo: this.inicio };
+    let anterior = falso;
+    while (anterior.proximo) {
+      if (anterior.proximo.valor === valor) { anterior.proximo = anterior.proximo.proximo; break; }
+      anterior = anterior.proximo;
+    }
+    this.inicio = falso.proximo;
+  }
+  toString() {
+    const partes = [];
+    for (let no = this.inicio; no; no = no.proximo) partes.push(no.valor);
+    return partes.join(' -> ');
+  }
+}
+
+const lista = new ListaLigada();
+[1, 2, 3].forEach(v => lista.adiciona(v));
+console.log(String(lista));
+lista.remove(2);
+console.log(String(lista));
+@@ arvore | Árvore binária de busca | lista=nums:8,3,10,1,6
+nomes: arvore binaria; arvore binaria de busca; arvore de busca; binary tree; arvore
+sobre: Menores à esquerda, maiores à direita. Percorrida em ordem, sai ordenada.
+confere: 1, 3, 6, 8, 10; Tem 6?
+@ python
+class No:
+    def __init__(self, valor):
+        self.valor, self.esq, self.dir = valor, None, None
+
+
+def insere(no, valor):
+    if no is None:
+        return No(valor)
+    if valor < no.valor:
+        no.esq = insere(no.esq, valor)
+    elif valor > no.valor:
+        no.dir = insere(no.dir, valor)
+    return no
+
+
+def em_ordem(no):
+    return em_ordem(no.esq) + [no.valor] + em_ordem(no.dir) if no else []
+
+
+def contem(no, valor):
+    while no and no.valor != valor:
+        no = no.esq if valor < no.valor else no.dir
+    return no is not None
+
+
+raiz = None
+for valor in [{{lista}}]:
+    raiz = insere(raiz, valor)
+print(em_ordem(raiz))
+print("Tem 6?", "sim" if contem(raiz, 6) else "não")
+@ js
+const insere = (no, valor) => {
+  if (!no) return { valor, esq: null, dir: null };
+  if (valor < no.valor) no.esq = insere(no.esq, valor);
+  else if (valor > no.valor) no.dir = insere(no.dir, valor);
+  return no;
+};
+const emOrdem = no => (no ? [...emOrdem(no.esq), no.valor, ...emOrdem(no.dir)] : []);
+const contem = (no, valor) => {
+  while (no && no.valor !== valor) no = valor < no.valor ? no.esq : no.dir;
+  return !!no;
+};
+
+const raiz = [{{lista}}].reduce(insere, null);
+console.log(emOrdem(raiz));
+console.log('Tem 6?', contem(raiz, 6) ? 'sim' : 'não');
+@@ bfs | Busca em largura (BFS)
+nomes: busca em largura; bfs; menor caminho em grafo sem peso; grafo
+sobre: Acha o caminho com menos paradas num grafo.
+confere: A -> C -> F
+@ python
+from collections import deque
+
+grafo = {"A": ["B", "C"], "B": ["D"], "C": ["F"], "D": ["E"], "E": ["F"], "F": []}
+
+
+def caminho(inicio, fim):
+    fila, veio_de = deque([inicio]), {inicio: None}
+    while fila:
+        atual = fila.popleft()
+        if atual == fim:
+            rota = []
+            while atual is not None:
+                rota.append(atual)
+                atual = veio_de[atual]
+            return rota[::-1]
+        for vizinho in grafo[atual]:
+            if vizinho not in veio_de:
+                veio_de[vizinho] = atual
+                fila.append(vizinho)
+    return None
+
+
+print(" -> ".join(caminho("A", "F")))
+@ js
+const grafo = { A: ['B', 'C'], B: ['D'], C: ['F'], D: ['E'], E: ['F'], F: [] };
+
+function caminho(inicio, fim) {
+  const fila = [inicio], veioDe = new Map([[inicio, null]]);
+  for (const atual of fila) {
+    if (atual === fim) {
+      const rota = [];
+      for (let p = fim; p !== null; p = veioDe.get(p)) rota.unshift(p);
+      return rota;
+    }
+    for (const vizinho of grafo[atual]) {
+      if (!veioDe.has(vizinho)) { veioDe.set(vizinho, atual); fila.push(vizinho); }
+    }
+  }
+  return null;
+}
+
+console.log(caminho('A', 'F').join(' -> '));
+@@ dfs | Busca em profundidade (DFS)
+nomes: busca em profundidade; dfs
+sobre: Vai até o fim de um caminho antes de tentar outro.
+confere: A B D E F C
+@ python
+grafo = {"A": ["B", "C"], "B": ["D"], "C": ["F"], "D": ["E"], "E": ["F"], "F": []}
+
+
+def visita(no, vistos=None):
+    vistos = vistos if vistos is not None else []
+    vistos.append(no)
+    for vizinho in grafo[no]:
+        if vizinho not in vistos:
+            visita(vizinho, vistos)
+    return vistos
+
+
+print(*visita("A"))
+@ js
+const grafo = { A: ['B', 'C'], B: ['D'], C: ['F'], D: ['E'], E: ['F'], F: [] };
+
+function visita(no, vistos = new Set()) {
+  vistos.add(no);
+  for (const vizinho of grafo[no]) if (!vistos.has(vizinho)) visita(vizinho, vistos);
+  return vistos;
+}
+
+console.log([...visita('A')].join(' '));
+@@ dijkstra | Menor caminho (Dijkstra)
+nomes: dijkstra; menor caminho; caminho mais curto; menor rota
+sobre: Menor distância quando cada estrada tem um peso.
+confere: Distância: 7; casa -> ponte -> praça -> escola
+@ python
+import heapq
+
+mapa = {
+    "casa": {"praça": 6, "ponte": 2},
+    "ponte": {"praça": 3},
+    "praça": {"escola": 2},
+    "escola": {},
+}
+
+
+def dijkstra(inicio, fim):
+    fila, melhor = [(0, inicio, [inicio])], {}
+    while fila:
+        distancia, atual, rota = heapq.heappop(fila)
+        if atual == fim:
+            return distancia, rota
+        if atual in melhor:
+            continue
+        melhor[atual] = distancia
+        for vizinho, peso in mapa[atual].items():
+            if vizinho not in melhor:
+                heapq.heappush(fila, (distancia + peso, vizinho, rota + [vizinho]))
+    return None, []
+
+
+distancia, rota = dijkstra("casa", "escola")
+print("Distância:", distancia)
+print(" -> ".join(rota))
+@ js
+const mapa = {
+  casa: { praça: 6, ponte: 2 },
+  ponte: { praça: 3 },
+  praça: { escola: 2 },
+  escola: {},
+};
+
+function dijkstra(inicio, fim) {
+  const dist = { [inicio]: 0 }, veio = {}, aberto = new Set([inicio]);
+  while (aberto.size) {
+    const atual = [...aberto].reduce((a, b) => (dist[a] <= dist[b] ? a : b));
+    aberto.delete(atual);
+    if (atual === fim) break;
+    for (const [vizinho, peso] of Object.entries(mapa[atual])) {
+      const nova = dist[atual] + peso;
+      if (nova < (dist[vizinho] ?? Infinity)) { dist[vizinho] = nova; veio[vizinho] = atual; aberto.add(vizinho); }
+    }
+  }
+  const rota = [fim];
+  while (veio[rota[0]]) rota.unshift(veio[rota[0]]);
+  return [dist[fim], rota];
+}
+
+const [distancia, rota] = dijkstra('casa', 'escola');
+console.log('Distância:', distancia);
+console.log(rota.join(' -> '));
+@@ matriz | Multiplicar matrizes
+nomes: multiplicar matrizes; multiplicacao de matrizes; produto de matrizes; matriz; matrizes; transposta
+sobre: Também mostra a transposta (troca linhas por colunas).
+confere: [19, 22]; [43, 50]
+@ python
+def multiplica(a, b):
+    if len(a[0]) != len(b):
+        raise ValueError("as colunas de A precisam ser iguais às linhas de B")
+    return [[sum(x * y for x, y in zip(linha, coluna)) for coluna in zip(*b)] for linha in a]
+
+
+a = [[1, 2], [3, 4]]
+b = [[5, 6], [7, 8]]
+for linha in multiplica(a, b):
+    print(linha)
+print("Transposta de A:", [list(linha) for linha in zip(*a)])
+@ js
+const transposta = m => m[0].map((_, i) => m.map(linha => linha[i]));
+
+function multiplica(a, b) {
+  if (a[0].length !== b.length) throw new Error('as colunas de A precisam ser iguais às linhas de B');
+  return a.map(linha => transposta(b).map(col => linha.reduce((s, x, i) => s + x * col[i], 0)));
+}
+
+const a = [[1, 2], [3, 4]], b = [[5, 6], [7, 8]];
+for (const linha of multiplica(a, b)) console.log(linha);
+console.log('Transposta de A:', transposta(a));
+@@ cesar | Cifra de César | texto=txt:Ataque ao amanhecer; n=int:3:-25:25
+nomes: cifra de cesar; criptografia simples; cifrar texto; codificar mensagem; criptografar
+sobre: Troca cada letra pela que está n posições à frente. É um brinquedo: não protege nada de verdade.
+confere: Dwdtxh dr dpdqkhfhu; Ataque ao amanhecer
+@ python
+def cesar(texto, passo):
+    saida = []
+    for c in texto:
+        if c.isascii() and c.isalpha():
+            base = ord("A") if c.isupper() else ord("a")
+            c = chr((ord(c) - base + passo) % 26 + base)
+        saida.append(c)
+    return "".join(saida)
+
+
+segredo = cesar({{texto}}, {{n}})
+print(segredo)
+print(cesar(segredo, -({{n}})))
+@ js
+const cesar = (texto, passo) => texto.replace(/[a-z]/gi, c => {
+  const base = c <= 'Z' ? 65 : 97;
+  return String.fromCharCode((((c.charCodeAt(0) - base + passo) % 26) + 26) % 26 + base);
+});
+
+const segredo = cesar({{texto}}, {{n}});
+console.log(segredo);
+console.log(cesar(segredo, -({{n}})));
+@@ romano | Números romanos | n=int:2026:1:3999
+nomes: numeros romanos; numero romano; algarismos romanos; converter para romano
+sobre: Converte de 1 a 3999 e de volta.
+confere: MMXXVI; 2026
+@ python
+TABELA = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
+          (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+
+
+def para_romano(n):
+    saida = ""
+    for valor, letra in TABELA:
+        saida += letra * (n // valor)
+        n %= valor
+    return saida
+
+
+def de_romano(texto):
+    total = 0
+    for valor, letra in TABELA:
+        while texto.startswith(letra):
+            total += valor
+            texto = texto[len(letra):]
+    return total
+
+
+romano = para_romano({{n}})
+print(romano)
+print(de_romano(romano))
+@ js
+const TABELA = { M: 1000, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 };
+
+function paraRomano(n) {
+  let saida = '';
+  for (const [letra, valor] of Object.entries(TABELA)) {
+    saida += letra.repeat(Math.floor(n / valor));
+    n %= valor;
+  }
+  return saida;
+}
+const deRomano = t => (t.match(/CM|CD|XC|XL|IX|IV|[MDCLXVI]/g) || []).reduce((s, l) => s + TABELA[l], 0);
+
+const romano = paraRomano({{n}});
+console.log(romano);
+console.log(deRomano(romano));
+@@ bases | Decimal, binário e hexadecimal | n=int:42:0:1000000000
+nomes: decimal para binario; converter para binario; binario; hexadecimal; converte binario
+sobre: Faz a conta na mão e confere com a função pronta.
+confere: 101010; 2a; 42
+@ python
+def para_binario(n):
+    if n == 0:
+        return "0"
+    digitos = ""
+    while n:
+        digitos = str(n % 2) + digitos
+        n //= 2
+    return digitos
+
+
+n = {{n}}
+binario = para_binario(n)
+print("Binário:", binario)
+print("Hexadecimal:", format(n, "x"))
+print("De volta:", int(binario, 2))
+@ js
+function paraBinario(n) {
+  let digitos = '';
+  do { digitos = n % 2 + digitos; n = Math.floor(n / 2); } while (n);
+  return digitos;
+}
+
+const n = {{n}}, binario = paraBinario(n);
+console.log('Binário:', binario);
+console.log('Hexadecimal:', n.toString(16));
+console.log('De volta:', parseInt(binario, 2));
+@@ cpf | Validar CPF | texto=txt:529.982.247-25
+nomes: validar cpf; valida cpf; cpf; verificar cpf; validacao de cpf
+sobre: Confere só os dois dígitos finais. Não diz se o CPF existe nem de quem é.
+confere: válido
+@ python
+import re
+
+
+def cpf_valido(cpf):
+    d = [int(c) for c in re.sub(r"\D", "", cpf)]
+    if len(d) != 11 or len(set(d)) == 1:
+        return False
+    for i in (9, 10):
+        soma = sum(d[k] * (i + 1 - k) for k in range(i))
+        if soma * 10 % 11 % 10 != d[i]:
+            return False
+    return True
+
+
+print("válido" if cpf_valido({{texto}}) else "inválido")
+@ js
+function cpfValido(cpf) {
+  const d = cpf.replace(/\D/g, '').split('').map(Number);
+  if (d.length !== 11 || new Set(d).size === 1) return false;
+  return [9, 10].every(i => {
+    const soma = d.slice(0, i).reduce((s, x, k) => s + x * (i + 1 - k), 0);
+    return (soma * 10) % 11 % 10 === d[i];
+  });
+}
+
+console.log(cpfValido({{texto}}) ? 'válido' : 'inválido');
+@@ cnpj | Validar CNPJ | texto=txt:11.222.333/0001-81
+nomes: validar cnpj; valida cnpj; cnpj
+sobre: Aceita o CNPJ só com números e o novo, com letras.
+confere: válido
+@ python
+import re
+
+
+def cnpj_valido(cnpj):
+    c = re.sub(r"[^0-9A-Z]", "", cnpj.upper())
+    if not re.fullmatch(r"[0-9A-Z]{12}\d{2}", c) or len(set(c)) == 1:
+        return False
+    v = [ord(x) - 48 for x in c]
+    for n in (12, 13):
+        pesos = [(n - 1 - k) % 8 + 2 for k in range(n)]
+        resto = sum(a * b for a, b in zip(v, pesos)) % 11
+        if v[n] != (0 if resto < 2 else 11 - resto):
+            return False
+    return True
+
+
+print("válido" if cnpj_valido({{texto}}) else "inválido")
+@ js
+function cnpjValido(cnpj) {
+  const c = cnpj.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(c) || new Set(c).size === 1) return false;
+  const v = [...c].map(x => x.charCodeAt(0) - 48);
+  return [12, 13].every(n => {
+    const resto = v.slice(0, n).reduce((s, x, k) => s + x * ((n - 1 - k) % 8 + 2), 0) % 11;
+    return v[n] === (resto < 2 ? 0 : 11 - resto);
+  });
+}
+
+console.log(cnpjValido({{texto}}) ? 'válido' : 'inválido');
+@@ regexes | Expressões regulares comuns
+nomes: regex; expressao regular; expressoes regulares; validar email; regex de email; validar telefone; regex de telefone; regex de cep; validar cep; validar placa; regex de data; validar url
+sobre: E-mail, telefone, CEP, data, placa, link e hora. Conferem o formato, não se o dado existe.
+confere: email: ok; telefone: ok; cep: ok; data: ok; placa: ok; url: ok; hora: ok; nada: não
+@ python
+import re
+
+PADROES = {
+    "email": r"[\w.+-]+@[\w-]+(\.[\w-]+)+",
+    "telefone": r"(\+55 ?)?\(?\d{2}\)? ?9?\d{4}-?\d{4}",
+    "cep": r"\d{5}-?\d{3}",
+    "data": r"(0[1-9]|[12]\d|3[01])/(0[1-9]|1[0-2])/\d{4}",
+    "placa": r"[A-Z]{3}-?\d[A-Z\d]\d{2}",
+    "url": r"https?://[\w.-]+(:\d+)?(/\S*)?",
+    "hora": r"([01]\d|2[0-3]):[0-5]\d",
+}
+testes = {"email": "ana@site.com.br", "telefone": "(81) 98765-4321", "cep": "50000-000", "data": "31/12/2026",
+          "placa": "ABC1D23", "url": "https://site.com/a?b=1", "hora": "23:59"}
+for nome, texto in testes.items():
+    print(f"{nome}:", "ok" if re.fullmatch(PADROES[nome], texto) else "não")
+print("nada:", "ok" if re.fullmatch(PADROES["email"], "ana@@site") else "não")
+@ js
+const PADROES = {
+  email: /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/,
+  telefone: /^(\+55 ?)?\(?\d{2}\)? ?9?\d{4}-?\d{4}$/,
+  cep: /^\d{5}-?\d{3}$/,
+  data: /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/,
+  placa: /^[A-Z]{3}-?\d[A-Z\d]\d{2}$/,
+  url: /^https?:\/\/[\w.-]+(:\d+)?(\/\S*)?$/,
+  hora: /^([01]\d|2[0-3]):[0-5]\d$/,
+};
+const testes = { email: 'ana@site.com.br', telefone: '(81) 98765-4321', cep: '50000-000', data: '31/12/2026',
+  placa: 'ABC1D23', url: 'https://site.com/a?b=1', hora: '23:59' };
+for (const [nome, texto] of Object.entries(testes)) console.log(`${nome}:`, PADROES[nome].test(texto) ? 'ok' : 'não');
+console.log('nada:', PADROES.email.test('ana@@site') ? 'ok' : 'não');
+@@ crud | Cadastro em memória (CRUD)
+nomes: crud; cadastro; cadastro de clientes; cadastro de alunos; cadastro de produtos; criar ler atualizar e apagar; agenda de contatos; sistema de cadastro
+sobre: Criar, listar, alterar e apagar. Fica só na memória: some quando o programa fecha.
+confere: Lápis; 2.5; Restam: 1
+@ python
+class Cadastro:
+    def __init__(self):
+        self._itens, self._proximo = {}, 1
+
+    def cria(self, **dados):
+        item = {"id": self._proximo, **dados}
+        self._itens[self._proximo] = item
+        self._proximo += 1
+        return item
+
+    def lista(self):
+        return list(self._itens.values())
+
+    def altera(self, id_, **dados):
+        if id_ not in self._itens:
+            raise KeyError(f"não existe o id {id_}")
+        self._itens[id_].update(dados)
+        return self._itens[id_]
+
+    def apaga(self, id_):
+        return self._itens.pop(id_, None) is not None
+
+
+produtos = Cadastro()
+produtos.cria(nome="Lápis", preco=2.0)
+produtos.cria(nome="Caderno", preco=18.9)
+print(produtos.altera(1, preco=2.5))
+produtos.apaga(2)
+print("Restam:", len(produtos.lista()))
+@ js
+class Cadastro {
+  #itens = new Map();
+  #proximo = 1;
+  cria(dados) {
+    const item = { id: this.#proximo++, ...dados };
+    this.#itens.set(item.id, item);
+    return item;
+  }
+  lista() { return [...this.#itens.values()]; }
+  altera(id, dados) {
+    if (!this.#itens.has(id)) throw new Error(`não existe o id ${id}`);
+    return Object.assign(this.#itens.get(id), dados, { id });
+  }
+  apaga(id) { return this.#itens.delete(id); }
+}
+
+const produtos = new Cadastro();
+produtos.cria({ nome: 'Lápis', preco: 2 });
+produtos.cria({ nome: 'Caderno', preco: 18.9 });
+console.log(produtos.altera(1, { preco: 2.5 }));
+produtos.apaga(2);
+console.log('Restam:', produtos.lista().length);
+@@ csv | Ler CSV
+nomes: ler csv; ler um csv; leitura de csv; ler arquivo csv; abrir csv; csv; ler planilha
+sobre: O exemplo usa um texto; troque pelo conteúdo do seu arquivo.
+confere: Ana; 8.5; Média: 7.75
+@ python
+import csv
+import io
+
+dados = """nome;nota
+Ana;8.5
+"Silva, Beto";7
+"""
+
+# para um arquivo de verdade: with open("notas.csv", newline="", encoding="utf-8") as arquivo:
+with io.StringIO(dados) as arquivo:
+    linhas = list(csv.DictReader(arquivo, delimiter=";"))
+
+for linha in linhas:
+    print(linha["nome"], linha["nota"])
+print("Média:", sum(float(linha["nota"]) for linha in linhas) / len(linhas))
+@ js
+const dados = `nome;nota
+Ana;8.5
+"Silva, Beto";7
+`;
+
+function leCSV(texto, separador = ';') {
+  const linhas = [[]];
+  let campo = '', aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) {
+      if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (c === '"') aspas = false;
+      else campo += c;
+    } else if (c === '"') aspas = true;
+    else if (c === separador) { linhas.at(-1).push(campo); campo = ''; }
+    else if (c === '\n') { linhas.at(-1).push(campo); campo = ''; linhas.push([]); }
+    else if (c !== '\r') campo += c;
+  }
+  if (campo || linhas.at(-1).length) linhas.at(-1).push(campo); else linhas.pop();
+  const [titulos, ...resto] = linhas;
+  return resto.map(l => Object.fromEntries(titulos.map((t, i) => [t, l[i] ?? ''])));
+}
+
+const linhas = leCSV(dados);
+for (const l of linhas) console.log(l.nome, l.nota);
+console.log('Média:', linhas.reduce((s, l) => s + Number(l.nota), 0) / linhas.length);
+@@ json | Ler e escrever JSON
+nomes: ler json; escrever json; json; trabalhar com json; salvar em json
+sobre: Transforma texto em dados e dados em texto.
+confere: Ana tem 2 cursos; "cidade": "Natal"
+@ python
+import json
+
+texto = '{"nome": "Ana", "cursos": ["Python", "Arduino"]}'
+pessoa = json.loads(texto)
+print(pessoa["nome"], "tem", len(pessoa["cursos"]), "cursos")
+pessoa["cidade"] = "Natal"
+print(json.dumps(pessoa, ensure_ascii=False, indent=2))
+@ js
+const texto = '{"nome": "Ana", "cursos": ["Python", "Arduino"]}';
+const pessoa = JSON.parse(texto);
+console.log(pessoa.nome, 'tem', pessoa.cursos.length, 'cursos');
+pessoa.cidade = 'Natal';
+console.log(JSON.stringify(pessoa, null, 2));
+@@ classe | Classe com herança (conta bancária)
+nomes: classe; orientacao a objetos; programacao orientada a objetos; heranca; conta bancaria; exemplo de classe; poo
+sobre: Mostra atributos, métodos, erro próprio e herança.
+confere: Saldo: 70; Saldo insuficiente; Poupança: 105
+@ python
+class Conta:
+    def __init__(self, dono, saldo=0):
+        self.dono, self.saldo = dono, saldo
+
+    def deposita(self, valor):
+        if valor <= 0:
+            raise ValueError("o depósito precisa ser maior que zero")
+        self.saldo += valor
+
+    def saca(self, valor):
+        if valor > self.saldo:
+            raise ValueError("Saldo insuficiente")
+        self.saldo -= valor
+
+
+class Poupanca(Conta):
+    def rende(self, taxa):
+        self.deposita(self.saldo * taxa)
+
+
+conta = Conta("Ana", 50)
+conta.deposita(40)
+conta.saca(20)
+print("Saldo:", conta.saldo)
+try:
+    conta.saca(1000)
+except ValueError as erro:
+    print(erro)
+poupanca = Poupanca("Beto", 100)
+poupanca.rende(0.05)
+print("Poupança:", round(poupanca.saldo))
+@ js
+class Conta {
+  constructor(dono, saldo = 0) {
+    this.dono = dono;
+    this.saldo = saldo;
+  }
+  deposita(valor) {
+    if (valor <= 0) throw new Error('o depósito precisa ser maior que zero');
+    this.saldo += valor;
+  }
+  saca(valor) {
+    if (valor > this.saldo) throw new Error('Saldo insuficiente');
+    this.saldo -= valor;
+  }
+}
+
+class Poupanca extends Conta {
+  rende(taxa) { this.deposita(this.saldo * taxa); }
+}
+
+const conta = new Conta('Ana', 50);
+conta.deposita(40);
+conta.saca(20);
+console.log('Saldo:', conta.saldo);
+try { conta.saca(1000); } catch (erro) { console.log(erro.message); }
+const poupanca = new Poupanca('Beto', 100);
+poupanca.rende(0.05);
+console.log('Poupança:', Math.round(poupanca.saldo));
+@@ calculadora | Calculadora
+nomes: calculadora; calculadora simples
+sobre: Faz as quatro operações.
+confere: 12 * 4 = 48
+entrada: 12 * 4
+@ html
+{{pagina:calculadora}}
+@ python
+def calcula(a, sinal, b):
+    if sinal == "+":
+        return a + b
+    if sinal == "-":
+        return a - b
+    if sinal in ("*", "x"):
+        return a * b
+    if sinal == "/":
+        if b == 0:
+            raise ValueError("não dá para dividir por zero")
+        return a / b
+    raise ValueError(f"não conheço o sinal {sinal}")
+
+
+conta = input("Conta (ex.: 12 * 4): ")
+try:
+    a, sinal, b = conta.replace(",", ".").split()
+    print(f"{a} {sinal} {b} = {calcula(float(a), sinal, float(b)):g}")
+except ValueError as erro:
+    print("Erro:", erro)
+@ js
+const contas = {
+  '+': (a, b) => a + b,
+  '-': (a, b) => a - b,
+  '*': (a, b) => a * b,
+  '/': (a, b) => { if (b === 0) throw new Error('não dá para dividir por zero'); return a / b; },
+};
+
+const [a, sinal, b] = prompt('Conta (ex.: 12 * 4):').replaceAll(',', '.').split(' ');
+if (!contas[sinal]) console.log('Não conheço o sinal', sinal);
+else console.log(`${a} ${sinal} ${b} = ${contas[sinal](Number(a), Number(b))}`);
+@@ adivinha | Jogo de adivinhar o número | n=int:100:2:100000
+nomes: adivinhar o numero; adivinhe o numero; adivinhacao; jogo de adivinhar; adivinhar numero
+sobre: O computador sorteia e você tenta acertar com dicas.
+confere: Fim
+entrada: 50; 25; 75; 10; 60; 90; 1
+@ html
+{{pagina:adivinha}}
+@ python
+import random
+
+segredo = random.randint(1, {{n}})
+for tentativa in range(1, 8):
+    palpite = int(input(f"Tentativa {tentativa} de 7 (1 a {{n}}): "))
+    if palpite == segredo:
+        print("Acertou!")
+        break
+    print("O número é maior." if palpite < segredo else "O número é menor.")
+else:
+    print("Era", segredo)
+print("Fim")
+@ js
+const segredo = Math.floor(Math.random() * {{n}}) + 1;
+let acertou = false;
+for (let t = 1; t <= 7 && !acertou; t++) {
+  const palpite = Number(prompt(`Tentativa ${t} de 7 (1 a {{n}}):`));
+  acertou = palpite === segredo;
+  console.log(acertou ? 'Acertou!' : palpite < segredo ? 'O número é maior.' : 'O número é menor.');
+}
+if (!acertou) console.log('Era', segredo);
+console.log('Fim');
+@@ jokenpo | Pedra, papel e tesoura
+nomes: pedra papel tesoura; pedra papel e tesoura; jokenpo; jo ken po
+sobre: Você contra o computador.
+confere: Computador:
+entrada: pedra
+@ html
+{{pagina:jokenpo}}
+@ python
+import random
+
+VENCE = {"pedra": "tesoura", "tesoura": "papel", "papel": "pedra"}
+voce = input("Pedra, papel ou tesoura? ").strip().lower()
+if voce not in VENCE:
+    print("Jogada inválida")
+else:
+    computador = random.choice(list(VENCE))
+    print("Computador:", computador)
+    print("Empate" if voce == computador else "Você ganhou!" if VENCE[voce] == computador else "Você perdeu")
+@ js
+const VENCE = { pedra: 'tesoura', tesoura: 'papel', papel: 'pedra' };
+const voce = prompt('Pedra, papel ou tesoura?').trim().toLowerCase();
+if (!VENCE[voce]) console.log('Jogada inválida');
+else {
+  const computador = Object.keys(VENCE)[Math.floor(Math.random() * 3)];
+  console.log('Computador:', computador);
+  console.log(voce === computador ? 'Empate' : VENCE[voce] === computador ? 'Você ganhou!' : 'Você perdeu');
+}
+@@ forca | Jogo da forca | texto=txt:oculos
+nomes: forca; jogo da forca
+sobre: Seis erros e acabou.
+confere: Ganhou
+entrada: o; c; u; l; s
+@ html
+{{pagina:forca}}
+@ python
+palavra = {{texto}}.lower()
+certas, erros = set(), 0
+while erros < 6 and not set(palavra) <= certas | {" "}:
+    print(" ".join(c if c in certas or c == " " else "_" for c in palavra), f"| erros: {erros}/6")
+    letra = input("Letra: ").strip().lower()[:1]
+    if letra and letra in palavra:
+        certas.add(letra)
+    else:
+        erros += 1
+print("Ganhou:" if erros < 6 else "Perdeu:", palavra)
+@@ senha | Gerador de senha | n=int:16:4:128
+nomes: gerador de senhas; gerador de senha; gerar senha; senha aleatoria; senha segura
+sobre: Usa sorteio próprio para segurança, não o sorteio comum.
+confere: Senha:
+@ html
+{{pagina:senha}}
+@ python
+import secrets
+import string
+
+letras = string.ascii_letters + string.digits + "!@#$%&*-_"
+print("Senha:", "".join(secrets.choice(letras) for _ in range({{n}})))
+@ js
+const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*-_';
+let senha = '';
+while (senha.length < {{n}}) {
+  // descarta o que sobraria, para todas as letras terem a mesma chance
+  const [v] = crypto.getRandomValues(new Uint8Array(1));
+  if (v < 256 - (256 % letras.length)) senha += letras[v % letras.length];
+}
+console.log('Senha:', senha);
+@@ dado | Rolar dados | n=int:2:1:100
+nomes: rolar dados; jogar dados; jogar dado; dado; sorteio; sortear; numero aleatorio; cara ou coroa
+sobre: Sorteia de 1 a 6 para cada dado.
+confere: Total:
+@ html
+{{pagina:dado}}
+@ python
+import random
+
+dados = [random.randint(1, 6) for _ in range({{n}})]
+print("Dados:", *dados)
+print("Total:", sum(dados))
+@ js
+const dados = Array.from({ length: {{n}} }, () => Math.floor(Math.random() * 6) + 1);
+console.log('Dados:', dados.join(' '));
+console.log('Total:', dados.reduce((a, b) => a + b));
+@@ temperatura | Converter temperatura | n=num:25
+nomes: converter temperatura; celsius para fahrenheit; conversor de temperatura; fahrenheit; celsius
+sobre: Celsius, Fahrenheit e Kelvin.
+confere: 77.0 °F; 298.1
+@ html
+{{pagina:conversor}}
+@ python
+celsius = {{n}}
+print(f"{celsius} °C = {celsius * 9 / 5 + 32:.1f} °F")
+print(f"{celsius} °C = {celsius + 273.15:.2f} K")
+@ js
+const celsius = {{n}};
+console.log(`${celsius} °C = ${(celsius * 9 / 5 + 32).toFixed(1)} °F`);
+console.log(`${celsius} °C = ${(celsius + 273.15).toFixed(2)} K`);
+@@ imc | Índice de massa corporal | a=num:70; b=num:1.75
+nomes: imc; indice de massa corporal; calcular imc
+sobre: Peso dividido pela altura ao quadrado, com as faixas da OMS para adultos. Não substitui avaliação de saúde.
+confere: IMC: 22.9; peso normal
+@ html
+{{pagina:imc}}
+@ python
+peso, altura = {{a}}, {{b}}
+imc = peso / altura ** 2
+faixas = [(18.5, "abaixo do peso"), (25, "peso normal"), (30, "sobrepeso"), (float("inf"), "obesidade")]
+print(f"IMC: {imc:.1f}")
+print(next(nome for limite, nome in faixas if imc < limite))
+@ js
+const peso = {{a}}, altura = {{b}};
+const imc = peso / altura ** 2;
+const faixas = [[18.5, 'abaixo do peso'], [25, 'peso normal'], [30, 'sobrepeso'], [Infinity, 'obesidade']];
+console.log(`IMC: ${imc.toFixed(1)}`);
+console.log(faixas.find(([limite]) => imc < limite)[1]);
+@@ juros | Juros compostos | a=num:1000; b=num:1; n=int:12:1:600
+nomes: juros compostos; juros; rendimento; investimento
+sobre: Valor inicial, taxa por mês em % e quantidade de meses.
+confere: 1126.83
+@ python
+capital, taxa, meses = {{a}}, {{b}} / 100, {{n}}
+total = capital * (1 + taxa) ** meses
+print(f"Total: R$ {total:.2f}")
+print(f"Juros: R$ {total - capital:.2f}")
+@ js
+const capital = {{a}}, taxa = {{b}} / 100, meses = {{n}};
+const total = capital * (1 + taxa) ** meses;
+console.log(`Total: R$ ${total.toFixed(2)}`);
+console.log(`Juros: R$ ${(total - capital).toFixed(2)}`);
+@@ bissexto | Ano bissexto | n=int:2028:1:9999
+nomes: ano bissexto; bissexto
+sobre: Divisível por 4, menos os séculos que não são divisíveis por 400.
+confere: 2028 é bissexto
+@ python
+ano = {{n}}
+bissexto = ano % 4 == 0 and (ano % 100 != 0 or ano % 400 == 0)
+print(ano, "é bissexto" if bissexto else "não é bissexto")
+@ js
+const ano = {{n}};
+const bissexto = ano % 4 === 0 && (ano % 100 !== 0 || ano % 400 === 0);
+console.log(ano, bissexto ? 'é bissexto' : 'não é bissexto');
+@@ datas | Diferença entre datas
+nomes: diferenca entre datas; dias entre datas; calcular idade; idade; dias entre duas datas
+sobre: Dias entre duas datas e idade em anos completos.
+confere: 365 dias; 20 anos
+@ python
+from datetime import date
+
+inicio, fim = date(2025, 1, 1), date(2026, 1, 1)
+print((fim - inicio).days, "dias")
+nascimento, hoje = date(2005, 6, 15), date(2026, 3, 1)
+idade = hoje.year - nascimento.year - ((hoje.month, hoje.day) < (nascimento.month, nascimento.day))
+print(idade, "anos")
+@ js
+const dia = (a, m, d) => new Date(Date.UTC(a, m - 1, d));
+const inicio = dia(2025, 1, 1), fim = dia(2026, 1, 1);
+console.log(Math.round((fim - inicio) / 86400000), 'dias');
+const nasc = dia(2005, 6, 15), hoje = dia(2026, 3, 1);
+let idade = hoje.getUTCFullYear() - nasc.getUTCFullYear();
+if (hoje < dia(hoje.getUTCFullYear(), nasc.getUTCMonth() + 1, nasc.getUTCDate())) idade--;
+console.log(idade, 'anos');
+@@ duplicados | Remover repetidos | lista=nums:3,1,3,2,1
+nomes: remover duplicados; remover repetidos; tirar repetidos; itens unicos; remove duplicados
+sobre: Mantém a ordem em que apareceram.
+confere: [3, 1, 2]
+@ python
+lista = [{{lista}}]
+print(list(dict.fromkeys(lista)))
+@ js
+const lista = [{{lista}}];
+console.log([...new Set(lista)]);
+@@ mochila | Problema da mochila
+nomes: problema da mochila; mochila; knapsack; programacao dinamica
+sobre: Escolhe os itens de maior valor sem passar do peso.
+confere: Valor: 220; água; comida
+@ python
+itens = [("água", 10, 60), ("comida", 40, 160), ("livro", 30, 90)]  # nome, peso, valor
+capacidade = 50
+
+melhor = [(0, [])] * (capacidade + 1)
+for nome, peso, valor in itens:
+    for c in range(capacidade, peso - 1, -1):
+        total, lista = melhor[c - peso]
+        if total + valor > melhor[c][0]:
+            melhor[c] = (total + valor, lista + [nome])
+print("Valor:", melhor[capacidade][0])
+print("Levar:", ", ".join(melhor[capacidade][1]))
+@ js
+const itens = [['água', 10, 60], ['comida', 40, 160], ['livro', 30, 90]]; // nome, peso, valor
+const capacidade = 50;
+
+const melhor = Array.from({ length: capacidade + 1 }, () => [0, []]);
+for (const [nome, peso, valor] of itens) {
+  for (let c = capacidade; c >= peso; c--) {
+    const [total, lista] = melhor[c - peso];
+    if (total + valor > melhor[c][0]) melhor[c] = [total + valor, [...lista, nome]];
+  }
+}
+console.log('Valor:', melhor[capacidade][0]);
+console.log('Levar:', melhor[capacidade][1].join(', '));
+@@ troco | Troco com menos notas | n=int:187:0:1000000
+nomes: troco; calcular troco; notas e moedas; menor numero de notas; caixa eletronico
+sobre: Com as notas do real, pegar sempre a maior possível dá certo.
+confere: 1 x R$ 100; 1 x R$ 50; 1 x R$ 20; 1 x R$ 10; 1 x R$ 5; 1 x R$ 2
+@ python
+resto = {{n}}
+for nota in (100, 50, 20, 10, 5, 2, 1):
+    quantas, resto = divmod(resto, nota)
+    if quantas:
+        print(f"{quantas} x R$ {nota}")
+@ js
+let resto = {{n}};
+for (const nota of [100, 50, 20, 10, 5, 2, 1]) {
+  const quantas = Math.floor(resto / nota);
+  resto %= nota;
+  if (quantas) console.log(`${quantas} x R$ ${nota}`);
+}
+@@ permutacoes | Permutações e combinações | texto=txt:abc
+nomes: permutacoes; combinacoes; todas as combinacoes; permutacao; combinacao
+sobre: Todas as ordens possíveis das letras e todos os pares.
+confere: abc acb bac bca cab cba; ab ac bc
+@ python
+from itertools import combinations, permutations
+
+letras = {{texto}}
+print(*("".join(p) for p in permutations(letras)))
+print(*("".join(c) for c in combinations(letras, 2)))
+@ js
+const permuta = s => (s.length < 2 ? [s] : [...s].flatMap((c, i) => permuta(s.slice(0, i) + s.slice(i + 1)).map(r => c + r)));
+
+const letras = {{texto}};
+console.log(permuta(letras).join(' '));
+console.log([...letras].flatMap((a, i) => [...letras.slice(i + 1)].map(b => a + b)).join(' '));
+@@ rainhas | N rainhas | n=int:6:4:9
+nomes: rainhas; n rainhas; oito rainhas; backtracking
+sobre: Põe n rainhas num tabuleiro sem que se ataquem (tentativa e volta).
+confere: Soluções: 4
+@ python
+def rainhas(n, colunas=()):
+    if len(colunas) == n:
+        yield colunas
+        return
+    linha = len(colunas)
+    for c in range(n):
+        if all(c != k and abs(c - k) != linha - i for i, k in enumerate(colunas)):
+            yield from rainhas(n, colunas + (c,))
+
+
+solucoes = list(rainhas({{n}}))
+for c in solucoes[0]:
+    print("." * c + "R" + "." * ({{n}} - c - 1))
+print("Soluções:", len(solucoes))
+@ js
+function* rainhas(n, colunas = []) {
+  if (colunas.length === n) { yield colunas; return; }
+  for (let c = 0; c < n; c++) {
+    if (colunas.every((k, i) => c !== k && Math.abs(c - k) !== colunas.length - i)) yield* rainhas(n, [...colunas, c]);
+  }
+}
+
+const solucoes = [...rainhas({{n}})];
+for (const c of solucoes[0]) console.log('.'.repeat(c) + 'R' + '.'.repeat({{n}} - c - 1));
+console.log('Soluções:', solucoes.length);
+@@ sudoku | Resolver Sudoku
+nomes: sudoku; resolver sudoku; resolvedor de sudoku
+sobre: O zero é casa vazia. Tenta, e volta quando não dá.
+confere: 534678912; 345286179
+@ python
+jogo = ["530070000", "600195000", "098000060", "800060003", "400803001", "700020006", "060000280", "000419005", "000080079"]
+mesa = [[int(c) for c in linha] for linha in jogo]
+
+
+def cabe(l, c, v):
+    if v in mesa[l] or any(mesa[i][c] == v for i in range(9)):
+        return False
+    bl, bc = l // 3 * 3, c // 3 * 3
+    return all(mesa[bl + i][bc + j] != v for i in range(3) for j in range(3))
+
+
+def resolve():
+    for l in range(9):
+        for c in range(9):
+            if mesa[l][c] == 0:
+                for v in range(1, 10):
+                    if cabe(l, c, v):
+                        mesa[l][c] = v
+                        if resolve():
+                            return True
+                        mesa[l][c] = 0
+                return False
+    return True
+
+
+print("Resolvido" if resolve() else "Não tem solução")
+for linha in mesa:
+    print("".join(map(str, linha)))
+@ js
+const jogo = ['530070000', '600195000', '098000060', '800060003', '400803001', '700020006', '060000280', '000419005', '000080079'];
+const mesa = jogo.map(l => [...l].map(Number));
+
+function cabe(l, c, v) {
+  const bl = l - (l % 3), bc = c - (c % 3);
+  for (let i = 0; i < 9; i++) {
+    if (mesa[l][i] === v || mesa[i][c] === v || mesa[bl + Math.floor(i / 3)][bc + (i % 3)] === v) return false;
+  }
+  return true;
+}
+function resolve() {
+  for (let l = 0; l < 9; l++) for (let c = 0; c < 9; c++) {
+    if (mesa[l][c]) continue;
+    for (let v = 1; v <= 9; v++) {
+      if (!cabe(l, c, v)) continue;
+      mesa[l][c] = v;
+      if (resolve()) return true;
+      mesa[l][c] = 0;
+    }
+    return false;
+  }
+  return true;
+}
+
+console.log(resolve() ? 'Resolvido' : 'Não tem solução');
+for (const l of mesa) console.log(l.join(''));
+@@ vida | Jogo da vida
+nomes: jogo da vida; game of life; conway; automato celular
+sobre: Células nascem com 3 vizinhas e seguem vivas com 2 ou 3.
+confere: Geração 1; ###
+@ html
+{{pagina:vida}}
+@ python
+from collections import Counter
+
+vivas = {(2, 1), (2, 2), (2, 3)}
+for geracao in range(3):
+    print("Geração", geracao)
+    for y in range(5):
+        print("".join("#" if (x, y) in vivas else "." for x in range(5)))
+    vizinhos = Counter((x + dx, y + dy) for x, y in vivas for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
+    vivas = {p for p, n in vizinhos.items() if n == 3 or n == 2 and p in vivas}
+@@ memo | Guardar resultados (memoização) | n=int:80:1:300
+nomes: memoizacao; cache; memorizar resultados; decorador; decorator
+sobre: Guarda respostas já calculadas. O Fibonacci recursivo passa de bilhões de passos para n passos.
+confere: 23416728348467685
+@ python
+from functools import cache
+
+
+@cache
+def fibonacci(n):
+    return n if n < 2 else fibonacci(n - 1) + fibonacci(n - 2)
+
+
+print(fibonacci({{n}}))
+@ js
+function comMemoria(f) {
+  const guardado = new Map();
+  return n => {
+    if (!guardado.has(n)) guardado.set(n, f(n));
+    return guardado.get(n);
+  };
+}
+
+const fibonacci = comMemoria(n => (n < 2 ? BigInt(n) : fibonacci(n - 1) + fibonacci(n - 2)));
+console.log(String(fibonacci({{n}})));
+@@ objetos | Ordenar, filtrar e agrupar objetos
+nomes: ordenar objetos; agrupar por; filtrar lista; filtrar; ordenar por campo; lista de dicionarios; map filter reduce; ordenar dicionario
+sobre: As três operações mais usadas com listas de registros.
+confere: Mais caro: Mochila; papelaria: 2
+@ python
+from collections import defaultdict
+
+produtos = [
+    {"nome": "Lápis", "tipo": "papelaria", "preco": 2.5},
+    {"nome": "Mochila", "tipo": "bolsas", "preco": 120},
+    {"nome": "Caderno", "tipo": "papelaria", "preco": 18.9},
+]
+por_preco = sorted(produtos, key=lambda p: p["preco"], reverse=True)
+print("Mais caro:", por_preco[0]["nome"])
+print("Até 20 reais:", [p["nome"] for p in produtos if p["preco"] <= 20])
+grupos = defaultdict(list)
+for p in produtos:
+    grupos[p["tipo"]].append(p["nome"])
+for tipo, nomes in grupos.items():
+    print(f"{tipo}: {len(nomes)}")
+@ js
+const produtos = [
+  { nome: 'Lápis', tipo: 'papelaria', preco: 2.5 },
+  { nome: 'Mochila', tipo: 'bolsas', preco: 120 },
+  { nome: 'Caderno', tipo: 'papelaria', preco: 18.9 },
+];
+const porPreco = [...produtos].sort((a, b) => b.preco - a.preco);
+console.log('Mais caro:', porPreco[0].nome);
+console.log('Até 20 reais:', produtos.filter(p => p.preco <= 20).map(p => p.nome));
+const grupos = {};
+for (const p of produtos) (grupos[p.tipo] ||= []).push(p.nome);
+for (const [tipo, nomes] of Object.entries(grupos)) console.log(`${tipo}: ${nomes.length}`);
+@@ lcs | Maior sequência comum | texto=txt:computador; texto2=txt:comutar
+nomes: maior sequencia comum; lcs; subsequencia comum
+sobre: É a ideia por trás dos programas que comparam textos.
+confere: comuta
+@ python
+def lcs(a, b):
+    t = [[""] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
+            t[i][j] = t[i - 1][j - 1] + x if x == y else max(t[i - 1][j], t[i][j - 1], key=len)
+    return t[-1][-1]
+
+
+print(lcs({{texto}}, {{texto2}}))
+@ js
+function lcs(a, b) {
+  const t = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(''));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    t[i][j] = a[i - 1] === b[j - 1] ? t[i - 1][j - 1] + a[i - 1]
+      : t[i - 1][j].length >= t[i][j - 1].length ? t[i - 1][j] : t[i][j - 1];
+  }
+  return t[a.length][b.length];
+}
+
+console.log(lcs({{texto}}, {{texto2}}));
+@@ levenshtein | Distância entre palavras | texto=txt:casa; texto2=txt:caixa
+nomes: levenshtein; distancia de edicao; palavras parecidas; corretor ortografico; distancia entre palavras
+sobre: Quantas letras trocar, pôr ou tirar para uma virar a outra.
+confere: 2
+@ python
+def distancia(a, b):
+    linha = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        nova = [i]
+        for j, y in enumerate(b, 1):
+            nova.append(min(linha[j] + 1, nova[-1] + 1, linha[j - 1] + (x != y)))
+        linha = nova
+    return linha[-1]
+
+
+print(distancia({{texto}}, {{texto2}}))
+@ js
+function distancia(a, b) {
+  let linha = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const nova = [i];
+    for (let j = 1; j <= b.length; j++) nova.push(Math.min(linha[j] + 1, nova[j - 1] + 1, linha[j - 1] + (a[i - 1] !== b[j - 1])));
+    linha = nova;
+  }
+  return linha.at(-1);
+}
+
+console.log(distancia({{texto}}, {{texto2}}));
+@@ raiz | Raiz quadrada por Newton | n=num:2
+nomes: raiz quadrada; metodo de newton; newton
+sobre: Chuta, faz a média e repete até acertar.
+confere: 1.41421356
+@ python
+def raiz(n):
+    if n < 0:
+        raise ValueError("não existe raiz real de número negativo")
+    x = n or 1
+    for _ in range(100):
+        x = (x + n / x) / 2
+    return x
+
+
+print(f"{raiz({{n}}):.8f}")
+@ js
+function raiz(n) {
+  if (n < 0) throw new Error('não existe raiz real de número negativo');
+  let x = n || 1;
+  for (let i = 0; i < 100; i++) x = (x + n / x) / 2;
+  return x;
+}
+
+console.log(raiz({{n}}).toFixed(8));
+@@ bhaskara | Equação do segundo grau | a=num:1; b=num:-5; c=num:6
+nomes: bhaskara; equacao do segundo grau; equacao de segundo grau; raizes da equacao
+sobre: Fórmula de Bhaskara para ax² + bx + c = 0, com a diferente de zero.
+confere: 3; 2
+@ python
+import math
+
+a, b, c = {{a}}, {{b}}, {{c}}
+delta = b * b - 4 * a * c
+print("Delta:", delta)
+if delta < 0:
+    print("Não tem raiz real")
+else:
+    print(f"x1 = {(-b + math.sqrt(delta)) / (2 * a):g}")
+    print(f"x2 = {(-b - math.sqrt(delta)) / (2 * a):g}")
+@ js
+const a = {{a}}, b = {{b}}, c = {{c}};
+const delta = b * b - 4 * a * c;
+console.log('Delta:', delta);
+if (delta < 0) console.log('Não tem raiz real');
+else {
+  console.log('x1 =', (-b + Math.sqrt(delta)) / (2 * a));
+  console.log('x2 =', (-b - Math.sqrt(delta)) / (2 * a));
+}
+@@ collatz | Sequência de Collatz | n=int:6:1:1000000
+nomes: collatz; conjectura de collatz
+sobre: Par divide por 2, ímpar vira 3n + 1. Ninguém provou que sempre chega a 1.
+confere: 6 3 10 5 16 8 4 2 1
+@ python
+n = {{n}}
+passos = [n]
+while n != 1:
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    passos.append(n)
+print(*passos)
+@ js
+let n = {{n}};
+const passos = [n];
+while (n !== 1) {
+  n = n % 2 === 0 ? n / 2 : 3 * n + 1;
+  passos.push(n);
+}
+console.log(passos.join(' '));
+@@ pascal | Triângulo de Pascal | n=int:6:1:20
+nomes: triangulo de pascal; pascal
+sobre: Cada número é a soma dos dois de cima.
+confere: 1 5 10 10 5 1
+@ python
+linha = [1]
+for _ in range({{n}}):
+    print(" ".join(map(str, linha)).center({{n}} * 4))
+    linha = [a + b for a, b in zip([0] + linha, linha + [0])]
+@ js
+let linha = [1];
+for (let i = 0; i < {{n}}; i++) {
+  console.log(linha.join(' '));
+  linha = [...linha, 0].map((v, k) => v + (linha[k - 1] || 0));
+}
+@@ piramide | Pirâmide de asteriscos | n=int:5:1:40
+nomes: piramide; triangulo de asteriscos; asteriscos; piramide de estrelas; desenhar com asteriscos
+sobre: Repetição dentro de repetição, em versão curta.
+confere: *********
+@ python
+altura = {{n}}
+for i in range(1, altura + 1):
+    print(" " * (altura - i) + "*" * (2 * i - 1))
+@ js
+const altura = {{n}};
+for (let i = 1; i <= altura; i++) console.log(' '.repeat(altura - i) + '*'.repeat(2 * i - 1));
+@@ senhaforte | Avaliar a força de uma senha | texto=txt:Cafe#Quente2026
+nomes: senha forte; validar senha; forca da senha; verificar senha
+sobre: Regras simples de tamanho e variedade. Não sabe se a senha já vazou.
+confere: forte
+@ python
+import re
+
+senha = {{texto}}
+regras = {
+    "12 letras ou mais": len(senha) >= 12,
+    "minúscula": re.search(r"[a-z]", senha),
+    "maiúscula": re.search(r"[A-Z]", senha),
+    "número": re.search(r"\d", senha),
+    "símbolo": re.search(r"[^\w\s]", senha),
+}
+faltam = [nome for nome, ok in regras.items() if not ok]
+print("forte" if not faltam else "fraca: falta " + ", ".join(faltam))
+@ js
+const senha = {{texto}};
+const regras = {
+  '12 letras ou mais': senha.length >= 12,
+  minúscula: /[a-z]/.test(senha),
+  maiúscula: /[A-Z]/.test(senha),
+  número: /\d/.test(senha),
+  símbolo: /[^\w\s]/.test(senha),
+};
+const faltam = Object.keys(regras).filter(r => !regras[r]);
+console.log(faltam.length ? 'fraca: falta ' + faltam.join(', ') : 'forte');
+@@ graficobarras | Gráfico de barras
+nomes: grafico de barras; grafico de colunas; grafico; fazer um grafico; plotar grafico
+sobre: Usa o ajudante de gráficos da VAMIA. No computador, em Python, troque por matplotlib.
+confere: Gráfico pronto
+@ python
+import grafico  # só existe aqui na VAMIA
+
+vendas = {"seg": 12, "ter": 18, "qua": 9, "qui": 22, "sex": 30}
+grafico.barras(vendas, titulo="Vendas da semana")
+print("Gráfico pronto")
+@ js
+const vendas = { seg: 12, ter: 18, qua: 9, qui: 22, sex: 30 };
+grafico.barras(vendas, { titulo: 'Vendas da semana' }); // só existe aqui na VAMIA
+console.log('Gráfico pronto');
+@@ graficofuncao | Gráfico de uma função
+nomes: grafico de linha; grafico de funcao; grafico do seno; plotar funcao; grafico de uma funcao; grafico seno e cosseno
+sobre: Calcula muitos pontos e liga com uma linha. Funciona igual com matplotlib no computador.
+confere: Gráfico pronto
+@ python
+import math
+
+import matplotlib.pyplot as plt  # aqui na VAMIA é uma imitação simples
+
+xs = [i / 10 for i in range(-63, 64)]
+plt.plot(xs, [math.sin(x) for x in xs], label="seno")
+plt.plot(xs, [math.cos(x) for x in xs], label="cosseno")
+plt.title("Seno e cosseno")
+plt.legend()
+plt.show()
+print("Gráfico pronto")
+@ js
+const xs = Array.from({ length: 127 }, (_, i) => (i - 63) / 10);
+grafico.linha(xs, xs.map(Math.sin), {
+  titulo: 'Seno e cosseno', nome: 'seno',
+  series: [{ x: xs, y: xs.map(Math.cos), nome: 'cosseno' }],
+});
+console.log('Gráfico pronto');
+@@ regressao | Regressão linear
+nomes: regressao linear; reta de tendencia; prever valor; minimos quadrados; previsao
+sobre: Acha a reta que passa mais perto dos pontos.
+confere: y = 2.00x + 1.00; 21.00
+@ python
+xs = [1, 2, 3, 4, 5]
+ys = [3, 5, 7, 9, 11]
+n = len(xs)
+mx, my = sum(xs) / n, sum(ys) / n
+a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+b = my - a * mx
+print(f"y = {a:.2f}x + {b:.2f}")
+print(f"Para x = 10: {a * 10 + b:.2f}")
+@ js
+const xs = [1, 2, 3, 4, 5], ys = [3, 5, 7, 9, 11];
+const media = l => l.reduce((a, b) => a + b, 0) / l.length;
+const mx = media(xs), my = media(ys);
+const a = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+const b = my - a * mx;
+console.log(`y = ${a.toFixed(2)}x + ${b.toFixed(2)}`);
+console.log(`Para x = 10: ${(a * 10 + b).toFixed(2)}`);
+@@ api | Buscar dados de uma API
+nomes: chamar api; chamar uma api; consumir api; fetch; requisicao http; buscar dados da internet; usar api; requisicao
+sobre: Trata erro de rede e de resposta. Aqui na VAMIA a caixa de código não tem rede, então ele cai no aviso; no seu site ou computador ele busca de verdade.
+confere: Não deu certo
+@ js
+async function busca(endereco) {
+  const resposta = await fetch(endereco);
+  if (!resposta.ok) throw new Error(`o site respondeu ${resposta.status}`);
+  return resposta.json();
+}
+
+try {
+  const dados = await busca('https://brasilapi.com.br/api/cep/v1/01001000');
+  console.log(dados.street, '-', dados.city);
+} catch (erro) {
+  console.log('Não deu certo:', erro.message);
+}
+@ python
+import json
+import urllib.request
+
+endereco = "https://brasilapi.com.br/api/cep/v1/01001000"
+try:
+    with urllib.request.urlopen(endereco, timeout=10) as resposta:
+        dados = json.load(resposta)
+    print(dados["street"], "-", dados["city"])
+except OSError as erro:
+    print("Não deu certo:", erro)
+@@ debounce | Esperar a pessoa parar de digitar (debounce) | n=int:300:0:60000
+nomes: debounce; esperar parar de digitar; throttle
+sobre: Várias chamadas seguidas viram uma só, no fim.
+confere: Buscando: abc
+@ js
+function espera(f, ms) {
+  let relogio;
+  return (...args) => {
+    clearTimeout(relogio);
+    relogio = setTimeout(() => f(...args), ms);
+  };
+}
+
+const busca = espera(texto => console.log('Buscando:', texto), {{n}});
+busca('a');
+busca('ab');
+busca('abc');
+@@ arquivo | Ler e escrever arquivo de texto
+nomes: ler arquivo; escrever arquivo; ler um arquivo; salvar em arquivo; arquivo de texto; abrir arquivo; gravar arquivo; ler arquivo txt
+sobre: O `with` fecha o arquivo sozinho, mesmo se der erro.
+confere: 1: primeira linha; 2: segunda linha
+@ python
+with open("notas.txt", "w", encoding="utf-8") as arquivo:
+    arquivo.write("primeira linha\nsegunda linha\n")
+
+with open("notas.txt", encoding="utf-8") as arquivo:
+    for numero, linha in enumerate(arquivo, 1):
+        print(f"{numero}: {linha.rstrip()}")
+@@ cronometropy | Contagem regressiva | n=int:3:1:3600
+nomes: contagem regressiva; temporizador; timer
+sobre: Conta os segundos até zero.
+confere: 1; Acabou!
+@ html
+{{pagina:temporizador}}
+@ python
+import time
+
+for falta in range({{n}}, 0, -1):
+    print(falta)
+    time.sleep(1)
+print("Acabou!")
+@ js
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+
+for (let falta = {{n}}; falta > 0; falta--) {
+  console.log(falta);
+  await espera(1000);
+}
+console.log('Acabou!');

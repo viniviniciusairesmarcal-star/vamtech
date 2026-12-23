@@ -1,0 +1,88 @@
+# pedidos gerais à VAMIA, para o ouvido aprender que palavras andam juntas. (a|b|) é escolha; {x} vem das listas no fim.
+quem (foi|é|era|inventou|descobriu) {gente}
+(quando|onde|em que ano) (nasceu|morreu) {gente}
+(o que|quem) (é|significa) {tema}
+o que (significa|quer dizer) (a palavra|a gíria|a expressão|) {palavra}
+qual (é|) a capital (do|da|de) {pais}
+(qual|quanto) (é|) (a altura|o tamanho|a população|a idade|o peso) (do|da|de) {pais}
+(me explica|explica|me fala sobre|fala sobre|me conta sobre|conta sobre|pesquisa sobre|pesquisa|busca|procura) {tema}
+(como|por que|para que) (funciona|serve|acontece) (o|a|um|uma) {coisa}
+(quais|que) (são|) as (notícias|novidades) (de hoje|do dia|sobre {tema}|)
+quanto (está|tá|custa) (o|) (dólar|euro|bitcoin) (hoje|agora|)
+(traduz|traduza|traduzir) {frase} para (o|) {idioma}
+como (se|) (diz|fala|escreve) {palavra} em {idioma}
+(resume|resuma|faz um resumo de|faz um resumo) (esse|este|o|) (texto|arquivo|livro|documento|capítulo)
+(resume|resuma) (isso|a conversa|a reunião|em três pontos)
+(corrige|corrija|melhora|revisa) (esse|este|o|) (texto|código|e-mail|parágrafo)
+deixa (mais|) (formal|informal|curto|claro|engraçado)
+(escreve|faz|cria|monta) (um|uma) (e-mail|carta|poema|história|redação|lista|convite|mensagem|bilhete|currículo) (sobre {tema}|para {quem}|)
+(desenha|cria|faz) (um|uma|) (desenho de|imagem de|) (um|uma) {desenho} (com|e) (um|uma) {desenho}
+(desenha|desenhe) (um|uma) {desenho} {cor}
+(muda|troca) a cor (do|da) {desenho} para {cor}
+(tira|apaga|coloca|aumenta) (o|a) {desenho}
+(faz|cria) (uma música|um som|uma trilha) (calma|triste|alegre|de terror|de ninar|de samba|eletrônica|)
+(faz|cria|monta) (uma planilha|uma tabela|um gráfico|um pdf|um slide|um site|um cartaz|um logo|um vídeo) (sobre {tema}|para {quem}|com {tema}|)
+(lê|leia|abre) (esse|o|este) (arquivo|texto|print|pdf|documento) (em voz alta|para mim|)
+o que está escrito (aqui|nessa foto|nesse papel|na imagem)
+que cor é (essa|esse|isso)
+(resolve|calcula) (a equação|a conta|o problema|) (x mais|dois x mais|três x menos) {n} igual a {n}
+qual (é|) a (média|soma|raiz|metade|área) de {n} (e|mais) {n}
+(converte|converta|quanto é|quantos são) {n} (metros|quilômetros|quilos|litros|graus|milhas|polegadas|horas|minutos) em (centímetros|metros|gramas|minutos|segundos|quilômetros)
+quantos dias faltam (para|pro) (o natal|o ano novo|meu aniversário|as férias|a prova)
+que dia (cai|vai cair) (o natal|a páscoa|o carnaval)
+(lembra|guarda|grava|anota) que (eu|meu|minha) (sou|gosto de|moro em|nome é|aniversário é) {palavra}
+o que você (sabe|lembra) (sobre mim|de mim|do que eu falei)
+(esquece|apaga) (isso|tudo|o que eu falei|a conversa)
+me chame de {palavra}
+(começa|cria|abre) um projeto chamado {tema}
+(procura|busca) (na conversa|no histórico|nas conversas) {tema}
+(liga|desliga|ativa|desativa) (o modo anônimo|o modo conversa|a voz|a internet)
+(cria|roda|começa|para) (a|uma) rotina (bom dia|boa noite|de estudo|da manhã|)
+(coloca|bota|põe|adiciona) {palavra} na (lista de compras|lista de tarefas|agenda)
+(o que tem|lê|mostra) (na|a) (minha|) (lista de compras|lista de tarefas|agenda|lista)
+(gastei|paguei) {n} reais (no|na|em) (mercado|lanche|farmácia|ônibus|almoço|cinema)
+quanto (eu|) (já|) gastei (esse mês|hoje|essa semana|com comida)
+(começa|inicia) (um|o) (pomodoro|cronômetro|temporizador|estudo) (de {n} minutos|)
+(me faz|faz) (uma pergunta|um quiz|perguntas) (sobre {tema}|)
+(me conta|conta) (uma piada|uma história|uma curiosidade|um segredo|outra)
+(vamos jogar|quero jogar|joga) (forca|jogo da velha|par ou ímpar|adivinha|vinte perguntas|)
+(gera|cria) uma senha (forte|segura|de {n} letras)
+(esse|essa) (link|mensagem) é (golpe|confiável|segura|verdadeira)
+(cara ou coroa|joga um dado|sorteia um número|escolhe um nome)
+(fala|responde) mais (devagar|rápido|alto|baixo|curto)
+(para de falar|continua|repete|de novo|explica melhor|não entendi|mais uma vez|pode parar)
+(oi|olá|bom dia|boa tarde|boa noite|e aí) (tudo bem|vamia|como você está|beleza|)
+(quem é você|qual é o seu nome|quem te criou|você é uma pessoa|o que você sabe fazer|você me entende)
+(estou|tô|eu estou) (triste|cansado|feliz|com fome|com sono|entediado|nervoso|ansioso|bem|mal)
+(obrigado|obrigada|valeu|tchau|até mais|legal|muito bom|que legal|perfeito)
+(e|) (amanhã|ontem|depois|e em {pais}|e a de {pais}|e o de {pais})
+(como faz|me ensina a fazer|receita de) (bolo|arroz|pão|café|macarrão|panqueca|pudim)
+(devo|será que eu devo|é melhor) (estudar|sair|comprar|esperar|dormir) ou (trabalhar|ficar|vender|ir|descansar)
+(exporta|baixa|apaga|mostra|salva) (os|todos os|) meus dados
+(caí|cai|caiu|meu pai caiu|minha avó caiu) (num|em um|no) golpe (do pix|do whatsapp|no telefone|)
+(quais|que) dados (meus|) (estão guardados|você guarda|você tem)
+(tem|quais são|mostra) (as|) (permissões|novidades|atualização) (de internet|do app|)
+(o que há de novo|o que mudou) (em você|no app|)
+(verifica|confere|valida) (esse|o) (cpf|boleto|link|código de barras)
+(compartilha|exporta|salva) (a|essa) conversa (em pdf|por link|)
+(meu|o) (código|programa|computador|site) (deu erro|travou|não funciona|parou|está com defeito)
+(como|) (mato|encerro|fecho) (um|o) (processo|programa) (travado|no linux|no windows|)
+(o jogo|o filme|a prova|a festa|o show) (foi|é|estava) (de matar|de morrer|um incêndio|um tiro|uma bomba|sensacional)
+(qual|como é) o som (de|da) (uma ambulância|um tiro|uma explosão|uma sirene|uma bomba)
+(desenha|imagem de) (um|uma) (ambulância|bombeiro|policial|incêndio|hospital|coração|médico)
+(resume|traduz|explica) (o texto|a notícia|a matéria) sobre (o incêndio|o acidente|o assalto|o crime|a morte de {gente})
+(quando|como) (morreu|foi morto) {gente}
+(já|) tomei (o|meu|) remédio (da pressão|de hoje|da manhã|da noite|do dia|)
+(marca|anota) o remédio como tomado
+(liga|desliga|testa|cadastra) (o|um) (webhook|modo cego|sensor|robô)
+(põe|coloca|bota) (leite|pão|arroz|ovos|café|sabão) na lista de compras
+@gente santos dumont|machado de assis|tiradentes|dom pedro|albert einstein|isaac newton|pelé|ayrton senna|monteiro lobato|marie curie|leonardo da vinci|cristóvão colombo|pedro álvares cabral|zumbi dos palmares|princesa isabel|getúlio vargas|oscar niemeyer|tarsila do amaral|carlos drummond de andrade|clarice lispector|napoleão|cleópatra|nelson mandela|galileu galilei|charles darwin|beethoven|mozart|shakespeare|neymar|jorge amado
+@pais brasil|argentina|portugal|frança|espanha|itália|alemanha|japão|china|índia|estados unidos|méxico|canadá|inglaterra|rússia|chile|peru|uruguai|paraguai|bolívia|colômbia|áfrica do sul|egito|austrália|grécia|suíça|holanda|bahia|são paulo|rio de janeiro|minas gerais|recife|curitiba|salvador|brasília|manaus|everest|lua|sol|terra
+@tema fotossíntese|gravidade|segunda guerra mundial|revolução francesa|independência do brasil|inteligência artificial|buraco negro|sistema solar|dinossauros|energia solar|aquecimento global|futebol|basquete|música|história|matemática|química|física|biologia|geografia|literatura|óculos|robôs|cinema|animais|plantas|saúde|dinheiro|viagem|feira de ciências|escravidão|república|átomo|célula|vulcão|terremoto|internet|computador
+@coisa motor|avião|geladeira|celular|óculos|bateria|foguete|telescópio|coração|chuva|arco íris|micro-ondas|trem|bússola|vacina|relógio
+@palavra casa|água|amor|obrigado|saudade|cachorro|gato|livro|escola|comida|amigo|leite|pão|arroz|feijão|ovos|café|bom dia|por favor|quanto custa|onde fica|carro|flor|estrela|banheiro|tempo|azul|vermelho|trabalho
+@frase bom dia|eu gosto de música|onde fica o banheiro|quanto custa isso|eu quero água|minha casa é azul|eu estou perdido|preciso de ajuda|muito obrigado|como você está
+@idioma inglês|espanhol|francês|italiano|alemão|japonês|português|coreano|chinês
+@quem o professor|a professora|minha mãe|meu pai|o chefe|a escola|um amigo|minha namorada|o cliente|uma padaria|uma loja
+@desenho casa|sol|lua|árvore|gato|cachorro|carro|barco|praia|montanha|flor|estrela|nuvem|foguete|robô|peixe|pássaro|coqueiro|castelo|avião|coração|pessoa
+@cor azul|vermelho|verde|amarelo|preto|branco|rosa|roxo|laranja|vermelha|amarela|preta|branca

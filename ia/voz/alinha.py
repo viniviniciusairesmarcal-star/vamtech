@@ -1,6 +1,6 @@
 """A rede já treinada diz onde cada palavra começa e termina; daí sai um banco de palavras de gente de verdade.
 python alinha.py pesos.pt -> pronto/banco.json: palavra -> [[arquivo, inicio, tamanho, pessoa], ...]"""
-import sys, json, random, collections, numpy as np, torch
+import os, sys, json, random, collections, numpy as np, torch
 from multiprocessing import Pool; from ouvido import *; from sons import *
 Q = HOP * SUB
 def caminho(E, alvo, solto):                             # melhor encaixe das letras no tempo. solto: pode haver restos de outras palavras nas pontas
@@ -14,7 +14,7 @@ def caminho(E, alvo, solto):                             # melhor encaixe das le
     s = S - 1 if D[-1] > D[-2] else S - 2; tot = D[s]; f = [None] * len(alvo)
     for t in range(T - 1, -1, -1):
         if s % 2: i = s // 2; f[i] = (t, f[i][1] if f[i] else t)
-        s -= bk[t, s]
+        s -= int(bk[t, s])
     if any(x is None for x in f): return None
     a, b = f[0][0], f[-1][1]; return f, float(np.mean([E[x[0]:x[1] + 1, IX[c]].max() for x, c in zip(f, alvo)]))
 def mede(z):
@@ -29,8 +29,13 @@ def mede(z):
     return o
 if __name__ == "__main__":
     S = Sons(3); S.fonte = {"som": S.som, "mls": np.memmap(f"{B}/pronto/mls.i16", np.int16, "r")}; mede.S = S; r = random.Random(0); net = Ouvido(); net.load_state_dict(torch.load(sys.argv[1])); M = json.load(open(f"{B}/pronto/mls.json")); G = {}; [G.setdefault(i[3], []).append(i) for i in M]
-    L = [("som", i) for i in S.pal + S.palfora] + [("som", i) for i in S.frases] + [("mls", i) for v in G.values() for i in r.sample(v, min(len(v), 1500))]; r.shuffle(L); torch.set_num_threads(1); banco = collections.defaultdict(list); fora = collections.defaultdict(list); ped = {"vam": [], "tec": [], "ia": []}; ns = []
-    with Pool(4) as P:
+    L = [("som", i) for i in S.pal + S.palfora] + [("som", i) for i in S.frases] + [("mls", i) for v in G.values() for i in r.sample(v, min(len(v), 500))]; r.shuffle(L); cmd = set(open(f"{B}/pronto/comandos.txt").read().split()); ja = collections.Counter(); K = []
+    for g, i in L:                                       # basta um punhado de vozes por palavra; as dos comandos ganham mais
+        w = i[2]
+        if " " not in w and i[3] not in S.fora: ja[w] += 1; K += [(g, i)] if ja[w] <= (120 if w in cmd or w.startswith("tec") or w in ("vamos", "vamo") else 8) else []
+        else: K.append((g, i))
+    L = K; L = L[:int(os.environ.get('SO', 10 ** 9))]; ns_total = len(L); torch.set_num_threads(1); banco = collections.defaultdict(list); fora = collections.defaultdict(list); ped = {"vam": [], "tec": [], "ia": []}; ns = []
+    with Pool(int(os.environ.get("NUCLEOS", 4))) as P:
         for o in P.imap_unordered(mede, [(net, L[k:k + 640]) for k in range(0, len(L), 640)]):
             for g, i, c in o:
                 if not c: continue

@@ -27,11 +27,13 @@ VAMIA.registra({
 6. Emergência vem antes de tudo: nenhuma habilidade pode responder no lugar dela.
 7. Cada arquivo tem dono. Para usar algo de outro módulo: `VAMIA.usa('nome')`, que pode ser `null`.
 
+`ctx.regras`: `{ nome, tamanho: 'curta'|'longa', tom: 'formal'|'informal', passos, emoji, idioma, livres: [...] }`.
+
 ## Serviços
 
 | Nome | Arquivo | Métodos |
 |---|---|---|
-| `guarda` | `guarda.js` | `pega(chave, padrao)`, `poe(chave, valor)`, `tira(chave)`, `chaves(prefixo)` (async, cifrado); `conversas`, `projetos`, `fatos`, `regras` |
+| `guarda` | `guarda.js` | `pega(chave, padrao)`, `poe(chave, valor)`, `tira(chave)`, `chaves(prefixo)`, `muda(chave, f, padrao)` (async, cifrado; lançam erro com `.travada` se houver senha e estiver trancada); `anonimo`; `conversas`, `projetos`, `fatos`, `regras` |
 | `arquivos` | `arquivos.js` | `le(anexo)`, `cria(tipo, dados, nome) -> { nome, tipo, blob }` para `txt md csv json html ics docx xlsx pptx pdf zip` |
 | `visao` | `visao.js` | `texto(blob) -> { texto, certeza }`, `analisa(blob)` |
 | `som` | `som.js` | `transcreve(blob, aoAndar) -> [{ ini, fim, texto }]`, `wav(Float32Array, taxa) -> Blob` |

@@ -1,13 +1,13 @@
 {
- "name": "VAMTECH",
- "short_name": "VAMTECH",
+ "name": "VAMIA · óculos VAMTECH",
+ "short_name": "VAMIA",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#07090c",
  "theme_color": "#07090c",
- "description": "Assistente de voz e HUD do óculos VAMTECH",
+ "description": "Assistente própria: conversa, comandos de voz e HUD do óculos VAMTECH, dentro do celular",
  "icons": [
   {
    "src": "icon.svg",
@@ -25,5 +25,44 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "id": "./",
+ "shortcuts": [
+  {
+   "name": "Conversar com a VAMIA",
+   "short_name": "Conversar",
+   "url": "./#conversa",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Emergência",
+   "short_name": "SOS",
+   "url": "./#sos",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "categories": [
+  "productivity",
+  "education",
+  "utilities"
+ ],
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "titulo",
+   "text": "texto",
+   "url": "link"
+  }
+ }
 }

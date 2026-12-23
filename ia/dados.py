@@ -23,7 +23,9 @@ def ext(n):
 class Gera:
     def __init__(s, seed=0, fora=()):
         s.r = random.Random(seed); s.cmd, s.pal = carrega(); s.nomes = list(s.cmd); s.fora = {" ".join(cru(f)) for f in fora}
-        s.arv = {k: [s.le(f) for f in v] for k, v in s.cmd.items()}
+        s.arv = {k: [s.le(f) for f in v] for k, v in s.cmd.items()}; L = [l.rstrip("\n") for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voz", "pedidos.txt"), encoding="utf8")]
+        s.gl = {l[1:].split(" ", 1)[0]: l.split(" ", 1)[1].split("|") for l in L if l[:1] == "@"}      # pedidos gerais: outra parte da VAMIA responde, o óculos não
+        s.ger = [s.le(l) for l in L if l and l[0] not in "#@" and not re.match(r"\((lembra|quantos|que dia|obrigado|oi|e\||para de|quem é você|estou|fala|coloca|gastei|começa\|inicia|me conta)|quantos dias|que dia|quanto \(eu", l)]
     def le(s, t):                                       # texto -> árvore de escolhas
         def seq(i):
             alt, cur, buf = [], [], ""
@@ -72,7 +74,8 @@ class Gera:
     INI = "por favor|ei|ô|olha|então|e|aí|oi|agora|é|vamtech|cara|gente|rápido|ow|escuta|meu deus|eh|hum|será que você|dá pra|você pode|tem como|eu acho que|acho que".split("|")
     FIM = "por favor|agora|aí|pra mim|vamtech|tá|viu|rápido|aqui|né|ok|cara|logo|hoje|meu|por gentileza".split("|")
     def frase(s, k):
-        t = s.abre(s.r.choice(s.arv[k])); ps = []
+        g = k == "nada" and s.r.random() < .4; t = s.abre(s.r.choice(s.ger if g else s.arv[k])); ps = []
+        if g: t = re.sub(r"\{(\w+)\}", lambda m: s.num() if m[1] == "n" else s.r.choice(s.gl[m[1]]), t)
         for x in re.split(r"(\{\w+\})", t):
             if x[:1] == "{": ps += [(w, TAG.get(x[1:-1], 0)) for w in cru(s.valor(x[1:-1]))]
             else: ps += [(w, 0) for w in cru(x)]

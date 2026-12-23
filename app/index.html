@@ -737,7 +737,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
       navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { enableHighAccuracy: true, timeout: ms || 8000, maximumAge: 20000 });
     });
   }
-  async function getJSON(url) { const r = await fetch(url, { headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+  async function getJSON(url) { const cf = window.VAMIA && VAMIA.usa('confianca'); if (cf && cf.semInternet && cf.semInternet() && $('sos').hidden) throw new Error('modo sem internet'); const r = await fetch(url, { headers: { Accept: 'application/json' } }); if (window.VAMIA) VAMIA.emite('rede', { host: new URL(url).hostname, metodo: 'GET', ok: r.ok, motivo: 'clima e mapa' }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
   const rad = d => d * Math.PI / 180;
   function dist(a, b) {
     const R = 6371000, dLa = rad(b.lat - a.lat), dLo = rad(b.lon - a.lon);
@@ -1039,6 +1039,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
       .catch(() => { if (vez === sosVez && !st.pos) $('sosOnde').textContent = 'Não consegui ler o GPS. Diga ao atendente a rua, o número e um ponto de referência.'; });
   }
   $('sosBtn').addEventListener('click', () => emergencia('socorro'));
+  if (location.hash === '#sos') setTimeout(() => emergencia('socorro'), 0);      // atalho do ícone do app
   $('sosFecha').addEventListener('click', () => { sosVez++; $('sos').hidden = true; if ('speechSynthesis' in window) speechSynthesis.cancel(); hold = 0; hudShow(['VAMTECH', 'PRONTO']); $('sosBtn').focus(); });
 
   /* ---------------- roteador ---------------- */
@@ -1053,7 +1054,15 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   let ultima = null, feito = null;           // última resposta (repetir) e último pedido (corrigir)
   const NOMES = { conta: 'Fazer conta', hora: 'Ver a hora', data: 'Ver a data', clima: 'Clima', onde_estou: 'Onde estou', navegar: 'Ir a um lugar', parar: 'Parar', avisar: 'Marcar aviso', anotar: 'Anotar', consultar: 'Ler notas', guardar_lugar: 'Guardar lugar', achar_lugar: 'Achar lugar guardado', bateria: 'Bateria', ligar: 'Ligar para alguém', ajuda: 'Ajuda', repetir: 'Repetir', conversa: 'Só conversa', socorro: 'Emergência', nada: 'Nenhum: ignorar' };
   const H = { conta: calc, hora, data: hora, clima, onde_estou: gps, navegar: gps, parar, avisar, anotar, consultar, guardar_lugar: guardarLugar, achar_lugar: acharLugar, bateria, ligar, ajuda, conversa,
-    repetir: () => ultima || { text: 'Ainda não falei nada.', hud: ['NADA'] }, nada: () => ({ text: 'Esse comando eu não conheço. Diga "ajuda" para ouvir o que eu faço.', hud: ['NAO SEI'] }) };
+    repetir: () => ultima || { text: 'Ainda não falei nada.', hud: ['NADA'] }, nada: async (c, n, original) => await perguntaVamia(original) || ({ text: 'Esse comando eu não conheço. Diga "ajuda" para ouvir o que eu faço.', hud: ['NAO SEI'] }) };
+  const ctxVoz = { mensagens: [], assunto: null, projeto: null, regras: {}, anonimo: false };
+  async function perguntaVamia(t) {          // o que não é comando do óculos vai para as outras habilidades, também por voz
+    if (!window.VAMIA) return null; const g = VAMIA.usa('guarda'); try { if (g && g.regras && g.regras.pega) ctxVoz.regras = await g.regras.pega() || {}; } catch (e) {}
+    const r = await VAMIA.responde(semNome(t), { voz: true, ctx: ctxVoz }); if (r.naoSei && !r.sugestoes) return null;
+    ctxVoz.mensagens.push({ de: 'eu', texto: t, q: Date.now() }, { de: 'vamia', texto: r.texto, r, q: Date.now() }); ctxVoz.mensagens.splice(0, Math.max(0, ctxVoz.mensagens.length - 200));
+    const limpo = String(r.texto).replace(/```[\s\S]*?```/g, ' ').replace(/[*#`|]/g, '').replace(/\n+/g, ' ').trim();
+    return { text: limpo.length > 400 ? limpo.slice(0, 400).replace(/\s\S*$/, '') + '… (o resto está na conversa)' : limpo, say: r.fala || limpo.slice(0, 280), hud: r.hud || [limpo.slice(0, 40)], sources: (r.fontes || []).map(f => ({ title: f.titulo, url: f.url })), nova: true };
+  }
   const reaprende = () => !window.CEREBRO || CEREBRO.ensina([...MEMORIA.frases(), ...MEMORIA.M.aprendi.map(x => [x.f, x.k])]);
   const temConta = c => { try { evaluate(ptToExpr(c)); return /[+*\/^%-]|sqrt|cbrt|100/.test(ptToExpr(c)); } catch (e) { return false; } };
   function decide(c) {                       // a rede escolhe; as regras antigas só desempatam quando ela está em dúvida
@@ -1077,22 +1086,26 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     if (k === 'nada') { showReply({ text: ok ? 'Certo, vou ignorar essa frase.' : 'Não gravei: isso me faria esquecer comandos importantes.', hud: ['OK'] }); return; }
     run(c, original, k, ok ? ' (aprendi)' : ' (desta vez; gravar isso me faria esquecer comandos importantes)');
   }
+  const diario = (t, k) => { const g = window.VAMIA && VAMIA.usa('guarda'); if (!(g && g.anonimo)) MEMORIA.anotaDia(t, k); };      // modo anônimo: nada vai para o diário
+  let H_pronta = null, H_pula = false; const semNome = t => String(t).replace(/^\s*(?:vam+ia|vamtech)\b[\s,.:!-]*/i, '');
   async function run(cmd, original, forca, nota) {
     const d = forca ? { k: forca, n: pensou(cmd), certo: true } : decide(cmd);
     askBox(null);
-    if (SOSK[d.k]) { feito = { cmd, original }; $('nao').hidden = false; $('heard').textContent = 'Você: ' + original; addLog(original, SOSK[d.k][0]); if (d.k !== 'apoio') MEMORIA.anotaDia(original, d.k); emergencia(d.k); return; }   // antes do "ocupado": emergência nunca espera
+    if (SOSK[d.k]) { feito = { cmd, original }; $('nao').hidden = false; $('heard').textContent = 'Você: ' + original; addLog(original, SOSK[d.k][0]); if (d.k !== 'apoio') diario(original, d.k); emergencia(d.k); return; }   // antes do "ocupado": emergência nunca espera
     if (st.busy) return;
     st.busy = true; st.armedUntil = 0; hudOn = true; if (d.k !== 'parar') calaAviso();
     if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); }
     $('heard').textContent = 'Você: ' + original + (nota || '');
     setStatus('Pensando…', 'busy'); hold = Date.now() + 30000; hudShow(['...']);
-    let r; const vez = sosVez;
-    try { r = d.certo ? await H[d.k](cmd, d.n, original) : { text: 'Fiquei em dúvida. Você quis dizer:', hud: ['QUAL?'] }; }
+    let r; const vez = sosVez, mole = !d.certo ? .8 : /^(nada|anotar|consultar|conversa|conta|hora|data)$/.test(d.k) && !forca ? .93 : 2;      // outra habilidade só passa na frente se tiver certeza
+    if (window.VAMIA && mole < 2) { const x = VAMIA.candidatos(VAMIA.pedido(semNome(original)), ctxVoz)[0]; if (!x || x.h.id === 'oculos' || x.d.certeza < mole) H_pula = true; } else H_pula = true;
+    if (!H_pula) { const x = await perguntaVamia(original); if (x) { d.certo = true; d.k = 'nada'; H_pronta = x; } }
+    try { r = H_pronta ? H_pronta : d.certo ? await H[d.k](cmd, d.n, original) : { text: 'Fiquei em dúvida. Você quis dizer:', hud: ['QUAL?'] }; }
     catch (e) { r = { text: 'Algo deu errado. Tente de novo.', hud: ['ERRO'] }; }
-    st.busy = false; idleStatus();
-    if (d.k !== 'repetir' && d.certo && d.k !== 'nada') ultima = r;
+    H_pronta = null; H_pula = false; st.busy = false; idleStatus();
+    if (d.k !== 'repetir' && d.certo && (d.k !== 'nada' || r.nova)) ultima = r;
     feito = { cmd, original }; $('nao').hidden = !!forca;
-    addLog(original, r.text); if (d.certo && d.k !== 'nada') MEMORIA.anotaDia(original, d.k);
+    addLog(original, r.text); if (d.certo && d.k !== 'nada') diario(original, d.k);
     if (vez !== sosVez && !$('sos').hidden) return;                                        // a emergência tomou a tela: não cobre
     showReply(r);
     if (!d.certo) opcoes([...(d.n.emergencia > .12 ? ['socorro'] : []), ...d.n.ordem.map(([x]) => SOSK[x] ? 'socorro' : x).filter((x, i, a) => x !== 'nada' && a.indexOf(x) === i).slice(0, 3), 'nada'], cmd, original);
@@ -1159,7 +1172,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     VAMIA.servico('oculos', {
       emergencia(t) { const d = decide(norm(t).trim()); if (!SOSK[d.k]) return false; run(norm(t).trim(), t); return true; },
       sabe(t) { const d = decide(conserta(strip(t).join(' '))); return d.certo && d.k !== 'nada' ? { k: d.k, certeza: d.n.certeza } : null; },
-      async faz(t) { const c = conserta(strip(t).join(' ')), d = decide(c); if (!d.certo || d.k === 'nada' || SOSK[d.k]) return null; const r = await H[d.k](c, d.n, t); if (d.k !== 'repetir') ultima = r; hudOn = true; hudShow(r.hud || [r.text], r.arrow, r.geo); MEMORIA.anotaDia(t, d.k); return { texto: r.text, fala: r.say, hud: r.hud, fontes: (r.sources || []).map(s => ({ titulo: s.title, url: s.url })), links: [...(r.link ? [{ rotulo: r.link.label, url: r.link.href }] : []), ...(r.acoes || []).map(a => ({ rotulo: a.rotulo, url: a.href }))] }; },
+      async faz(t) { const c = conserta(strip(t).join(' ')), d = decide(c); if (!d.certo || d.k === 'nada' || SOSK[d.k]) return null; const r = await H[d.k](c, d.n, t); if (d.k !== 'repetir') ultima = r; hudOn = true; hudShow(r.hud || [r.text], r.arrow, r.geo); diario(t, d.k); return { texto: r.text, fala: r.say, hud: r.hud, fontes: (r.sources || []).map(s => ({ titulo: s.title, url: s.url })), links: [...(r.link ? [{ rotulo: r.link.label, url: r.link.href }] : []), ...(r.acoes || []).map(a => ({ rotulo: a.rotulo, url: a.href }))] }; },
       hud: l => { hudOn = true; hudShow(l); }, fala: t => say(t), st,
     });
     VAMIA.registra({ id: 'oculos', nome: 'Óculos', exemplos: ['que horas são', 'vai chover amanhã?', 'me avisa em 10 minutos'], prioridade: 50,

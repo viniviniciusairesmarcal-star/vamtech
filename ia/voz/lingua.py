@@ -5,9 +5,22 @@ from prepara import limpa, B; from dados import Gera; import treina
 def dita(ps):                                            # como a frase é FALADA: "15 % de 80" -> "quinze por cento de oitenta"
     s = " ".join(ps); s = s.replace("*", " vezes ").replace("/", " dividido por ").replace("+", " mais ").replace("=", " "); s = re.sub(r"(?<=\d) ?- ?(?=\d)", " menos ", s); return limpa(re.sub(r"\b(\d+)h(\d\d)?\b", lambda m: m[1] + " horas" + (" e " + m[2] if m[2] else ""), s))
 CHAMA = ["vamtech", "vamia"]
+def pedidos(r):                                          # pedidos gerais: gerador das frases de pedidos.txt
+    L, G = {}, []
+    for l in open(AQ + "/pedidos.txt", encoding="utf8"):
+        l = l.rstrip("\n")
+        if l[:1] == "@": k, v = l[1:].split(" ", 1); L[k] = v.split("|")
+        elif l and l[0] != "#": G.append(l)
+    def abre(t):
+        while (m := re.search(r"\(([^()]*)\)|\{(\w+)\}", t)): t = t[:m.start()] + (r.choice(m[1].split("|")) if m[2] is None else str(r.randint(1, 120)) if m[2] == "n" else r.choice(L[m[2]])) + t[m.end():]
+        return t
+    return lambda: limpa(re.sub(" +", " ", abre(r.choice(G))).strip())
 def dominio(n, sem=3, fora=()):
     g = Gera(sem, fora); r = random.Random(sem); ks = list(g.arv); em = "samu policia bombeiros socorro apoio".split(); D = []
+    ped = pedidos(r)
     while len(D) < n:
+        if r.random() < .3:
+            t = ped(); D += [("geral", (r.choice(CHAMA) + " " if r.random() < .4 else "") + t)] if t else []; continue
         k = r.choice(ks + ["nada"] * 7 + em); t = dita([w for w, _ in g.frase(k)])
         if not t: continue
         D.append((k, (r.choice(CHAMA) + " " if r.random() < .4 else "") + t))

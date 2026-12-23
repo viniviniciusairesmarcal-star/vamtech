@@ -1,0 +1,4 @@
+/* Compara regras, rede e as duas juntas nas provas. A rede só entra no app se ganhar das regras. Uso: node compara.js [-v] */
+const fs = require('fs'), A = __dirname + '/../../app/vamia/'; for (const f of ['nucleo', 'conversa-dados', 'conversa']) require(A + f + '.js');
+const C = VAMIA.usa('conversa'), M = { regras: t => C.regra(t) || 'nada', rede: t => (C.rede(t) || { k: 'nada' }).k, juntas: t => C.tipo(t).k }, igual = (a, b) => a === b || [a, b].sort().join() === 'ok,risada';
+for (const f of ['prova.tsv', 'prova2.tsv']) { const l = fs.readFileSync(__dirname + '/' + f, 'utf8').trim().split('\n').map(x => x.split('\t')); for (const m in M) { const e = l.filter(([c, t]) => !igual(M[m](t), c)); console.log(f, m, (l.length - e.length) + '/' + l.length, (100 * (1 - e.length / l.length)).toFixed(1) + '%'); if (process.argv[2] === '-v' && f === 'prova.tsv' && m !== 'rede') for (const [c, t] of e) console.log('   ', c, '->', M[m](t), '|', t); } }

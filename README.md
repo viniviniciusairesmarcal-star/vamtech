@@ -7,8 +7,9 @@
 | Pasta | O que tem |
 |---|---|
 | `index.html` | Página do projeto: modelo 3D, ligação elétrica, compras, montagem |
-| `app/` | Assistente para o celular (Chrome no Android) |
-| `ia/` | O cérebro: rede neural própria, treino e provas |
+| `app/` | A VAMIA, assistente para o celular (Chrome no Android) |
+| `ia/` | O cérebro e o ouvido: redes próprias, treino e provas |
+| `testes/` | Testes do app |
 | `cofre/` | Cofre do Obsidian: frases que treinam o cérebro e, no seu aparelho, a sua memória |
 | `firmware/vamtech/` | Programa do óculos, para Seeed XIAO ESP32-C6 |
 | `3d/` | STLs já na posição de imprimir, `.blend` e o gerador em Python |
@@ -16,7 +17,7 @@
 
 ## App
 
-Diga "VAMTECH" e o comando, ou toque em **Falar agora** e diga só o comando. Entende contas, hora, data, clima, rotas, notas, lugares guardados, avisos, bateria, ligações e emergências.
+Diga "VAMIA" ou "VAMTECH" e o comando, ou toque em **Falar agora** e diga só o comando. Entende contas, hora, data, clima, rotas, notas, lugares guardados, avisos, bateria, ligações e emergências.
 
 Quem escuta e entende é a **VAMIA**, inteligência própria treinada do zero: uma rede transforma a voz em texto (3,5 milhões de conexões) e outra entende o pedido (435 mil). As duas rodam no celular, sem internet e sem modelo de terceiros. Para ela se acostumar com você, toque em **Ensinar minha voz** e leia as 20 frases. Quando ela errar, toque em **Não era isso** e escolha o certo: ela aprende. Como funciona: [`ia/LEIA-ME.md`](ia/LEIA-ME.md). Notas nas provas: [`cofre/IA/Boletim.md`](cofre/IA/Boletim.md).
 
@@ -24,7 +25,7 @@ Quem escuta e entende é a **VAMIA**, inteligência própria treinada do zero: u
 
 **Memória:** fica no aparelho. Em **Memória e contatos** você conecta a pasta do cofre do Obsidian ou baixa o cofre em .zip. A pasta `cofre/Pessoal` nunca vai para este repositório.
 
-A escuta compara pelo som, não pela escrita: "vão ter que" ou "van tech" seguidos de um comando contam como VAMTECH, mas "vão ter que sair cedo" não. Na dúvida ela pergunta. Em **Ensinar minha voz**, diga VAMTECH 5 vezes e ela aprende como a sua voz é transcrita (fica guardado só no navegador).
+A escuta compara pelo som, não pela escrita: "vão ter que" ou "van tech" seguidos de um comando contam como VAMTECH, mas "vão ter que sair cedo" não. Na dúvida ela pergunta.
 
 Precisa de HTTPS para usar microfone, GPS e Bluetooth. O GitHub Pages já serve assim. A sua voz não sai do celular. Só se você ligar "Usar o ouvido do Chrome" nos Ajustes o áudio passa a ir para o Google. GPS e clima mandam a posição para o OpenStreetMap (Nominatim) e o Open-Meteo.
 
