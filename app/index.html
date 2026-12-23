@@ -1062,7 +1062,10 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   const ligou = () => { const ok = reaprende(); lembra.clear(); mostraMemoria(); textoCofre(ok ? 'ok' : 'Conectado, mas não usei as frases novas: elas me fariam esquecer comandos importantes. Revise as notas em IA/Comandos.'); };
   let cfPede = false;
   $('cfLiga').addEventListener('click', async () => { try { if (cfPede && await MEMORIA.volta(true) !== 'pedir') cfPede = false; else await MEMORIA.conecta(); ligou(); } catch (e) { if (e.name !== 'AbortError') textoCofre('Não consegui abrir essa pasta. Escolha uma pasta comum, dentro de Documentos.'); } });
-  $('cfBaixa').addEventListener('click', async () => { const a = document.createElement('a'), u = URL.createObjectURL(await MEMORIA.pacote()); a.href = u; a.download = 'VAMTECH_cofre.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 20000); });
+  $('cfBaixa').addEventListener('click', async () => {
+    const z = await MEMORIA.pacote(), d = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+    if (d) { try { await d.save({ filename: 'VAMTECH_cofre.zip', data: z }); } catch (e) { textoCofre('O arquivo não foi salvo.'); } return; }
+    const a = document.createElement('a'), u = URL.createObjectURL(z); a.href = u; a.download = 'VAMTECH_cofre.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 20000); });
   $('cfTraz').addEventListener('click', () => $('cfArq').click());
   $('cfArq').addEventListener('change', async e => { const n = await MEMORIA.traz([...e.target.files]); e.target.value = ''; reaprende(); lembra.clear(); mostraMemoria(); textoCofre(n ? 'Trouxe ' + n + (n > 1 ? ' itens' : ' item') + ' do cofre.' : 'Não achei nada novo. Escolha Notas, Contatos, Lugares ou Aprendi, da pasta Pessoal.'); });
   let certeza = 0;
