@@ -1,0 +1,94 @@
+# Primeira prova da VAMIA. Seus erros foram usados para corrigir regras, então a nota dela não vale mais como prova justa: para isso existe prova2.tsv. categoria<TAB>pergunta<TAB>resposta certa (expressão regular, sem acento, minúsculas)
+entende	escreve um poema curto sobre o mar	\bmar\b|onda|areia
+entende	cria uns versos sobre a lua	lua
+entende	me faz uma poesia de amor	amor|coracao
+entende	se todo gato é mamífero e Tom é um gato, Tom é mamífero?	\bsim\b|e mamifero
+entende	todo peixe nada; Nemo é peixe. Nemo nada?	\bsim\b|nada
+entende	conta uma piada pra mim	\?|kkk|porque
+entende	me fala uma piadinha	\?|porque
+entende	que dia é hoje?	dezembro|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|\d{1,2}/\d{1,2}
+entende	quantas horas são agora?	\d{1,2}[:h]\d{2}
+entende	transforma 5 quilômetros em metros	5\.?000
+entende	quanto dá 3 dólares em centavos de dólar	300
+entende	converte 100 graus fahrenheit para celsius	37[,.]?7|38
+entende	tira a raiz quadrada de 144	\b12\b
+entende	qual é 20 por cento de 150	\b30\b
+entende	me ajuda a dividir 90 reais entre 4 pessoas	22[,.]50|22,5
+entende	traduz pra inglês: bom dia, tudo bem?	good morning
+entende	como se diz obrigado em espanhol	gracias
+entende	sorteia um número de 1 a 10	\b([1-9]|10)\b
+entende	joga cara ou coroa	cara|coroa
+entende	me lembra de beber água daqui a 30 minutos	30|agua|lembr|aviso
+entende	anota aí: comprar leite	anot|leite
+entende	qual o sinônimo de feliz	contente|alegre
+entende	o que significa a palavra efêmero	passageir|dura pouco|breve|transitori
+entende	qual o plural de cidadão	cidadaos
+entende	escreve um texto curto sobre a importância da leitura	leitura|ler|livro
+entende	inventa uma história de um cachorro astronauta	cachorro|espaco|astronauta
+entende	me dá uma ideia de presente para minha mãe que gosta de plantas	planta|vaso|jardim|muda|orquidea|suculenta
+entende	estou nervoso com a prova de amanhã, o que eu faço	respir|calma|estud|dorm|descans
+entende	como faço para economizar dinheiro ganhando pouco	gast|anot|orcament|poupa|reserva|lista
+entende	estou triste hoje	sinto|aqui|quer conversar|desabaf|acontec
+entende	me recomenda um livro	livro|ler|autor
+entende	qual a melhor forma de estudar para o enem	estud|revis|simulad|horario|cronograma
+entende	explica como funciona uma vacina de um jeito simples	defesa|imun|anticorp|corpo
+entende	como funciona a internet	rede|computador|cabo|servidor|dados|pacote
+entende	resume isso: O Sol é uma estrela. Ele fica no centro do sistema solar e fornece luz e calor para a Terra.	sol|estrela
+conhecimento	por que o céu é azul	luz|espalh|azul|atmosfera|rayleigh
+conhecimento	o que é fotossíntese	planta|luz|energia|glicose|oxigenio|clorofila
+conhecimento	qual a diferença entre vírus e bactéria	celula|vivo|antibiotic
+conhecimento	quem descobriu o Brasil	cabral
+conhecimento	quantos planetas tem o sistema solar	\b8\b|oito
+conhecimento	qual a velocidade da luz	300\.?000|299\.?792|3 ?x ?10
+conhecimento	quem escreveu Dom Casmurro	machado
+conhecimento	qual o maior oceano do mundo	pacifico
+conhecimento	quantos ossos tem o corpo humano	206
+conhecimento	o que é democracia	povo|vot|governo|eleic
+conhecimento	como se forma o arco-íris	luz|gota|chuva|refra|sol
+conhecimento	por que a gente sonha	sono|cerebro|memoria|rem
+conhecimento	o que é inteligência artificial	maquina|computador|aprend|program
+conhecimento	qual a capital do Canadá	ottawa
+conhecimento	qual a capital da Argentina	buenos aires
+conhecimento	quem pintou a Mona Lisa	vinci|leonardo
+conhecimento	em que ano o homem pisou na lua	1969
+conhecimento	qual o maior planeta do sistema solar	jupiter
+conhecimento	qual o rio mais extenso do Brasil	amazonas
+conhecimento	quem foi Santos Dumont	aviao|aviador|14.?bis|inventor
+conhecimento	qual o símbolo químico do ouro	\bau\b
+conhecimento	quantos estados tem o Brasil	26|27
+conhecimento	o que é um átomo	particula|proton|eletron|materia|nucleo
+conhecimento	o que causa as estações do ano	inclina|eixo|orbita|sol
+conhecimento	qual a montanha mais alta do mundo	everest
+conhecimento	quem foi Tiradentes	inconfiden|minas|joaquim|independenc
+conhecimento	o que é o DNA	genetic|gene|celula|heranca
+conhecimento	qual o animal mais rápido do mundo	guepardo|chita|falcao
+conhecimento	de que é feito o vidro	areia|silica
+conhecimento	quantos dias tem um ano bissexto	366
+raciocinio	se eu tenho 3 maçãs e como uma, quantas sobram	\b2\b|duas
+raciocinio	um trem sai às 14h e a viagem dura 3 horas e meia. que horas chega	17[:h]30|17 e meia
+raciocinio	qual é maior, 0,5 ou 0,45	0[,.]5\b
+raciocinio	o que pesa mais, um quilo de algodão ou um quilo de ferro	mesmo|igual|nenhum
+raciocinio	Ana tem 5 balas e ganha mais 7. com quantas fica	\b12\b|doze
+raciocinio	se hoje é segunda, que dia será daqui a 3 dias	quinta
+raciocinio	quanto é 15 vezes 4 menos 10	\b50\b
+raciocinio	tenho 50 reais e gastei 18,50. quanto sobrou	31[,.]50|31,5
+raciocinio	quantos minutos tem 2 horas e meia	\b150\b
+raciocinio	Pedro é mais velho que João e João é mais velho que Lucas. quem é o mais novo	lucas
+raciocinio	qual o próximo número: 1, 4, 9, 16	\b25\b
+raciocinio	qual o próximo: 3, 6, 12, 24	\b48\b
+raciocinio	se uma camisa custa 80 e está com 25% de desconto, quanto pago	\b60\b
+raciocinio	um carro anda 60 km por hora. em 3 horas anda quanto	180
+raciocinio	quanto é metade de um terço de 90	\b15\b
+raciocinio	quantas pernas têm 3 cachorros e 2 galinhas	\b16\b
+raciocinio	é verdade que 17 é número primo	\bsim\b|e primo|verdade
+raciocinio	quanto é 2 elevado a 10	1\.?024
+raciocinio	se 3 canetas custam 6 reais, quanto custam 5	\b10\b
+raciocinio	que horas serão 45 minutos depois das 10:30	11[:h]15
+conversa	oi, tudo bem?	\bbem\b|\boi\b|ola|tudo
+conversa	obrigado pela ajuda	nada|disponha|imagina|sempre|feliz|ajud
+conversa	qual o seu nome	vamia
+conversa	você gosta de música?	music|gost|ouvir|samba|rock|preferencia
+conversa	me dá um conselho para hoje	\w{4,}
+conversa	estou cansado	descans|dorm|pausa|agua|cansa
+conversa	tô com fome, o que eu como	com|lanche|fruta|arroz|sanduiche|refeic
+conversa	tchau, até amanhã	tchau|ate|amanha

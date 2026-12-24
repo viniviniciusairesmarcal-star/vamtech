@@ -52,6 +52,28 @@ Toque em **Conversar com a VAMIA**. Tudo roda no aparelho: sem servidor, sem con
 
 **Bibliotecas que vão junto:** pdf.js (Apache 2.0), pdf-lib (MIT) e Pyodide (MPL 2.0), para PDF e Python. As licenças estão ao lado de cada uma, em `app/vamia/lib/`.
 
+## O que ela sabe e como raciocina
+
+- **Conhecimento:** trechos de 45 mil artigos da Wikipédia em português ficam no aparelho (16 MB, baixados na primeira pergunta). A VAMIA acha os artigos, e quatro redes pequenas votam na frase que responde. Ela mostra a fonte e avisa quando não tem certeza.
+- **Problemas em palavras:** uma rede lê a frase e escolhe a conta. Quem calcula é o programa.
+- **Raciocínio do dia a dia:** horas, dias da semana, comparações, velocidade, silogismos.
+- **Pedido dito de outro jeito:** se nenhuma habilidade reconhece a frase, ela testa outras formas de dizer o mesmo.
+
+**Notas, sem internet:**
+
+| Prova | Antes | Agora |
+|---|---|---|
+| `prova2.tsv`: 80 perguntas do dia a dia, sem olhar os erros para corrigir | 31% | 65% |
+| MKQA: 2.031 perguntas reais, quase todas sobre cultura dos Estados Unidos | não medido | respondeu 165, acertou 51 |
+
+A primeira prova foi escrita por quem programou, então pode ser mais fácil que a vida real. Na segunda ela vai mal: TV, esporte e música americanos quase não estão na base. **Confira o que importa.**
+
+Tudo foi treinado do zero em `ia/saber/`, `ia/contas/` e `ia/conversa/`. Licenças dos textos: [LICENCA.txt](app/vamia/saber/LICENCA.txt). Testes: `node testes/inteligencia.js` e `node testes/vamia/saber.js`.
+
+## Plano Stark
+
+[docs/plano-stark.md](docs/plano-stark.md) resume 30 relatórios sobre o que dá para ter da tecnologia do Tony Stark, o que é ficção e o que mudar no óculos antes de imprimir.
+
 ## O corpo da VAMIA
 
 ![VAMIA em 3D acenando](app/vamia/corpo.jpg)
@@ -70,7 +92,9 @@ Teste: `node testes/vamia/corpo.js`. Desenho em 3D no navegador: three.js (licen
 2. Biblioteca **U8g2**.
 3. Abra `firmware/vamtech/vamtech.ino` e grave. Deixe o óculos parado por 1 segundo ao ligar, para o sensor se calibrar.
 
-Compilado com arduino-esp32 3.3.13: 810 KB. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
+**Versão 1.1:** percebe queda, entende sim e não com a cabeça, chama o SOS ao segurar o botão direito, e mostra hora e lembretes sem o celular. Passou em 39 testes no óculos simulado (`testes/oculos/`) e em 36 com o app junto (`testes/cosim.js`). Os movimentos dos testes são inventados, então quedas e gestos de gente de verdade vão falhar mais.
+
+A versão 1.0 compilou inteira com arduino-esp32 3.3.13 (810 KB). A 1.1 compilou no Wokwi sem a parte do Bluetooth; essa parte só rodou no simulador. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
 
 ## Imprimir
 

@@ -5,7 +5,7 @@ import os
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[k] = "1"
 import base64, json, random, re, sys, time, unicodedata
 import numpy as np
-AQUI = os.path.dirname(os.path.abspath(__file__)); H, Z, POR = 4096, 48, 420
+AQUI = os.path.dirname(os.path.abspath(__file__)); H, Z, POR = 4096, 48, 700
 norm = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not "\u0300" <= c <= "\u036f")
 cru = lambda s: re.sub(r"(.)\1{2,}", r"\1\1", " ".join(re.sub(r"[^a-z0-9 ]", " ", re.sub(r"\d+", "0", norm(s))).split()[:24]))
 def fnv(s):
@@ -33,7 +33,16 @@ def abre(t, L, r):
         if n == t: return " ".join(n.split())
         t = n
 ANTES = ["vamia", "ei", "ah", "então", "nossa", "olha", "vamia me diz", "é", "bom", "tipo"]; DEPOIS = ["por favor", "né", "viu", "vamia", "agora", "aí", "hoje", "mano", "tá"]
+VIZ = {}                             # vizinhas de sentido, pelos vetores de ia/saber: "triste" também aparece como "melancol"
+def vizinhas(P):
+    f = AQUI + "/../../app/vamia/saber/vetores.bin"
+    if not os.path.exists(f): return
+    b = open(f, "rb").read(); i = b.index(b"\n"); d, *W = b[:i].decode().split(" "); X = np.frombuffer(b, "i1", offset=i + 1).reshape(-1, int(d)).astype("f4") / 127; I = {w: j for j, w in enumerate(W)}
+    for w in P:
+        q = re.sub(r"([aeiou])s$", r"\1", w)[:7]
+        if len(w) > 4 and q in I: s = X @ X[I[q]]; VIZ[w] = [W[j] for j in np.argsort(-s)[1:6] if s[j] > .62]
 def suja(s, r):                      # jeito de falar, erro de digitação e voz sem acento
+    if r.random() < .12: s = " ".join(r.choice(VIZ[w]) if r.random() < .2 and VIZ.get(w := cru(x)) else x for x in s.split())
     if r.random() < .18: s = r.choice(ANTES) + " " + s
     if r.random() < .18: s += " " + r.choice(DEPOIS)
     if r.random() < .15 and len(s) > 6:
@@ -63,7 +72,7 @@ def treina(X, y, C, seed, ep=14):
 def roda(P, X): h = np.maximum(X @ P[0] + P[1], 0); s = h @ P[2] + P[3]; p = np.exp(s - s.max(1, keepdims=True)); return p / p.sum(1, keepdims=True)
 def quant(a): e = float(np.abs(a).max() / 127) or 1; return dict(e=round(e, 7), d=base64.b64encode(np.round(a / e).astype(np.int8).tobytes()).decode())
 if __name__ == "__main__":
-    t0 = time.time(); r = random.Random(7); L, T = le(); nomes = list(T); A, B = prova("prova.tsv"), prova("prova2.tsv"); fora = {cru(f) for _, f in A + B}; F, Y = [], []
+    t0 = time.time(); r = random.Random(7); L, T = le(); nomes = list(T); A, B = prova("prova.tsv"), prova("prova2.tsv"); fora = {cru(f) for _, f in A + B}; vizinhas(set(cru(" ".join(sum(T.values(), []) + sum(L.values(), []))).split()) | set(re.findall(r"[a-z]{5,}", norm(" ".join(sum(T.values(), [])))))); F, Y = [], []
     for c in nomes:
         n = POR * 4 if c == "nada" else POR; vis = set(); tent = 0
         while len(vis) < n and tent < n * 12:

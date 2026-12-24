@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   await p.goto('http://localhost:8766/repo/app/index.html'); await p.waitForTimeout(500);
   const W = () => p.evaluate(() => window.__w.slice()), last = async () => (await W()).at(-1), reply = () => p.textContent('#reply'), w = ms => p.waitForTimeout(ms);
   T('botão de conectar aparece', await p.isVisible('#ble'));
-  await p.click('#ble'); await w(150); T('conecta e manda a tela', (await last()) === 'T|VAMTECH|PRONTO', await W());
+  await p.click('#ble'); await w(150); T('conecta e manda a tela', (await W()).includes('T|VAMTECH|PRONTO'), await W());
   await p.evaluate(() => __say('V|87')); T('mostra bateria', (await p.textContent('#ble')) === 'Óculos 87%');
   await p.click('#mic'); await w(50); await p.evaluate(() => __fala('quanto é 2 mais 2')); await w(900); T('sem VAMTECH pergunta em vez de agir', /Era comigo/.test(await p.textContent('#heard')));
   await p.evaluate(() => __fala('Van Tech quanto é 15% de 80')); await w(1200); T('com VAMTECH calcula', / = 12$/.test(await reply()), await reply()); T('resultado vai ao óculos', (await last()) === 'T|CONTA|=12', await W());

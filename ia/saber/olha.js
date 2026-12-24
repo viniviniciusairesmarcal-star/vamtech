@@ -1,0 +1,5 @@
+/* Mostra o que a VAMIA responderia. node olha.js perguntas.json [corte]  ou  node olha.js "pergunta" "outra" */
+const fs = require('fs'), zlib = require('zlib'), S = require('../../app/vamia/saber-motor.js'); require('../../app/vamia/saber-rede.js'); const P = __dirname + '/../../app/vamia/saber/', un = f => zlib.gunzipSync(fs.readFileSync(P + f)).toString('utf8'), vb = fs.existsSync(P + 'vetores.bin') && fs.readFileSync(P + 'vetores.bin');
+S.abre(un('saber.bin'), un('apelidos.bin'), vb && S.vetores(vb.buffer.slice(vb.byteOffset, vb.byteOffset + vb.length)));
+const a = process.argv[2], L = /\.json$/.test(a) ? JSON.parse(fs.readFileSync(a)) : process.argv.slice(2).map(q => ({ q })), corte = /\.json$/.test(a) ? +(process.argv[3] || .5) : 0;
+for (const x of L) { const b = S.melhor(x.q); if (!b || b.chance < corte) continue; const h = ' ' + S.cru(S.base.T[b.d] + ' ' + b.f).join(' ') + ' ', ok = (x.r || []).some(r => h.includes(' ' + S.cru(r.replace(/\.0\b/, '')).join(' ') + ' ')); if (x.r && ok) continue; console.log(b.chance.toFixed(2), '|', x.q, x.r ? '| certo: ' + x.r.slice(0, 2).join('; ') : '', '\n      =>', S.base.T[b.d], ':', b.f.slice(0, 210)); }

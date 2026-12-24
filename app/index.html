@@ -89,6 +89,12 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   <p class="onde" id="sosOnde"></p>
   <button type="button" id="sosFecha">Fechar</button>
 </section>
+<section id="queda" class="sos" role="alertdialog" aria-labelledby="quedaTit" hidden>
+  <h2 id="quedaTit">Você caiu? Está bem?</h2>
+  <p>Senti um tranco forte no óculos. Se ninguém responder em <b id="quedaSeg">30</b> segundos, abro a tela de emergência.</p>
+  <button type="button" id="quedaOk">Estou bem</button>
+  <button type="button" id="quedaAjuda">Preciso de ajuda</button>
+</section>
 <main>
   <div class="corpo-palco" id="palco" hidden></div>
   <div class="hudbox">
@@ -179,6 +185,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 <script src="memoria.js"></script>
 <script src="escuta.js"></script>
 <script src="vamia/nucleo.js"></script>
+<script src="vamia/entende.js"></script>
 <script src="vamia/confianca.js"></script>
 <script src="vamia/guarda.js"></script>
 <script src="vamia/logica.js"></script>
@@ -186,6 +193,10 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 <script src="vamia/linguagem.js"></script>
 <script src="vamia/conversa-dados.js"></script>
 <script src="vamia/conversa.js"></script>
+<script src="vamia/mente.js"></script>
+<script src="vamia/contas-rede.js"></script>
+<script src="vamia/contas.js"></script>
+<script src="vamia/saber.js"></script>
 <script src="vamia/idiomas.js"></script>
 <script src="vamia/arquivos.js"></script>
 <script src="vamia/visao.js"></script>
@@ -216,7 +227,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   /* ---------------- telinha 64x32 ---------------- */
   /* ---------------- óculos por Bluetooth (protocolo em docs/protocolo.md) ---------------- */
   const BLE = { svc: '7a6d0001-5641-4d54-8543-480000000001', rx: '7a6d0002-5641-4d54-8543-480000000001', tx: '7a6d0003-5641-4d54-8543-480000000001' };
-  let glass = null, rxCh = null, outMsg = '', sentMsg = '', sending = false, hudOn = true, keep = false, tNav = 0, navT = 0;
+  let glass = null, rxCh = null, outMsg = '', sentMsg = '', fila = [], perg = null, queda = 0, tHora = 0, sending = false, hudOn = true, keep = false, tNav = 0, navT = 0;
   const clean = s => String(s).replace(/[|\n]/g, ' ').slice(0, 60);
   function frame() {
     if (!hudOn) return 'C';
@@ -226,17 +237,33 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   async function sendHud() {
     outMsg = frame();
-    if (!rxCh || sending || outMsg === sentMsg) return;
+    if (!rxCh || sending || (outMsg === sentMsg && !fila.length)) return;
     const same = m => m[0] === 'N' && m.split('|').slice(3).join();        // só o rumo mudou: 3 por segundo bastam, o óculos gira a seta sozinho
     if (same(outMsg) && same(outMsg) === same(sentMsg) && Date.now() - tNav < 300) { clearTimeout(navT); navT = setTimeout(sendHud, 300); return; }
     sending = true; tNav = Date.now();
     try {
-      while (rxCh && outMsg !== sentMsg) { const m = outMsg; await rxCh.writeValueWithResponse(new TextEncoder().encode(m)); sentMsg = m; }
+      const manda = m => rxCh.writeValueWithResponse(new TextEncoder().encode(m));
+      while (rxCh && (outMsg !== sentMsg || fila.length)) { if (outMsg !== sentMsg && !queda) { const m = outMsg; await manda(m); sentMsg = m; } else if (fila.length) { await manda(fila[0]); fila.shift(); } else break; }
     } catch (e) {}
     sending = false;
   }
+  /* o óculos funciona sozinho: guarda a hora e os próximos avisos, e mostra tudo mesmo se o celular sumir */
+  const local = q => Math.floor(q / 1000 - new Date(q).getTimezoneOffset() * 60);
+  function sincroniza() { if (!rxCh) return; tHora = Date.now(); fila = fila.filter(m => !/^[HL]\|/.test(m)); fila.push('H|' + local(tHora), 'L|0', ...avisos.slice(0, 8).map(a => 'L|' + local(a.q) + '|' + (hudText(clean(a.t || 'AVISO')).slice(0, 36) || 'AVISO'))); sendHud(); }
+  setInterval(() => { if (rxCh && Date.now() - tHora > 36e5) sincroniza(); }, 6e4);
+  /* pergunta no óculos: responde com 2 acenos (sim), 2 balanços (não) ou os botões */
+  function pergunta(linhas, cb) { if (!rxCh) return; const f = linhas.map(hudText).map(clean).join('|'); perg = cb; fila = fila.filter(m => m[0] !== 'P'); hold = Date.now() + 8000; hudShow(linhas); fila.push('P|' + f); sendHud(); }
+  function caiu() {                          // o óculos sentiu uma queda: 30 s para dizer que está tudo bem
+    clearInterval(queda); let n = 30; const cx = $('queda'), fim = ok => { clearInterval(queda); queda = 0; perg = null; cx.hidden = true; if (ok) { hudShow(['QUE BOM', 'SE CUIDA']); say('Que bom. Se sentir dor forte na cabeça ou no pescoço, não levante sozinho.'); } else emergencia('samu'); };
+    cx.hidden = false; $('quedaSeg').textContent = n; $('quedaOk').onclick = () => fim(true); $('quedaAjuda').onclick = () => fim(false); $('quedaOk').focus(); perg = r => fim(r === 'S');
+    say('Senti uma queda. Você está bem? Diga com a cabeça, ou toque em um botão.'); if (navigator.vibrate) navigator.vibrate([600, 200, 600]);
+    queda = setInterval(() => { $('quedaSeg').textContent = --n; if (n % 10 === 0 && n > 0 && navigator.vibrate) navigator.vibrate(400); if (n <= 0) fim(false); }, 1000);
+  }
   function glassSays(t) {
     const [k, v] = t.split('|');
+    if (k === 'G') { const f = perg; perg = null; if (f) f(v); return; }
+    if (k === 'Q') { caiu(); return; }
+    if (k === 'S') { emergencia('socorro'); return; }
     if (k === 'B' && v === 'L') talkNow();
     else if (k === 'B' && v === 'R') { hudOn = !hudOn; if (hudOn && !st.nav) run('que horas sao', 'botão direito: HUD'); else sendHud(); }
     else if (k === 'V') { st.bat = v; bleLabel('Óculos ' + v + '%'); }
@@ -263,7 +290,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
         tx.removeEventListener('characteristicvaluechanged', gotTx); tx.addEventListener('characteristicvaluechanged', gotTx);
         await tx.startNotifications();
         const rx = await s.getCharacteristic(BLE.rx);
-        if (keep && glass.gatt.connected) { rxCh = rx; sentMsg = ''; bleLabel('Óculos conectado'); sendHud(); }
+        if (keep && glass.gatt.connected) { rxCh = rx; sentMsg = ''; bleLabel('Óculos conectado'); fila = []; sincroniza(); }
       } catch (e) { rxCh = null; }
     }
     linking = false;
@@ -935,7 +962,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 
   /* ---------------- avisos (tocam com o app aberto) ---------------- */
   const hojeOu = q => { const d = new Date(q), h = MEMORIA.hm(d); return MEMORIA.dia(d) === MEMORIA.dia() ? 'às ' + h : MEMORIA.dia(d) === MEMORIA.dia(new Date(Date.now() + 864e5)) ? 'amanhã às ' + h : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + h; };
-  const guardaAvisos = () => { LS.set('avisos', avisos); awake(); mostraMemoria(); };
+  const guardaAvisos = () => { LS.set('avisos', avisos); awake(); mostraMemoria(); sincroniza(); };
   let toca = null;
   function calaAviso() { if (!toca) return false; clearInterval(toca); toca = null; return true; }
   function disparaAviso(a, atrasado) {
@@ -1119,6 +1146,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     if (vez !== sosVez && !$('sos').hidden) return;                                        // a emergência tomou a tela: não cobre
     showReply(r);
     if (!d.certo) opcoes([...(d.n.emergencia > .12 ? ['socorro'] : []), ...d.n.ordem.map(([x]) => SOSK[x] ? 'socorro' : x).filter((x, i, a) => x !== 'nada' && a.indexOf(x) === i).slice(0, 3), 'nada'], cmd, original);
+    if (!d.certo && rxCh) { const k = d.n.emergencia > .12 ? 'socorro' : (d.n.ordem.map(([x]) => SOSK[x] ? 'socorro' : x).find(x => x !== 'nada')); if (k) pergunta([NOMES[k] + '?', 'SIM OU NAO'], v => { if (v === 'S') run(cmd, original, k); else if (v === 'N') { hudShow(['OK']); $('reply').textContent = 'Certo. Diga de outro jeito ou escolha uma opção.'; } }); }
     say(r.say || r.text);
   }
   { /* a figura da VAMIA nesta tela; quando a conversa abre, ela muda para lá */
@@ -1189,9 +1217,9 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
       hud: l => { hudOn = true; hudShow(l); }, fala: t => say(t), st,
     });
     VAMIA.registra({ id: 'oculos', nome: 'Óculos', exemplos: ['que horas são', 'vai chover amanhã?', 'me avisa em 10 minutos'], prioridade: 50,
-      entende: p => { if (p.anexos.length || p.texto.length > 160) return null; const d = VAMIA.usa('oculos').sabe(p.texto); return d && d.k !== 'conversa' && d.k !== 'conta' ? { certeza: Math.min(.9, d.certeza) } : d ? { certeza: .5 } : null; }, faz: p => VAMIA.usa('oculos').faz(p.texto) });
+      entende: p => { if (p.anexos.length || p.texto.length > 160) return null; const d = VAMIA.usa('oculos').sabe(p.texto); return d && d.k !== 'conversa' && d.k !== 'conta' ? { certeza: Math.min(.9, d.certeza) } : d ? { certeza: .5 } : null; }, faz: async p => { const r = await VAMIA.usa('oculos').faz(p.texto); if (r && /^N[ãa]o entendi/.test(r.texto || r.text || '')) r.naoSei = true; return r; } });
   }
-  window.__vamtech = { glassSays, frame, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run, decide, quando, trecho, leitura: () => leitura, pensou, cmdScore, emergencia, st, avisos: () => avisos };
+  window.__vamtech = { glassSays, frame, pergunta, sincroniza, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run, decide, quando, trecho, leitura: () => leitura, pensou, cmdScore, emergencia, st, avisos: () => avisos };
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

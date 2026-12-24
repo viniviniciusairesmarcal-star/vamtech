@@ -1,8 +1,9 @@
-// VAMTECH v1 - firmware do óculos. Placa: Seeed XIAO ESP32-C6 (Arduino-ESP32 3.x). Biblioteca: U8g2.
+// VAMTECH v1.1 - firmware do óculos. Placa: Seeed XIAO ESP32-C6 (Arduino-ESP32 3.x). Biblioteca: U8g2.
 // O celular manda o que mostrar; o óculos avisa os botões. Protocolo: docs/protocolo.md
 #include <Wire.h>
 #include <U8g2lib.h>
 #include <esp_sleep.h>
+#include <sys/time.h>
 #include <driver/rtc_io.h>
 #define SIMULADOR                // no Wokwi não há Bluetooth: as mensagens entram e saem pelo Monitor Serial
 #ifndef SIMULADOR
@@ -28,9 +29,10 @@ U8G2_SSD1306_64X32_1F_F_HW_I2C tela(U8G2_R0, U8X8_PIN_NONE, SCL, SDA);
 #ifndef SIMULADOR
 BLECharacteristic *tx;
 #endif
-volatile bool ligado = false, novo = false;
+volatile bool ligado = false;
 portMUX_TYPE trava = portMUX_INITIALIZER_UNLOCKED;
-char caixa[260];                   // última mensagem recebida
+char caixa[6][260];                // mensagens recebidas, em fila: o app pode mandar várias seguidas
+volatile uint8_t cxIni = 0, cxFim = 0;
 
 String linhas[4]; int nLinhas = 0;
 bool seta = false, acesa = true, temIMU = false;
@@ -43,14 +45,17 @@ const int32_t APAGA = 12000, DORME = 180000;
 // Já passou esse tempo? Com sinal: o Bluetooth pode mexer no relógio "de" no meio da conta, e aí a diferença fica negativa, não gigante.
 bool passou(uint32_t de, int32_t ms) { return (int32_t)(millis() - de) > ms; }
 
+void guarda(const char *v, size_t n) {                            // fila cheia: a mais nova toma o lugar da última
+  portENTER_CRITICAL(&trava);
+  uint8_t prox = (cxFim + 1) % 6; if (prox == cxIni) { prox = cxFim; cxFim = (cxFim + 5) % 6; }
+  n = min(n, sizeof(caixa[0]) - 1); memcpy(caixa[cxFim], v, n); caixa[cxFim][n] = 0; cxFim = prox;
+  portEXIT_CRITICAL(&trava);
+}
 #ifndef SIMULADOR
 class Recebe : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic *c) override {
     String v = c->getValue();
-    portENTER_CRITICAL(&trava);
-    size_t n = min((size_t)v.length(), sizeof(caixa) - 1);
-    memcpy(caixa, v.c_str(), n); caixa[n] = 0; novo = true;
-    portEXIT_CRITICAL(&trava);
+    guarda(v.c_str(), v.length());
   }
 };
 class Conexao : public BLEServerCallbacks {
@@ -70,18 +75,21 @@ bool imuR(uint8_t r, uint8_t *b, int n) {
   for (int i = 0; i < n; i++) b[i] = Wire.read();
   return true;
 }
+float gir[3], ace[3], peso_ = 1;                                  // giro (graus/s), aceleração (em g) e o tamanho dela
+bool leIMU() {
+  uint8_t b[12]; if (!imuR(0x0C, b, 12)) return false;
+  float g = 0;
+  for (int i = 0; i < 6; i++) { float v = (int16_t)(b[2 * i] | b[2 * i + 1] << 8); if (i < 3) gir[i] = v / 16.4f; else { ace[i - 3] = v / 4096; g += ace[i - 3] * ace[i - 3]; } }
+  peso_ = sqrtf(g); return true;                                  // escalas: ±2000 graus/s e ±8 g
+}
 // giro em torno da vertical (graus/s, + = virar para a esquerda). Usa a gravidade, então a posição da plaquinha não importa.
 bool giroVertical(float &w) {
-  uint8_t b[12]; if (!imuR(0x0C, b, 12)) return false;
-  float v[6], g = 0; for (int i = 0; i < 6; i++) v[i] = (int16_t)(b[2 * i] | b[2 * i + 1] << 8);
-  for (int i = 3; i < 6; i++) g += v[i] * v[i];
-  g = sqrtf(g); if (g < 1000) return false;
-  w = (v[0] * v[3] + v[1] * v[4] + v[2] * v[5]) / g / 16.4f;     // escala padrão ±2000 °/s
-  return true;
+  if (!leIMU() || peso_ < .25f) return false;
+  w = (gir[0] * ace[0] + gir[1] * ace[1] + gir[2] * ace[2]) / peso_; return true;
 }
 void iniciaIMU() {
   uint8_t id = 0; if (!imuR(0x00, &id, 1) || id != 0xD1) return;
-  imuW(0x7E, 0x11); delay(5); imuW(0x7E, 0x15); delay(90);
+  imuW(0x7E, 0x11); delay(5); imuW(0x7E, 0x15); delay(90); imuW(0x41, 0x08); delay(2);   // 0x08: até 8 g, para enxergar o tranco de uma queda
   float s = 0, w; int n = 0;
   for (int i = 0; i < 60; i++) { if (giroVertical(w)) { s += w; n++; } delay(5); }
   if (n > 40) { bias = s / n; temIMU = fabsf(bias) < 6; }         // deixe o óculos parado ao ligar
@@ -112,8 +120,27 @@ void desenha() {
 void acende(bool on) { if (on != acesa) { acesa = on; tela.setPowerSave(!on); } }
 // Rumo da cabeça: o sensor do óculos segue a cabeça na hora; a bússola do celular só puxa devagar (20 s), porque treme e não sabe para onde você olha.
 void rumo(float celular) { cel = celular; if (!nav || !temIMU) cab = cel; nav = true; grau = az - cab; }
-void mostra(const char *m) {                                      // T|l1|l2..  A|graus|l1|l2..  N|destino|celular|l1|l2..  C
+// ---------- sozinho, sem o celular: relógio e lembretes ----------
+struct Lembrete { int64_t q; char t[40]; };
+RTC_DATA_ATTR Lembrete lemb[8]; RTC_DATA_ATTR int nLemb = 0; RTC_DATA_ATTR bool certo = false;    // sobrevivem ao sono profundo
+int64_t agora() { timeval v; gettimeofday(&v, nullptr); return v.tv_sec; }                         // hora local, acertada pelo app
+String relogio() {
+  static const char *D[] = {"QUI", "SEX", "SAB", "DOM", "SEG", "TER", "QUA"}; time_t s = agora(); struct tm x; gmtime_r(&s, &x); char b[24];
+  snprintf(b, sizeof b, "%02d:%02d|%s %02d/%02d", x.tm_hour, x.tm_min, D[(s / 86400) % 7], x.tm_mday, x.tm_mon + 1); return b;
+}
+// ---------- pergunta na tela: responde com a cabeça (2 acenos = sim, 2 balanços = não) ou com os botões ----------
+uint32_t tPerg = 0; bool perg = false; const int32_t RESPONDE = 7000;
+void responde(char r) { if (!perg) return; perg = false; avisa(String("G|") + r); }
+void acerta(const char *p) { timeval v = {(time_t)atoll(p), 0}; if (v.tv_sec > 1600000000) { settimeofday(&v, nullptr); certo = true; } }
+void lembra(const char *p) {                                      // L|0 limpa a lista;  L|instante|texto acrescenta
+  int64_t q = atoll(p); const char *t = strchr(p, '|'); if (!q) { nLemb = 0; return; }
+  if (nLemb < 8) { lemb[nLemb].q = q; strlcpy(lemb[nLemb].t, t ? t + 1 : "LEMBRETE", sizeof lemb[0].t); nLemb++; }
+}
+void mostra(const char *m) {                                      // T|l1|l2..  P|pergunta..  A|graus|l1|l2..  N|destino|celular|l1|l2..  C  H|hora  L|lembrete
+  if (m[0] == 'H' && m[1] == '|') { acerta(m + 2); return; }
+  if (m[0] == 'L' && m[1] == '|') { lembra(m + 2); return; }
   char b[260]; strlcpy(b, m, sizeof b);
+  if (b[0] == 'P' && b[1] == '|') { perg = true; tPerg = millis(); b[0] = 'T'; } else if (strchr("TANC", b[0])) perg = false;
   if (b[0] == 'C' && !b[1]) { seta = nav = false; acende(false); return; }
   if (!strchr("TAN", b[0]) || b[1] != '|') return;
   nLinhas = 0; tMsg = millis();
@@ -143,8 +170,39 @@ void dorme() {
   for (int p : {PIN_L, PIN_R}) { rtc_gpio_pullup_en((gpio_num_t)p); rtc_gpio_pulldown_dis((gpio_num_t)p); }
   esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_ON);   // mantém os pull-ups dormindo
   esp_sleep_enable_ext1_wakeup_io((1ULL << PIN_L) | (1ULL << PIN_R), ESP_EXT1_WAKEUP_ANY_LOW);
+  if (certo && nLemb) { int64_t q = lemb[0].q; for (int i = 1; i < nLemb; i++) q = min(q, lemb[i].q); esp_sleep_enable_timer_wakeup((uint64_t)max((int64_t)1, q - agora()) * 1000000ULL); }
   while (digitalRead(PIN_L) == LOW || digitalRead(PIN_R) == LOW) delay(10);
   esp_deep_sleep_start();
+}
+
+// ---------- queda: fica leve, leva um tranco, termina deitado e para de se mexer. Pulo e tropeço terminam em pé. ----------
+void vigiaQueda() {
+  static uint32_t leve = 0, solto = 0, bateu = 0; static bool caindo = false, mexeu = false; static float antes[3]; uint32_t t = millis();
+  if (!caindo && !solto && !bateu && fabsf(peso_ - 1) < .3f) for (int i = 0; i < 3; i++) antes[i] += (ace[i] - antes[i]) * .008f;   // para que lado é o chão, em média de 1 s
+  if (peso_ < .55f) { if (!caindo) { caindo = true; leve = t; } if (t - leve >= 90) solto = t; } else caindo = false;
+  if (solto && t - solto > 900) solto = 0;
+  if (solto && peso_ > 2.8f) { bateu = t; solto = 0; mexeu = false; }
+  if (!bateu) return;
+  uint32_t d = t - bateu; if (d < 1500) return;                    // espera o corpo parar de quicar
+  float g = fabsf(gir[0]) + fabsf(gir[1]) + fabsf(gir[2]); if (fabsf(peso_ - 1) > .3f || g > 90) mexeu = true;
+  if (mexeu) { bateu = 0; return; }                                // levantou ou só deixou cair
+  if (d > 4000) {
+    float c = 0, n = 0; for (int i = 0; i < 3; i++) { c += antes[i] * ace[i]; n += antes[i] * antes[i]; } bateu = 0;
+    if (c > .7f * sqrtf(n) * peso_) return;                         // a cabeça continua de pé (menos de 45 graus)
+    mostra("P|VOCE CAIU?|ESTA BEM?"); tPerg = t + 23000; avisa("Q|1"); }    // 30 s para responder
+}
+// ---------- cabeça: conta idas e voltas fortes, só enquanto há uma pergunta aberta ----------
+void vigiaCabeca(float w) {
+  static float eixo[3]; static int nS = 0, nN = 0, sS = 0, sN = 0; static uint32_t tS = 0, tN = 0; uint32_t t = millis();
+  if (!perg) { nS = nN = sS = sN = 0; return; }
+  float h[3], m = 0; for (int i = 0; i < 3; i++) { h[i] = gir[i] - w * ace[i] / peso_; m += h[i] * h[i]; } m = sqrtf(m);
+  if (nS && t - tS > 900) nS = sS = 0; if (nN && t - tN > 900) nN = sN = 0;
+  if (m > 45 && m > 1.5f * fabsf(w)) {                              // para cima e para baixo
+    if (!nS) for (int i = 0; i < 3; i++) eixo[i] = h[i] / m;
+    int s = h[0] * eixo[0] + h[1] * eixo[1] + h[2] * eixo[2] > 0 ? 1 : -1; if (s != sS) { sS = s; nS++; } tS = t;
+  }
+  if (fabsf(w) > 55 && fabsf(w) > 1.5f * m) { int s = w > 0 ? 1 : -1; if (s != sN) { sN = s; nN++; } tN = t; }
+  if (nS >= 4) { nS = 0; responde('S'); } else if (nN >= 4) { nN = 0; responde('N'); }
 }
 
 void setup() {
@@ -154,7 +212,7 @@ void setup() {
   tela.begin(); tela.setContrast(255);
   mostra("T|VAMTECH|LIGANDO"); iniciaIMU();
 #ifdef SIMULADOR
-  Serial.begin(115200); ligado = true; Serial.println("Digite, por exemplo: T|OLA   ou   A|90|50M|L   ou   C");
+  Serial.begin(115200); ligado = true; Serial.println("Digite, por exemplo: T|OLA   ou   A|90|50M|L   ou   P|CONFIRMA?   ou   C");
 #else
   BLEDevice::init("VAMTECH"); BLEDevice::setMTU(185);
   BLEServer *s = BLEDevice::createServer(); s->setCallbacks(new Conexao());
@@ -169,18 +227,26 @@ void setup() {
 void loop() {
   static Botao L = {PIN_L, false, false, 0}, R = {PIN_R, false, false, 0}; uint32_t t = millis();
 #ifdef SIMULADOR
-  if (Serial.available()) { String l = Serial.readStringUntil('\n'); l.trim(); strlcpy(caixa, l.c_str(), sizeof caixa); novo = true; }
+  if (Serial.available()) { String l = Serial.readStringUntil('\n'); l.trim(); guarda(l.c_str(), l.length()); }
 #endif
-  if (novo) { char m[260]; portENTER_CRITICAL(&trava); strlcpy(m, caixa, sizeof m); novo = false; portEXIT_CRITICAL(&trava); mostra(m);
+  while (cxIni != cxFim) { char m[260]; portENTER_CRITICAL(&trava); strlcpy(m, caixa[cxIni], sizeof m); cxIni = (cxIni + 1) % 6; portEXIT_CRITICAL(&trava); mostra(m);
     if (falta) { falta = false; tBat = 0; }                          // só agora o app já está escutando
   }
-  if (apertou(L)) { tVivo = t; if (ligado) avisa("B|L"); else mostra("T|ABRA O APP"); }
-  if (apertou(R)) { tVivo = t; if (ligado) avisa("B|R"); else mostra("T|ABRA O APP"); }
+  static uint32_t tR = 0; static bool sos = false;
+  auto sozinho = [&]() { mostra(certo ? ("T|" + relogio() + "|SEM CELULAR").c_str() : "T|ABRA O APP"); };
+  if (apertou(L)) { tVivo = t; if (perg) responde('S'); else if (ligado) avisa("B|L"); else sozinho(); }
+  if (apertou(R)) { tVivo = tR = t; sos = false; if (perg) responde('N'); else if (ligado) avisa("B|R"); else sozinho(); }
+  if (R.est && tR && !sos && t - tR > 2500) { sos = true; tR = 0; mostra("T|SOS|PEDIDO"); avisa("S|1"); }           // segurar o direito 2,5 s: pânico
+  if (perg && (int32_t)(t - tPerg) > RESPONDE) responde('0');       // ninguém respondeu
+  if (!ligado && certo && nLemb) for (int i = 0; i < nLemb; i++) if (lemb[i].q <= agora()) {                       // com o app ligado, quem avisa é ele
+    mostra((String("T|") + relogio().substring(0, 5) + "|" + lemb[i].t).c_str()); tVivo = t; tMsg = t + 48000; lemb[i] = lemb[--nLemb]; break;   // fica 1 min na tela
+  }
   if (temIMU && passou(tIMU, 9)) {
     static uint32_t us = 0; static float ant = 0; float w;
     uint32_t agora = micros(); float dt = (agora - us) / 1e6f; us = agora; tIMU = millis();
-    if (giroVertical(w)) {
-      w -= bias; if (fabsf(w) < .4f) w = 0;
+    bool leu = giroVertical(w); vigiaQueda();
+    if (leu) {
+      w -= bias; vigiaCabeca(w); if (fabsf(w) < .4f) w = 0;
       if (dt < .2f) {
         float d = (w + ant) / 2 * dt; grau = fmodf(grau + d + 720, 360);
         if (nav) { cab = volta(cab - d); cab += volta(cel - cab) * dt / 20; grau = az - cab; }

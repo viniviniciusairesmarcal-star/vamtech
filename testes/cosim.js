@@ -1,6 +1,6 @@
-// app real (navegador) <-> programa real do óculos (ponte), com atrasos de Bluetooth de verdade
+// app real (navegador) <-> programa real do óculos (ponte), com atrasos de Bluetooth de verdade. PONTE=$(testes/oculos/roda.sh ponte); servidor em :8765 na pasta acima do repositório
 const {chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs');
-(async()=>{const g=spawn('./sim/ponte');let quadro='',N=[],inbox=[],inscrito=false,conect=false,ev=[],enviados=[];const env=l=>g.stdin.write(l+'\n');
+(async()=>{const g=spawn(process.env.PONTE||'./sim/ponte');let quadro='',N=[],inbox=[],inscrito=false,conect=false,ev=[],enviados=[];const env=l=>g.stdin.write(l+'\n');
 let buf='';g.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const l=buf.slice(0,k);buf=buf.slice(k+1);if(l[0]=='F')quadro=l.slice(2);else if(l[0]=='N'){N.push(l.slice(2));if(conect&&inscrito)page.evaluate(t=>__notif(t),l.slice(2)).catch(()=>{})}else{ev.push(l);if(l=='DORMIU'&&conect)cai()}}});
 let page;const cai=()=>{conect=inscrito=false;env('D');page.evaluate(()=>__caiu()).catch(()=>{})};let alcance=true;
 const W=ms=>new Promise(r=>setTimeout(r,ms));const px=(x,y)=>parseInt(quadro[1+y*16+(x>>2)],16)>>(3-(x&3))&1;const ligada=()=>quadro[0]=='1';
@@ -17,7 +17,7 @@ class SR{start(){if(this.on)throw 0;this.on=1;window.__sr=this;setTimeout(()=>th
 window.__locks=0;Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>{window.__locks++;const l=new EventTarget();l.release=async()=>{window.__locks--;l.dispatchEvent(new Event('release'))};return l}}});
 window.__bus=h=>{const e=new Event('deviceorientationabsolute');Object.assign(e,{absolute:true,alpha:(360-h+360)%360});dispatchEvent(e)}});
 await page.goto('http://localhost:8765/repo/app/index.html');await W(600);T('óculos ligado mostra "ABRA O APP"',ligada());
-await page.click('#ble');await W(1500);T('conecta; óculos mostra VAMTECH PRONTO',enviados.at(-1)=='T|VAMTECH|PRONTO');T('bateria chega ao app',/Óculos \d+%/.test(await page.textContent('#ble')),await page.textContent('#ble'));T('celular não apaga a tela',await page.evaluate(()=>__locks)==1);
+await page.click('#ble');await W(1500);T('conecta; óculos mostra VAMTECH PRONTO',enviados.filter(x=>x[0]=='T').at(-1)=='T|VAMTECH|PRONTO');T('bateria chega ao app',/Óculos \d+%/.test(await page.textContent('#ble')),await page.textContent('#ble'));T('celular não apaga a tela',await page.evaluate(()=>__locks)==1);
 env('B 0');await W(500);T('botão esquerdo: app começa a ouvir',await page.evaluate(()=>!!(window.__sr&&__sr.on))&&enviados.at(-1)=='T|FALE');await page.evaluate(()=>__fala('quanto é 15% de 80'));await W(1300);T('fala vira conta e aparece no óculos',ligada()&&enviados.at(-1)=='T|CONTA|=12');console.log(desenho());
 await W(12300);T('tela do óculos apaga sozinha',!ligada());env('B 0');await W(400);const q=await page.evaluate(()=>!!__sr.on);await page.evaluate(()=>__fala('quanto é 15% de 80'));await W(1300);T('mesma resposta de novo acende a tela',q&&ligada());
 // navegação: destino ao norte; celular apontado ao norte
@@ -28,6 +28,16 @@ await page.fill('#cmd','que horas são');await page.click('form button');await W
 alcance=false;cai();await W(3500);T('Bluetooth caiu: app avisa que procura',/Procurando/.test(await page.textContent('#ble')),await page.textContent('#ble'));alcance=true;await W(9500);T('reconecta sozinho e a seta volta',conect&&/^N\|/.test(enviados.at(-1)),await page.textContent('#ble'));
 env('B 1');await W(500);T('botão direito apaga',!ligada());env('B 1');await W(900);T('botão direito acende a seta',ligada()&&/^N\|/.test(enviados.at(-1)));clearInterval(tm);
 await page.evaluate(()=>0);await page.fill('#cmd','parar');await page.click('form button');await W(1200);T('"parar" encerra a rota',/encerrada/.test(await page.textContent('#reply')),enviados.at(-1));
-alcance=false;cai();await W(300);env('T 185');await W(1500);T('3 min sem app: óculos dorme',ev.includes('DORMIU'));env('B 0');await W(600);alcance=true;T('botão acorda o óculos',ev.at(-1)=='ACORDOU'&&ligada());await W(9000);T('app reencontra o óculos',conect,await page.textContent('#ble'));
-await page.click('#ble');await W(800);T('desconectar de propósito não reconecta',!conect&&/Conectar/.test(await page.textContent('#ble'))&&await page.evaluate(()=>__locks)==0);
+// firmware 1.1: pergunta com a cabeça, queda, pânico, relógio e lembretes sozinho
+T('hora e avisos vão para o óculos ao conectar',enviados.some(x=>/^H\|\d{10}$/.test(x))&&enviados.includes('L|0'));
+await page.evaluate(()=>{window.__r=[];__vamtech.pergunta(['TESTE?','SIM OU NAO'],v=>__r.push(v))});await W(700);T('pergunta aparece no óculos',ligada()&&/^P\|TESTE/.test(enviados.at(-1)),enviados.at(-1));env('K S');await W(2300);T('dois acenos: app recebe sim',(await page.evaluate(()=>__r.join()))=='S');
+await page.evaluate(()=>__vamtech.pergunta(['TESTE?'],v=>__r.push(v)));await W(700);env('K N');await W(2300);T('dois balanços: app recebe não',(await page.evaluate(()=>__r.join()))=='S,N',await page.evaluate(()=>__r.join()));
+const tomba=async()=>{env('F 0.08');await W(420);env('F 5');await W(45);env('F 1');env('I 1.4');await W(5200)};await W(2500);
+await tomba();T('queda: app pergunta se está bem',await page.isVisible('#queda'));console.log(desenho());env('B 0');await W(500);T('botão do óculos diz que está bem',!(await page.isVisible('#queda'))&&!(await page.isVisible('#sos')));env('I 0');await W(5000);
+await tomba();T('segunda queda também é percebida',await page.isVisible('#queda'));await W(31500);T('30 s sem resposta: abre a emergência com o 192',await page.isVisible('#sos')&&/192/.test(await page.textContent('#sosLig')),await page.textContent('#sosTit'));await page.click('#sosFecha');env('I 0');await W(500);
+env('P 1');await W(2900);T('segurar o botão direito abre a emergência',await page.isVisible('#sos'));env('p 1');await page.click('#sosFecha');await W(600);
+await page.fill('#cmd','me avisa em 4 minutos de tomar o remédio');await page.click('form button');await W(1500);T('aviso marcado vai para o óculos',enviados.some(x=>/^L\|\d{10}\|.*REMEDIO/.test(x)),enviados.filter(x=>x[0]=='L').at(-1));
+alcance=false;cai();await W(13500);env('B 0');await W(500);T('sem o celular o botão mostra a hora',ligada());console.log(desenho());env('T 170');await W(400);env('B 0');await W(300);env('T 100');await W(800);T('lembrete toca no óculos sem o celular',ligada());console.log(desenho());
+env('T 185');await W(1500);T('3 min sem app: óculos dorme',ev.includes('DORMIU'));env('B 0');await W(600);alcance=true;T('botão acorda o óculos',ev.at(-1)=='ACORDOU'&&ligada());await W(9000);T('app reencontra o óculos',conect,await page.textContent('#ble'));
+await page.fill('#cmd','cancela todos os avisos');await page.click('form button');await W(900);await page.click('#ble');await W(800);T('desconectar de propósito não reconecta',!conect&&/Conectar/.test(await page.textContent('#ble'))&&await page.evaluate(()=>__locks)==0);
 console.log(`\n${ok} ok, ${ko} falhas | erros na página: ${errs.join(' || ')||'nenhum'}`);g.kill();await b.close();process.exit(0)})().catch(e=>{console.log('ERRO',e.message.slice(0,400));process.exit(1)})

@@ -1,0 +1,61 @@
+# Frases para corrigir a VAMIA à vontade (não é prova). categoria<TAB>pergunta<TAB>resposta certa
+raciocinio	comprei 3 pães de 1,50 e um leite de 6 reais, quanto gastei	10[,.]50
+raciocinio	paguei 37 com uma nota de 50, quanto recebo de troco	\b13\b
+raciocinio	se eu guardar 80 por mês quanto tenho em 1 ano	\b960\b
+raciocinio	anteontem foi quarta, que dia é hoje	sexta
+raciocinio	uma dúzia e meia de ovos são quantos ovos	\b18\b
+raciocinio	acordei às 6:15 e saí 1 hora e 20 minutos depois, que horas saí	0?7:35
+raciocinio	que horas começo pra terminar às 18h algo que leva 2 horas e meia	15:30
+raciocinio	quanto tempo tem entre 9h40 e 11h10	1 ?h(?:ora)?s? ?(?:e )?30|90 min
+raciocinio	8 copos enchem uma jarra, quantos copos enchem 3 jarras	\b24\b
+raciocinio	divido 45 balas entre 9 crianças, quantas cada uma ganha	\b5\b
+raciocinio	minha mãe tem 42 e eu tenho 15, qual a diferença de idade	\b27\b
+raciocinio	quanto é um quarto de 60	\b15\b
+raciocinio	se 2 kg custam 14 reais, quanto custa 5 kg	\b35\b
+raciocinio	aumentei 10% em 250, ficou quanto	\b275\b
+raciocinio	a soma de dois números iguais é 18, qual é o número	\b9\b
+raciocinio	quantos meses tem 3 anos	\b36\b
+raciocinio	todo mamífero respira ar. A baleia é um mamífero. A baleia respira ar?	\bsim\b
+raciocinio	Carla é mais baixa que Rita. Rita é mais baixa que Joana. Quem é a mais alta?	joana
+raciocinio	qual o próximo número da sequência 5, 10, 15, 20	\b25\b
+raciocinio	continue: 2, 5, 11, 23	\b47\b
+raciocinio	jogando dois dados, qual a chance de dar soma 7	1/6|16[,.]6|16[,.]7
+raciocinio	tenho 2 sabores de sorvete e 3 coberturas, quantos sorvetes diferentes posso montar	\b6\b
+raciocinio	se 4 máquinas fazem 40 peças em uma hora, quantas peças faz cada máquina	\b10\b
+raciocinio	o carro faz 12 km por litro, quantos litros gasto em 180 km	\b15\b
+raciocinio	caminhei 4 km em 50 minutos, qual foi minha velocidade	4[,.]8
+raciocinio	ontem gastei 23 e hoje 19, quanto deu no total	\b42\b
+raciocinio	nasci em 2009, quantos anos faço em 2026	\b17\b
+raciocinio	quantos quadrados de 2 metros cabem em um lado de 14 metros	\b7\b
+raciocinio	de 200 alunos 30% faltaram, quantos faltaram	\b60\b
+raciocinio	o triplo de 14 menos 12 dá quanto	\b30\b
+entende	manda uma piada	\?
+entende	faz um resumo desse texto: A abelha faz mel. Ela também poliniza as flores, o que ajuda as plantas a dar frutos.	abelha
+entende	quanto que é 7 pés em metros	2[,.]13
+entende	passa 25 graus celsius pra fahrenheit	\b77\b
+entende	bota um timer de 5 minutos	5 min|aviso|\d\d:\d\d
+entende	anota que o wifi é da sala	anot
+entende	o que você sabe fazer?	\w{10,}
+entende	desenha um gato	desenh|gato|pronto
+entende	me dá uma receita com banana	banana
+entende	qual o feminino de ator	atriz
+entende	escreve um bilhete de aniversário pra minha irmã	parabens|aniversario|feliz
+entende	quero uma frase motivadora	\w{4,}.*\w{4,}.*\w{4,}
+entende	conta quantas palavras tem: o rato roeu a roupa	\b5\b
+entende	fala um trava-língua	\w{4,}.*\w{4,}
+entende	inverte a palavra amora	aroma
+entende	põe em ordem alfabética: uva, banana, abacaxi	abacaxi[^a-z]+banana[^a-z]+uva
+entende	traduz pro inglês: preciso de ajuda	need help
+entende	como chama quem conserta sapato	sapateiro
+entende	faz uma legenda pra foto na praia	praia|mar|sol
+entende	me ajuda a decidir entre praia e montanha	praia|montanha
+conversa	fala aí, beleza?	beleza|tudo|oi|bem
+conversa	tô feliz demais, passei de ano!	parabens|que bom|otim|orgulho
+conversa	minha avó morreu	sinto|forca|muito
+conversa	tirei nota baixa e tô mal	nota|estud|acontec|sinto
+conversa	você é burra	desculp|melhor|aprend|errei|tent
+conversa	me conta algo interessante	\w{5,}.*\w{5,}
+conversa	tô sem sono	son|dorm|tela|respir|descans
+conversa	qual sua cor favorita	ciano|cor|azul
+conversa	você sente alguma coisa?	nao|programa|sint
+conversa	me elogia	\w{4,}

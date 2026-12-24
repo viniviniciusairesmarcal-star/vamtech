@@ -1,0 +1,7 @@
+saber.bin e apelidos.bin: trechos da Wikipédia em português (arquivo público de dezembro de 2026), escritos pelos colaboradores da Wikipédia.
+Licença CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br
+O texto foi cortado e reorganizado por ia/saber/extrai.py e ia/saber/monta.py. Quem redistribuir deve citar a fonte e manter a licença.
+Em cada resposta, a VAMIA mostra o link do artigo original.
+
+vetores.bin: vetores de palavras treinados do zero nesse mesmo texto (ia/saber/vetores.c e vetores.py). Mesma licença.
+../saber-rede.js: treinada também com perguntas do MKQA (Longpre, Lu e Daiber, 2021, github.com/apple/ml-mkqa), CC BY-SA 3.0.

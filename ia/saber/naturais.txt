@@ -1,0 +1,313 @@
+# Perguntas naturais escritas para treinar a busca. pergunta | resposta (expressão regular, sem acento). Nenhuma está nas provas.
+quem inventou o telefone | graham bell|meucci
+por que o mar é salgado | sal |sais|cloreto
+por que as folhas são verdes | clorofila
+por que chove | condensa|vapor|gotas|precipita
+como se forma o granizo | gelo|nuve
+por que a lua muda de fase | sol|ilumina
+por que temos dia e noite | rotacao
+o que causa o terremoto | placas|tecton|falha
+o que causa os tsunamis | terremoto|sismo|maremoto|desloca
+por que os dinossauros foram extintos | asteroide|meteor|impacto
+por que o gelo flutua na água | dens
+como funciona o avião | sustentacao|asa
+como funciona o micro-ondas | ondas|radiacao|agua|magnetron
+como funciona um submarino | lastro|flutua|agua
+como funciona a geladeira | calor|compress|gas
+como funciona o gps | satelite
+como funciona um painel solar | fotovolt|luz|eletric
+como as plantas se alimentam | fotossintese|raiz|nutriente
+como nascem as pérolas | ostra|molusco
+como se forma um vulcão | magma|placas|lava
+como se formam os furacões | ocean|agua|quente|baixa pressao
+como se formam as cavernas | calcari|agua|dissol
+qual o maior mamífero do mundo | baleia
+qual o maior animal terrestre | elefante
+qual o menor pássaro do mundo | beija-flor|colibri
+qual a ave mais rápida | falcao
+qual o maior peixe do mundo | tubarao-baleia|tubarao baleia
+qual o animal mais alto do mundo | girafa
+qual o maior felino do mundo | tigre
+qual o réptil mais venenoso | taipan|serpente|cobra
+quantos corações tem um polvo | tres
+quantas patas tem uma centopeia | patas|pernas|pares
+quantos dentes tem um adulto | 32|trinta e dois
+quantos litros de sangue tem o corpo humano | litros
+qual o maior órgão do corpo humano | pele
+qual o maior osso do corpo | femur
+qual o menor osso do corpo humano | estribo
+quantos cromossomos tem o ser humano | 46|23 pares
+quantos músculos tem o corpo humano | \d{3}
+o que faz o coração | bombe|sangue
+o que faz o pulmão | oxigenio|respira|gas
+o que fazem os rins | filtr|urina|sangue
+o que faz o pâncreas | insulina|enzima
+para que servem os glóbulos brancos | defesa|imun|infec
+para que servem as abelhas | poliniz|mel
+o que comem os pandas | bambu
+o que comem as corujas | roedor|inset|presa|carniv
+onde vivem os pinguins | antart|hemisferio sul|austral
+onde vivem os cangurus | austral
+onde vivem os ursos polares | artic
+quanto tempo vive uma tartaruga | anos
+quanto tempo vive um elefante | anos
+qual a distância da terra até a lua | 384
+qual a distância da terra ao sol | 149|150 milh
+qual a temperatura do sol | 5\.?[57]\d\d|15 milh|graus|kelvin|°c
+qual o planeta mais quente | venus
+qual o planeta mais próximo do sol | mercurio
+qual o planeta mais frio do sistema solar | urano|netuno
+qual o planeta dos anéis | saturno
+qual a estrela mais próxima da terra | sol|proxima centauri
+quanto tempo a luz do sol demora para chegar na terra | 8|oito
+quanto tempo a terra leva para dar uma volta no sol | 365
+quantas luas tem júpiter | \d\d
+quem foi a primeira mulher no espaço | tereshkova
+quem foi o primeiro homem no espaço | gagarin
+quem foi o primeiro homem a pisar na lua | armstrong
+quem foi o primeiro presidente do brasil | deodoro
+quem foi o primeiro imperador do brasil | pedro i\b
+quem assinou a lei áurea | isabel
+quem proclamou a independência do brasil | pedro i\b|dom pedro
+quem construiu brasília | niemeyer|kubitschek|lucio costa
+quem foi getúlio vargas | presidente
+quem foi juscelino kubitschek | presidente
+quem foi lampião | canga
+quem foi carlos drummond de andrade | poeta
+quem foi tarsila do amaral | pintora
+quem foi cândido portinari | pintor
+quem foi oscar niemeyer | arquitet
+quem foi chico mendes | seringueir|ambiental|sindical
+quem foi anita garibaldi | farrap|revolu|garibaldi
+quem foi cleópatra | egito
+quem foi napoleão bonaparte | franc|imperador
+quem foi alexandre o grande | macedon
+quem foi galileu galilei | astronom|fisic
+quem foi isaac newton | fisic|matematic
+quem foi charles darwin | naturalista|evoluc
+quem foi marie curie | radio|quimic|fisic
+quem foi nikola tesla | invent|engenh
+quem foi leonardo da vinci | pint|invent|polimata
+quem foi mozart | composit
+quem foi beethoven | composit
+quem foi gandhi | india|nao.violen
+quem foi nelson mandela | africa do sul|apartheid
+quem foi martin luther king | direitos civis|pastor|ativista
+quem foi joana d'arc | franc|guerra
+quem foi sócrates o filósofo | filosof|atenas
+quem compôs a nona sinfonia | beethoven
+quem compôs as quatro estações | vivaldi
+quem pintou a noite estrelada | gogh
+quem pintou o teto da capela sistina | michelangelo|miguel angelo
+quem esculpiu o davi | michelangelo|miguel angelo
+quem escreveu romeu e julieta | shakespeare
+quem escreveu o pequeno príncipe | exupery
+quem escreveu dom quixote | cervantes
+quem escreveu a odisseia | homero
+quem escreveu vidas secas | graciliano
+quem escreveu grande sertão veredas | guimaraes rosa
+quem escreveu o sítio do picapau amarelo | lobato
+quem escreveu harry potter | rowling
+quem escreveu o senhor dos anéis | tolkien
+quem criou a turma da mônica | mauricio de sousa
+quem criou o facebook | zuckerberg
+quem fundou a microsoft | gates|allen
+quem fundou a apple | jobs|wozniak
+quem criou o linux | torvalds
+quem inventou o rádio | marconi|landell|tesla
+quem inventou a imprensa | gutenberg
+quem inventou a penicilina | fleming
+quem descobriu a penicilina | fleming
+quem descobriu a américa | colombo
+quem descobriu a gravidade | newton
+quem descobriu o caminho marítimo para as índias | vasco da gama
+quem formulou a teoria da relatividade | einstein
+quando foi a independência do brasil | 1822
+quando foi a revolução francesa | 1789
+quando caiu o muro de berlim | 1989
+quando começou a primeira guerra mundial | 1914
+quando terminou a primeira guerra mundial | 1918
+quando foi abolida a escravidão no brasil | 1888
+quando foi inaugurada brasília | 1960
+quando foi o golpe militar no brasil | 1964
+quando foi a queda do império romano | 476
+quando afundou o titanic | 1912
+quando foi fundada a cidade de são paulo | 1554
+quando foi a primeira olimpíada moderna | 1896
+quando foi a primeira copa do mundo | 1930
+quando colombo chegou na américa | 1492
+quando nasceu albert einstein | 1879
+em que ano foi criado o real | 1994
+em que ano começou a pandemia de covid | 2019|2020
+quem ganhou a copa de 1970 | brasil
+quem ganhou a copa do mundo de 2002 | brasil
+quem tem mais títulos da copa do mundo | brasil
+onde foi a copa do mundo de 2014 | brasil
+onde foram as olimpíadas de 2016 | rio de janeiro
+onde fica a torre eiffel | paris
+onde fica o coliseu | roma
+onde fica o taj mahal | agra|india
+onde fica a grande muralha | china
+onde fica o cristo redentor | rio de janeiro|corcovado
+onde fica o deserto do atacama | chile
+onde fica a estátua da liberdade | nova iorque|nova york
+onde fica o vale do silício | california
+onde fica fernando de noronha | pernambuco
+onde fica o pantanal | mato grosso
+onde ficam as cataratas do iguaçu | brasil|argentina|parana
+onde nasceu o samba | rio de janeiro|bahia|brasil
+qual a capital da mongólia | ula bator|ulan bator|ulaanbaatar
+qual a capital da bahia | salvador
+qual a capital do ceará | fortaleza
+qual a capital da turquia | ancara
+qual a capital do marrocos | rabat
+qual a capital da nova zelândia | wellington
+qual a língua mais falada do mundo | ingles|mandarim|chines
+que língua falam na áustria | alem
+que língua se fala na bélgica | neerland|franc|alem
+qual a moeda da suíça | franco
+qual a moeda da índia | rupia
+qual a moeda da china | yuan|renminbi
+qual o maior país do mundo | russia
+qual o maior estado do brasil | amazonas
+qual o menor estado do brasil | sergipe
+qual a maior cidade do brasil | sao paulo
+qual a cidade mais populosa do mundo | toquio|jacarta|xangai|deli
+qual o maior lago do mundo | caspio|superior
+qual o lago mais fundo do mundo | baikal
+qual a maior ilha do mundo | groenlandia
+qual a maior floresta do mundo | amazon|taiga|boreal
+qual o rio mais longo do mundo | amazonas|nilo
+qual a maior cachoeira do mundo | angel|salto
+qual o pico mais alto do brasil | neblina
+qual o ponto mais profundo do oceano | challenger|marianas
+qual o prédio mais alto do mundo | burj
+qual o metal mais leve | litio
+qual o metal líquido | mercurio
+qual o elemento mais abundante no universo | hidrogenio
+qual o gás mais abundante no ar | nitrogenio
+qual o material mais duro do mundo | diamante
+qual a fórmula do sal de cozinha | nacl
+qual a fórmula do gás carbônico | co2|co₂
+qual o símbolo da prata | \bag\b
+qual o símbolo do sódio | \bna\b
+qual o número atômico do carbono | \b6\b
+a que temperatura a água ferve | 100
+a que temperatura a água congela | \b0\b|zero
+o que é um vulcão | magma|lava
+o que é a camada de ozônio | ultraviolet|estratosfera
+o que é o efeito estufa | calor|gases|temperatura|radiac
+o que é aquecimento global | temperatura
+o que é uma galáxia | estrelas
+o que é um cometa | gelo|cauda|sol
+o que é uma supernova | estrela|explos
+o que é um quasar | galaxia|nucleo|energ
+o que é um satélite | orbit|planeta|corpo
+o que é uma célula | vida|unidade|organismo
+o que é um cromossomo | dna|gene
+o que é uma proteína | aminoacid
+o que é vitamina c | acido ascorbico|escorbuto|antioxid
+o que é um antibiótico | bacteri
+o que é diabetes | glicose|insulina|acucar
+o que é dengue | mosquito|virus|aedes
+o que é malária | mosquito|parasit|plasmod
+o que é asma | respira|bronqu|vias
+o que é hipertensão | pressao
+o que é anemia | hemoglobina|ferro|globulos
+o que é um infarto | coracao|miocardio|sangue
+o que é um avc | cereb|sangue
+o que é alzheimer | demenc|memoria
+o que é ansiedade | emoc|medo|preocup
+o que é depressão | tristeza|humor|transtorno
+o que é física quântica | atom|particul|subatom|escala
+o que é energia nuclear | nucleo|fissao|atom
+o que é eletricidade | carga|eletric
+o que é um ímã | magnet
+o que é um transistor | semicondutor|eletron
+o que é um algoritmo | instruc|passos|problema
+o que é criptografia | cifr|segur|mensag
+o que é software livre | codigo|liberdade|usu
+o que é um processador | instruc|comput
+o que é wi-fi | rede|sem fio
+o que é bluetooth | sem fio|dispositivo
+o que é blockchain | registro|bloco|transac
+o que é bitcoin | moeda|cripto
+o que é o pib | bens|servicos|riqueza|valor
+o que é capitalismo | propriedade privada|lucro|capital
+o que é socialismo | propriedade|igual|social
+o que é uma monarquia | rei|monarca|governo
+o que é república | governo|povo|chefe
+o que é a onu | nacoes unidas|paz|internacional
+o que é a otan | militar|alianca
+o que é a união europeia | paises|estados|econom
+o que é o mercosul | sul|econom|bloco
+o que é filosofia | conhecimento|razao|existenc|saber
+o que é sociologia | sociedade|social
+o que é psicologia | mente|comportamento
+o que é o iluminismo | razao|movimento|xviii
+o que é o renascimento | arte|cultur|europ
+o que é o barroco | arte|estilo
+o que é o modernismo | moviment|arte|liter
+o que foi a semana de arte moderna | 1922|moderna|sao paulo
+o que foi a guerra fria | estados unidos|sovietic
+o que foi a inquisição | igreja|heres
+o que foi a ditadura militar | 1964|militar
+o que foi a guerra do paraguai | paragua|alianca
+o que foi o holocausto | jude|nazi
+o que foi a revolução industrial | maquin|fabric|industr
+o que foi a peste negra | europ|bacteri|pandemia
+o que é bossa nova | music|samba|brasil
+o que é samba | music|danca|brasil
+o que é capoeira | luta|danca|brasil|marcial
+o que é feijoada | feijao
+o que é tofu | soja
+o que é sushi | arroz|japon
+o que é pão de queijo | queijo|polvilho|minas
+o que é tapioca | mandioca
+de onde vem o chocolate | cacau
+de onde vem o petróleo | organ|fossil|rocha
+de onde vem o café | etiopia|cafe|planta
+de que é feito o papel | celulose|madeira|fibra
+de que é feito o aço | ferro|carbono
+de que é feito o sol | hidrogenio|helio|gas
+de que são feitas as nuvens | agua|gotic|gelo
+de que são feitos os ossos | calcio|colag
+de que é feito o cimento | calcari|argila|clinquer
+quantas cordas tem um violão | seis|6
+quantas teclas tem um piano | 88
+quantos jogadores tem um time de basquete | cinco|5
+quantos jogadores tem um time de vôlei | seis|6
+quantos minutos tem um jogo de futebol | 90|noventa|45
+quantos países existem no mundo | 19\d|20\d
+quantos continentes existem | seis|sete|cinco|6|7|5
+quantos países tem a áfrica | 54|5\d
+quantos oceanos existem | cinco|5
+quantas letras tem o alfabeto | 26
+quantas línguas existem no mundo | \d{4}|mil
+quantos anos tem a terra | 4,5|bilh|mil milh
+quantos anos tem o universo | 13|bilh|mil milh
+quantas pessoas vivem na china | bilh|mil milh|1[.,]4
+quantas pessoas vivem em portugal | 1[01]|milh
+qual o esporte mais popular do mundo | futebol
+qual a religião com mais seguidores | cristian
+qual o livro mais vendido do mundo | biblia
+qual o idioma oficial de angola | portugues
+quais são as cores do arco-íris | vermelho
+quais são os cinco sentidos | visao|audicao|tato
+quais são os estados físicos da matéria | solido|liquido|gas
+quais países fazem fronteira com o brasil | argentina|uruguai|bolivia
+quais os sintomas da dengue | febre
+quais os sintomas da gripe | febre|tosse
+como se pega dengue | mosquito|picada|aedes
+como se transmite a aids | sexua|sangue|contato
+como prevenir a gripe | vacina|lava
+como surgiu o futebol | inglaterra|ingles
+como surgiu a internet | arpanet|militar|rede
+como surgiu o carnaval | cristian|quaresma|festa|roma
+como morreu tiradentes | enforc
+como morreu getúlio vargas | suicid|tiro
+com quantos anos morreu ayrton senna | 34|1994
+para que serve a vitamina d | calcio|osso
+para que serve o ferro no corpo | hemoglobina|oxigenio
+para que serve o fermento | gas|massa|cresc
+para que serve o nióbio | aco|liga

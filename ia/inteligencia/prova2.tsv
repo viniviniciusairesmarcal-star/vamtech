@@ -1,0 +1,81 @@
+# Segunda prova, escrita em 23/12/2026 ANTES das melhorias da base de conhecimento, para dar uma nota justa. Só se olha a nota final, nunca os erros um a um.
+entende	compõe um poeminha sobre a chuva	chuva|gota|molha
+entende	bola uma história sobre uma formiga corajosa	formiga
+entende	quero passar 3 milhas pra quilômetros	4[,.]8
+entende	dá pra arredondar 7,86 pra uma casa decimal	7[,.]9
+entende	quanto fica 15% de desconto num tênis de 200 reais	170
+entende	racha uma conta de 120 em 5 pessoas	\b24\b
+entende	como eu falo boa noite em inglês	good (?:night|evening)
+entende	passa pro espanhol: onde fica o banheiro	d[o]nde|bano
+entende	me ensina a fazer ovo mexido	ovo
+entende	qual o oposto de coragem	medo|covardia
+entende	outra palavra pra bonito	belo|lindo|formos
+entende	põe um lembrete pra amanhã às 8 de levar o lixo	08:00|8:00|8h|amanha
+entende	guarda essa ideia: vender camisetas	guard|anot|ideia
+entende	corrige essa frase: nois vai no mercado	nos vamos|vamos
+entende	quantas letras tem a palavra paralelepípedo	\b14\b
+entende	escreve um email pedindo folga pro meu chefe	folga
+entende	me faz uma lista de compras pra churrasco	carne|carvao
+entende	monta um treino leve pra fazer em casa	agach|flex|minuto|prancha
+entende	gera uma senha forte	\S{10,}
+entende	tô entediado, sugere algo pra fazer	\w{4,}.*(?:jog|filme|caminh|livro|desenh|music|passe)
+conhecimento	qual a capital do Japão	toquio
+conhecimento	quem foi Zumbi dos Palmares	quilombo|palmares
+conhecimento	o que é gravidade	forca|atra|massa
+conhecimento	quem inventou a lâmpada	edison|swan
+conhecimento	qual o país mais populoso do mundo	india|china
+conhecimento	quando foi a proclamação da república no Brasil	1889
+conhecimento	quem foi Frida Kahlo	pintora|mexican
+conhecimento	onde fica Machu Picchu	peru
+conhecimento	o que é um buraco negro	gravid|luz|espaco
+conhecimento	qual a moeda do Reino Unido	libra
+conhecimento	quem escreveu Os Lusíadas	camoes
+conhecimento	o que é o SUS	saude
+conhecimento	para que serve o fígado	bile|metabol|sangue|toxi|protein|digest
+conhecimento	quantos lados tem um hexágono	\b6\b|seis
+conhecimento	qual o menor país do mundo	vaticano
+conhecimento	quem foi Pelé	futebol|futebolista
+conhecimento	o que é colesterol	gordura|lipid|sangue|celula|esterol
+conhecimento	qual o maior deserto do mundo	antart|saara
+conhecimento	quando acabou a segunda guerra mundial	1945
+conhecimento	quem foi Machado de Assis	escritor
+conhecimento	o que é um eclipse solar	lua
+conhecimento	em que continente fica o Egito	afric
+conhecimento	qual o elemento químico de símbolo Fe	ferro
+conhecimento	quem pintou Guernica	picasso
+conhecimento	qual a altura do monte Everest	8\.? ?84\d
+conhecimento	o que é a Amazônia	floresta
+conhecimento	quem foi Ayrton Senna	piloto|formula
+conhecimento	que língua se fala no Egito	arab
+conhecimento	o que é inflação	preco
+conhecimento	quantos jogadores tem um time de futebol em campo	\b11\b|onze
+raciocinio	saio às 7h20 e levo 50 minutos, que horas eu chego	08:10|8h10|8:10
+raciocinio	comprei 4 cadernos de 12 reais cada, quanto deu	\b48\b
+raciocinio	tinha 20 figurinhas, dei metade pro meu irmão, fiquei com quantas	\b10\b
+raciocinio	Bia tem 3 anos a mais que Caio, que tem 9. Qual a idade da Bia	\b12\b
+raciocinio	qual número é maior: 3/4 ou 2/3	3/4
+raciocinio	ontem foi sexta, que dia é amanhã	domingo
+raciocinio	se 5 pedreiros fazem um muro em 6 dias, 10 pedreiros fazem em quantos dias	\b3\b
+raciocinio	qual o próximo da sequência 1, 1, 2, 3, 5, 8	\b13\b
+raciocinio	todos os pássaros têm penas. Loro é um pássaro. Loro tem penas?	\bsim\b
+raciocinio	quanto é o dobro de 35 mais 5	\b75\b
+raciocinio	uma pizza tem 8 fatias, comemos 5, sobrou quanto	\b3\b
+raciocinio	quantos segundos tem 5 minutos	\b300\b
+raciocinio	se 1 caneta custa 2,50, quantas compro com 20 reais	\b8\b
+raciocinio	João chegou antes de Pedro e depois de Maria. Quem chegou primeiro	maria
+raciocinio	média das notas 7, 8 e 9	\b8\b
+raciocinio	ganho 2000 e gasto 1650 por mês, quanto junto em um ano	4\.?200
+raciocinio	o trem anda a 90 km/h, em quanto tempo faz 270 km	\b3\b
+raciocinio	tenho 3 camisas e 4 calças, quantas combinações dá	\b12\b
+raciocinio	divide 100 em partes iguais pra 8	12[,.]5
+raciocinio	qual o maior: 1,05 ou 1,5	1[,.]5\b
+conversa	bom dia!	bom dia|\boi\b|ola
+conversa	valeu, você é demais	nada|imagina|obrigad|feliz|conta comigo|disponha
+conversa	quantos anos você tem	\w{4,}
+conversa	quem te criou	vamtech|criad|feita|projeto
+conversa	briguei com meu melhor amigo	sinto|chat|conversa|dificil|aconteceu|acontec
+conversa	hoje foi um dia ótimo	que bom|legal|otimo|maravilh|feliz|conta
+conversa	tô com muita dor de cabeça	agua|descans|medic|dor|melhor
+conversa	você é melhor que o chatgpt?	\w{4,}
+conversa	não consigo parar de pensar nos meus problemas	respir|escrev|conversa|entendo|ajud|anot|sinto
+conversa	boa noite, vou dormir	boa noite|sono|dorm|descans
