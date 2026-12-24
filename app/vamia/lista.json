@@ -28,6 +28,7 @@
 "vamia/estudo.js",
 "vamia/financas.js",
 "vamia/guarda.js",
+"vamia/holograma.js",
 "vamia/idiomas-dados.js",
 "vamia/idiomas.js",
 "vamia/lib/codigo-analise.js",

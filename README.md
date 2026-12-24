@@ -12,7 +12,7 @@
 | `testes/` | Testes do app |
 | `cofre/` | Cofre do Obsidian: frases que treinam o cérebro e, no seu aparelho, a sua memória |
 | `firmware/vamtech/` | Programa do óculos, para Seeed XIAO ESP32-C6 |
-| `3d/` | STLs já na posição de imprimir, `.blend` e o gerador em Python |
+| `3d/` | STLs do v0.5 já na posição de imprimir, `.blend` e o gerador em Python |
 | `docs/protocolo.md` | Como o app e o óculos conversam |
 
 ## App
@@ -44,6 +44,7 @@ Toque em **Conversar com a VAMIA**. Tudo roda no aparelho: sem servidor, sem con
 | "corrige esse código" | roda JavaScript e Python num espaço isolado, corrige erros e cria sites |
 | "quem foi Santos Dumont" | busca em fontes abertas e mostra os links; pergunta antes de usar a internet |
 | "cria uma rotina bom dia" | rotinas, listas, lembretes, webhooks, skills |
+| "mostra um foguete em holograma" | 48 objetos em 3D, 113 desenhos e nomes na telinha, com prévia no celular |
 | "traduz bom dia para inglês" | tradução simples, quiz, cartões de estudo, tabuada |
 
 **O que ela não é.** Não é um modelo gigante de linguagem. As redes entendem o pedido, a voz e o texto das fotos; as respostas saem de regras, contas e fontes. Assunto muito aberto ela pode não entender, e diz que não sabe. A tradução é por dicionário e erra em frase longa. As imagens são ilustrações, não fotos. Rotinas e lembretes só funcionam com o app aberto.
@@ -78,7 +79,7 @@ Tudo foi treinado do zero em `ia/saber/`, `ia/contas/` e `ia/conversa/`. Licenç
 
 ![VAMIA em 3D acenando](app/vamia/corpo.jpg)
 
-A figura foi feita por código no Blender (`3d/vamia_corpo.py` gera `3d/VAMIA.blend` e o arquivo leve `app/vamia/corpo.glb`). Ela usa os óculos v0.4 deste projeto.
+A figura foi feita por código no Blender (`3d/vamia_corpo.py` gera `3d/VAMIA.blend` e o arquivo leve `app/vamia/corpo.glb`). Ela usa os óculos v0.4; o modelo de imprimir já é o v0.5.
 
 - **Boca:** segue os sons da fala, calculados pelo mesmo motor da voz própria. Com a voz do aparelho, ela se corrige a cada palavra que o Android avisa. No teste com a voz própria, som e boca ficaram juntos (atraso medido: 0 ms, em passos de 20 ms).
 - **Reações:** 18 rostos e 19 gestos, escolhidos pelo que você disse e pelo que ela respondeu. Os olhos seguem o dedo, ela pisca, respira e boceja se ficar muito tempo parada.
@@ -92,13 +93,15 @@ Teste: `node testes/vamia/corpo.js`. Desenho em 3D no navegador: three.js (licen
 2. Biblioteca **U8g2**.
 3. Abra `firmware/vamtech/vamtech.ino` e grave. Deixe o óculos parado por 1 segundo ao ligar, para o sensor se calibrar.
 
-**Versão 1.1:** percebe queda, entende sim e não com a cabeça, chama o SOS ao segurar o botão direito, e mostra hora e lembretes sem o celular. Passou em 39 testes no óculos simulado (`testes/oculos/`) e em 36 com o app junto (`testes/cosim.js`). Os movimentos dos testes são inventados, então quedas e gestos de gente de verdade vão falhar mais.
+**Botões:** o esquerdo faz a VAMIA responder a próxima coisa que você falar. O direito liga o holograma: ela pergunta o que mostrar e a figura aparece girando na telinha. Direito de novo durante a pergunta apaga. Direito segurado por 2,5 s chama o socorro.
 
-A versão 1.0 compilou inteira com arduino-esp32 3.3.13 (810 KB). A 1.1 compilou no Wokwi sem a parte do Bluetooth; essa parte só rodou no simulador. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
+**Versão 1.2:** hologramas em 3D. Também percebe queda, entende sim e não com a cabeça, chama o SOS ao segurar o botão direito, e mostra hora e lembretes sem o celular. Passou em 54 testes no óculos simulado (`testes/oculos/`) e em 50 com o app junto (`testes/cosim.js`). Os movimentos dos testes são inventados, então quedas e gestos de gente de verdade vão falhar mais.
+
+A versão 1.0 compilou inteira com arduino-esp32 3.3.13 (810 KB). A 1.2 compilou no Wokwi sem a parte do Bluetooth; essa parte só rodou no simulador. A pasta `wokwi/` tem o mesmo programa pronto para o simulador [Wokwi](https://wokwi.com).
 
 ## Imprimir
 
-PETG, camada de 0,2 mm, 3 paredes, 20% de preenchimento, suporte ligado só na frente. As capinhas `botao_*` vão em ciano. Cerca de 6 h e 55 g no total.
+PETG, camada de 0,2 mm, 3 paredes, 20% de preenchimento, suporte ligado só na frente. O `fundo_preto` sai melhor em preto fosco. As capinhas `botao_*` vão em ciano. Cerca de 6 h 40 e 58 g no total.
 
 Imprima **primeiro** a frente e o pod, e teste a óptica antes do resto.
 

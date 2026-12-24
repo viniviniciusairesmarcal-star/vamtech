@@ -32,6 +32,8 @@ A parte do óculos foi testada só em simulação. Falta montar.
 
 ## Mudanças no óculos antes de imprimir (v0.5)
 
+> **Situação:** o modelo v0.5 já tem fundo preto, foco com parafuso, lugar do microfone e arame nas hastes. Ainda não tem dobradiça de metal nem plaquetas de silicone: o nariz continua impresso junto.
+
 Em ordem de valor. Os preços são estimativas.
 
 1. **Fundo preto atrás do espelhinho** (R$ 0 a 10). Ao sol, a imagem some: o contraste fica em 1,01, e para ler precisa de uns 1,2. Com o fundo preto a conta dá de 2,7 a 8. Ele tapa um pedaço da visão do olho direito, então **não use andando na rua, de bicicleta ou dirigindo**. Deve ser removível.

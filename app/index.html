@@ -114,6 +114,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   </button>
   <div class="duo">
     <button type="button" id="ptt">Falar agora</button>
+    <button type="button" id="holo">Holograma</button>
     <button type="button" id="ble" hidden>Conectar óculos</button>
   </div>
   <p class="hint" id="micHint">Com a escuta ligada, comece com "VAMIA" ou "VAMTECH". No "Falar agora", diga só o comando, igual ao botão esquerdo do óculos.</p>
@@ -209,6 +210,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
 <script src="vamia/estudo.js"></script>
 <script src="vamia/corpo.js"></script>
 <script src="vamia/tela.js"></script>
+<script src="vamia/holograma.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -231,6 +233,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   const clean = s => String(s).replace(/[|\n]/g, ' ').slice(0, 60);
   function frame() {
     if (!hudOn) return 'C';
+    if (holo) return 'holo:' + holo.id;
     const l = hudLines.map(clean).join('|');
     if (hudArrow !== null && hudGeo) return 'N|' + Math.round(hudGeo[0]) + '|' + Math.round(hudGeo[1]) + '|' + l;
     return hudArrow === null ? 'T|' + l : 'A|' + Math.round(((hudArrow % 360) + 360) % 360) + '|' + l;
@@ -243,7 +246,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     sending = true; tNav = Date.now();
     try {
       const manda = m => rxCh.writeValueWithResponse(new TextEncoder().encode(m));
-      while (rxCh && (outMsg !== sentMsg || fila.length)) { if (outMsg !== sentMsg && !queda) { const m = outMsg; await manda(m); sentMsg = m; } else if (fila.length) { await manda(fila[0]); fila.shift(); } else break; }
+      while (rxCh && (outMsg !== sentMsg || fila.length)) { if (outMsg !== sentMsg && !queda) { const m = outMsg, h = m.startsWith('holo:') && holo; for (const x of h ? h.msgs : [m]) await manda(x); sentMsg = m; } else if (fila.length) { await manda(fila[0]); fila.shift(); } else break; }
     } catch (e) {}
     sending = false;
   }
@@ -253,7 +256,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   setInterval(() => { if (rxCh && Date.now() - tHora > 36e5) sincroniza(); }, 6e4);
   /* pergunta no óculos: responde com 2 acenos (sim), 2 balanços (não) ou os botões */
   function pergunta(linhas, cb) { if (!rxCh) return; const f = linhas.map(hudText).map(clean).join('|'); perg = cb; fila = fila.filter(m => m[0] !== 'P'); hold = Date.now() + 8000; hudShow(linhas); fila.push('P|' + f); sendHud(); }
-  function caiu() {                          // o óculos sentiu uma queda: 30 s para dizer que está tudo bem
+  function caiu() { holoPede = 0;                          // o óculos sentiu uma queda: 30 s para dizer que está tudo bem
     clearInterval(queda); let n = 30; const cx = $('queda'), fim = ok => { clearInterval(queda); queda = 0; perg = null; cx.hidden = true; if (ok) { hudShow(['QUE BOM', 'SE CUIDA']); say('Que bom. Se sentir dor forte na cabeça ou no pescoço, não levante sozinho.'); } else emergencia('samu'); };
     cx.hidden = false; $('quedaSeg').textContent = n; $('quedaOk').onclick = () => fim(true); $('quedaAjuda').onclick = () => fim(false); $('quedaOk').focus(); perg = r => fim(r === 'S');
     say('Senti uma queda. Você está bem? Diga com a cabeça, ou toque em um botão.'); if (navigator.vibrate) navigator.vibrate([600, 200, 600]);
@@ -264,8 +267,8 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     if (k === 'G') { const f = perg; perg = null; if (f) f(v); return; }
     if (k === 'Q') { caiu(); return; }
     if (k === 'S') { emergencia('socorro'); return; }
-    if (k === 'B' && v === 'L') talkNow();
-    else if (k === 'B' && v === 'R') { hudOn = !hudOn; if (hudOn && !st.nav) run('que horas sao', 'botão direito: HUD'); else sendHud(); }
+    if (k === 'B' && v === 'L') { holoPede = 0; talkNow(); }              // esquerdo: a VAMIA responde a próxima coisa que você falar
+    else if (k === 'B' && v === 'R') pedeHolo();                          // direito: a VAMIA pergunta o que mostrar em holograma
     else if (k === 'V') { st.bat = v; bleLabel('Óculos ' + v + '%'); }
   }
   function bleLabel(t) { $('ble').textContent = t; $('ble').classList.toggle('on', !!rxCh); }
@@ -309,8 +312,37 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   const hud = $('hud'), g = hud.getContext('2d');
   let hudLines = [], hudArrow = null, hudGeo = null, hold = 0, scroll = 0, anim = 0, last = 0;
   const hudText = s => norm(s).toUpperCase().replace(/[^A-Z0-9 :.,%+\-*/=°?!()<>]/g, '');
+  /* ---------------- holograma (vamia/holograma.js): botão direito pergunta, a resposta vira imagem ---------------- */
+  let holo = null, holoPede = 0, holoFim = 0, holoN = 0, holoT = 0;
+  function poeHolo(h) { holo = { ...h, id: ++holoN }; holoT = performance.now(); hudOn = true; hold = Date.now() + 60000; drawHud(); sendHud(); if (!anim) anim = requestAnimationFrame(tick); clearTimeout(holoFim); holoFim = setTimeout(() => { if (holo) apagaHolo(); }, 60000); }
+  function apagaHolo() { holo = null; holoPede = 0; hold = 0; hudLines = []; hudArrow = null; hudOn = !!st.nav; drawHud(); sendHud(); }
+  function pedeHolo() {
+    if (holoPede) { if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); } st.armedUntil = 0; apagaHolo(); $('heard').textContent = 'Holograma desligado.'; return; }      // apertou de novo durante a pergunta: desliga
+    if (st.busy || !$('sos').hidden || queda) return;
+    const n = holoPede = ++holoN, q = 'O que você quer mostrar?'; hudOn = true; hudShow(['MOSTRAR', 'O QUE?']); hold = Date.now() + 15000; $('heard').textContent = q;
+    Promise.race([say(q), new Promise(ok => setTimeout(ok, 5000))]).then(() => { if (holoPede !== n) return; talkNow(['MOSTRAR', 'O QUE?'], 'Diga o que mostrar: um foguete, o sistema solar, o meu nome…'); setTimeout(() => { if (holoPede === n) { holoPede = 0; if (!st.busy) hudShow(['VAMTECH', 'PRONTO']); } }, 11000); });
+  }
+  async function mostraHolo(alts) {
+    const H3 = VAMIA.usa('holograma'), L = alts.map(a => H3.acha(a)), f = L.find(x => x.acao || x.modelo || x.escrito);
+    if (f && f.acao) { apagaHolo(); return { ok: true, texto: 'Holograma desligado.' }; }
+    if (f && f.modelo) { poeHolo({ m: f.modelo, msgs: H3.mensagens(f.modelo) }); return { ok: true, texto: 'Pronto: ' + f.modelo.nome.replace('coracao', 'coração').replace('oculos', 'óculos').replace('piramide', 'pirâmide').replace('aviao', 'avião').replace('arvore', 'árvore').replace('predio', 'prédio').replace('atomo', 'átomo').replace('xicara', 'xícara').replace('galaxia', 'galáxia').replace('lampada', 'lâmpada').replace('robo', 'robô') + ' na telinha.', quadro: H3.quadro(f.modelo) }; }
+    if (f) { hudShow(f.escrito.split(' ')); hold = Date.now() + 60000; return { ok: true, texto: 'Escrevi na telinha.', escrito: true }; }
+    const n = L[0].pedido; if (!n) return { ok: false, texto: 'Não entendi o que mostrar. Aperte e tente de novo.' };
+    try {                                      // o que não tem em 3D pode ter em desenho
+      const i = await H3.desenho(n); if (i) { poeHolo(i); return { ok: true, texto: 'Pronto: ' + i.nome + ' na telinha.', quadro: { tipo: 'svg', titulo: i.nome, conteudo: i.svg } }; }
+    } catch (e) {}
+    hudShow(n.split(' ').slice(0, 4)); hold = Date.now() + 60000; return { ok: false, escrito: true, texto: 'Ainda não sei desenhar isso. Escrevi o nome na telinha.' };
+  }
+  window.__holo = t => mostraHolo([t]);
+  async function ouviuHolo(alts) {
+    const d = decide(alts[0]); holoPede = 0; st.armedUntil = 0; if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); }
+    if (SOSK[d.k]) return run(alts[0], alts[0]);
+    const H3 = VAMIA.usa('holograma'), sabe = alts.some(a => { const x = H3.acha(a); return x.acao || x.modelo || x.escrito; });
+    if (!sabe && d.certo && !/^(nada|conversa|repetir|anotar|consultar|parar)$/.test(d.k)) return run(alts[0], alts[0]);      // hora, clima, caminho: a resposta já sai na telinha
+    $('heard').textContent = 'Você: ' + alts[0]; hudShow(['...']); const r = await mostraHolo(alts); $('reply').textContent = r.texto; addLog(alts[0], r.texto); return say(r.texto);
+  }
   function hudShow(lines, arrow, geo) {
-    hudGeo = geo || null;
+    holo = null; hudOn = true; hudGeo = geo || null;
     hudLines = (lines || []).map(hudText).filter(l => l.length).slice(0, 4);
     hudArrow = (arrow === undefined || arrow === null) ? null : arrow;
     scroll = 0; drawHud(); sendHud();
@@ -320,7 +352,8 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     const dt = last ? (t - last) / 1000 : 0; last = t;
     g.font = '8px "Press Start 2P", monospace';
     const w = hudArrow !== null ? 38 : 64;
-    if (hudLines.some(l => g.measureText(l).width > w)) { scroll += dt * 22; drawHud(); anim = requestAnimationFrame(tick); }
+    if (holo) { drawHud(); anim = requestAnimationFrame(tick); }
+    else if (hudLines.some(l => g.measureText(l).width > w)) { scroll += dt * 22; drawHud(); anim = requestAnimationFrame(tick); }
     else { anim = 0; last = 0; }
   }
   function drawArrow(deg) {
@@ -330,6 +363,12 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   }
   function drawHud() {
     g.fillStyle = '#000'; g.fillRect(0, 0, 64, 32);
+    if (holo) {                                // mesma conta e mesmos riscos do firmware
+      const im = g.createImageData(64, 32), D = im.data, p = (x, y) => { if (x >= 0 && x < 64 && y >= 0 && y < 32) { const i = (y * 64 + x) * 4; D[i] = 34; D[i + 1] = 199; D[i + 2] = 232; } }; for (let i = 3; i < D.length; i += 4) D[i] = 255;
+      if (holo.bits) { for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) if (holo.bits[y * 8 + (x >> 3)] >> (x & 7) & 1) p(x, y); }
+      else { const P = VAMIA.usa('holograma').projeta(holo.m, (performance.now() - holoT) / 1000); for (const [a, b] of holo.m.e) { const [x, y] = P[a], dx = P[b][0] - x, dy = P[b][1] - y, n = Math.floor(Math.max(Math.abs(dx), Math.abs(dy))) + 1; for (let i = 0; i <= n; i++) p(Math.floor(x + dx * i / n + .5), Math.floor(y + dy * i / n + .5)); } }
+      g.putImageData(im, 0, 0); return;
+    }
     g.fillStyle = '#fff'; g.font = '8px "Press Start 2P", monospace'; g.textBaseline = 'top';
     let x0 = 0, w = 64;
     if (hudArrow !== null) { drawArrow(hudArrow); x0 = 26; w = 38; }
@@ -503,14 +542,14 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     if (startWeb()) { setListening(true); return; }
     st.want = false; setStatus('Este navegador não reconhece voz. Use o campo de texto.');
   });
-  function talkNow() {                       // sem palavra de ativação: botão da tela ou do óculos
+  function talkNow(linhas, texto) {                     // sem palavra de ativação: botão da tela ou do óculos
     beep(); st.once = !(st.want || st.listening); st.armedUntil = Date.now() + 10000;
-    $('heard').textContent = 'Pode falar o comando…'; hudOn = true; hudShow(['FALE']);
+    $('heard').textContent = texto || 'Pode falar o comando…'; hudOn = true; hudShow(Array.isArray(linhas) ? linhas : ['FALE']);
     if (st.once) $('mic').click();
     clearTimeout(st.onceT);
     if (st.once) st.onceT = setTimeout(() => { if (st.once) { st.once = false; stopEars(); if (!st.busy) hudShow(['VAMTECH', 'PRONTO']); } }, 10500);
   }
-  $('ptt').addEventListener('click', talkNow);
+  $('ptt').addEventListener('click', () => { holoPede = 0; talkNow(); }); $('holo').addEventListener('click', pedeHolo);
   function heardPartial(t) { $('heard').textContent = '… ' + t; }
 
   /* ---------------- entender se era "VAMTECH" ----------------
@@ -600,6 +639,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
   function heardFinal(x, confia = 1) {
     const alts = (Array.isArray(x) ? x : [x]).map(t => String(t).trim()).filter(Boolean); if (!alts.length) return;
     if (train) { trainHear(alts); return; }
+    if (holoPede) { ouviuHolo(alts); return; }
     const r = pensa(alts, Date.now() < st.armedUntil, confia); askBox(null);
     if (r.tipo === 'comando') { st.armedUntil = 0; run(r.cmd, r.ouvido && !/tec|vamia/.test(r.ouvido) ? r.frase + ' (entendi "' + r.ouvido + '" como VAMTECH)' : r.frase); return; }
     if (r.tipo === 'chamou') {
@@ -1058,7 +1098,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     samu: 'Ligue agora e siga o que o atendente disser. Se a pessoa não respira, diga isso primeiro.', policia: 'Se puder, vá para um lugar seguro antes de falar. O 180 atende violência contra a mulher.',
     bombeiros: 'Saia do local e não volte. Com cheiro de gás, não acenda nada nem mexa em interruptor.', socorro: 'Toque em quem você precisa chamar.', apoio: 'O CVV atende de graça, 24 horas, em sigilo. Se houver risco agora, ligue 192.' };
   let sosVez = 0;
-  function emergencia(tipo) {                // funciona sem internet e sem GPS: os botões aparecem primeiro, o endereço chega depois
+  function emergencia(tipo) { holoPede = 0;                // funciona sem internet e sem GPS: os botões aparecem primeiro, o endereço chega depois
     const [tit, hud, nums] = SOSK[tipo] || SOSK.socorro, vez = ++sosVez, L = $('sosLig'); L.textContent = ''; $('sosTit').textContent = tit; $('sosTxt').textContent = DICA[tipo] || DICA.socorro;
     nums.forEach((k, i) => L.appendChild(botao({ rotulo: 'Ligar ' + k + ' · ' + FONES[k], href: 'tel:' + k, cls: i && tipo !== 'socorro' ? 'ao' : 'tel' })));
     const cx = document.createElement('div'); L.appendChild(cx);
@@ -1130,6 +1170,8 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     askBox(null);
     if (SOSK[d.k]) { feito = { cmd, original }; $('nao').hidden = false; $('heard').textContent = 'Você: ' + original; addLog(original, SOSK[d.k][0]); if (d.k !== 'apoio') diario(original, d.k); emergencia(d.k); return; }   // antes do "ocupado": emergência nunca espera
     if (st.busy) return;
+    if (/^\s*(?:abr\w+ |lig\w+ |ativ\w+ )?(?:o )?(?:modo )?holograma\s*[.!]?\s*$/i.test(semNome(cmd))) { pedeHolo(); return; }
+    if (!forca && window.VAMIA) { const p = VAMIA.pedido(semNome(original)); if (VAMIA.usa('holograma').pede(p)) { ouviuHolo([p.texto]); return; } }
     st.busy = true; st.armedUntil = 0; hudOn = true; if (d.k !== 'parar') calaAviso();
     if (st.once) { st.once = false; clearTimeout(st.onceT); stopEars(); }
     $('heard').textContent = 'Você: ' + original + (nota || '');
@@ -1219,7 +1261,7 @@ h2{font:700 18px "Space Grotesk",sans-serif;margin:26px 0 8px}
     VAMIA.registra({ id: 'oculos', nome: 'Óculos', exemplos: ['que horas são', 'vai chover amanhã?', 'me avisa em 10 minutos'], prioridade: 50,
       entende: p => { if (p.anexos.length || p.texto.length > 160) return null; const d = VAMIA.usa('oculos').sabe(p.texto); return d && d.k !== 'conversa' && d.k !== 'conta' ? { certeza: Math.min(.9, d.certeza) } : d ? { certeza: .5 } : null; }, faz: async p => { const r = await VAMIA.usa('oculos').faz(p.texto); if (r && /^N[ãa]o entendi/.test(r.texto || r.text || '')) r.naoSei = true; return r; } });
   }
-  window.__vamtech = { glassSays, frame, pergunta, sincroniza, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run, decide, quando, trecho, leitura: () => leitura, pensou, cmdScore, emergencia, st, avisos: () => avisos };
+  window.__vamtech = { pedeHolo, ouviuHolo, holoAgora: () => holo && (holo.m ? holo.m.nome : holo.nome), glassSays, frame, pergunta, sincroniza, connectGlass, heardFinal, pensa, som, wakeScore, setLearned: o => { learned = o; }, findWake, ptToExpr, evaluate, classify, extractDest, extractCity, run, decide, quando, trecho, leitura: () => leitura, pensou, cmdScore, emergencia, st, avisos: () => avisos };
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

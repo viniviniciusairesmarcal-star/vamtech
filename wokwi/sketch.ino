@@ -1,4 +1,4 @@
-// VAMTECH v1.1 - firmware do óculos. Placa: Seeed XIAO ESP32-C6 (Arduino-ESP32 3.x). Biblioteca: U8g2.
+// VAMTECH v1.2 - firmware do óculos. Placa: Seeed XIAO ESP32-C6 (Arduino-ESP32 3.x). Biblioteca: U8g2.
 // O celular manda o que mostrar; o óculos avisa os botões. Protocolo: docs/protocolo.md
 #include <Wire.h>
 #include <U8g2lib.h>
@@ -96,6 +96,7 @@ void iniciaIMU() {
 }
 
 // ---------- tela ----------
+void acende(bool on) { if (on != acesa) { acesa = on; tela.setPowerSave(!on); } }
 void desenhaSeta(float a) {
   static const int8_t P[7][2] = {{0,-13},{9,-2},{3,-2},{3,12},{-3,12},{-3,-2},{-9,-2}};
   float s = sinf(a * DEG_TO_RAD), c = cosf(a * DEG_TO_RAD); int x[7], y[7];
@@ -104,7 +105,50 @@ void desenhaSeta(float a) {
   tela.drawTriangle(x[2], y[2], x[3], y[3], x[4], y[4]);
   tela.drawTriangle(x[2], y[2], x[4], y[4], x[5], y[5]);
 }
+bool perg = false;                                                 // há uma pergunta aberta na tela
+// ---------- holograma: objeto 3D de linhas que o celular manda uma vez; aqui ele gira e fica parado no ar quando a cabeça vira ----------
+int8_t hv[93][3]; uint8_t hl[200][2]; int nHv = 0, nHl = 0, nHc = 0; bool holo = false, foto = false, balanca = false; float zoom_ = 47.25f;
+uint8_t img[256]; float vira = 0; uint32_t tHolo = 0; const int32_t HOLO = 60000;       // vira: quanto a imagem anda para o lado, em pontos
+int valor(char c) { return c < '|' ? c - 33 : c - 34; }                                   // mesmos 93 sinais de app/vamia/holograma.js
+void risco(float ax, float ay, float bx, float by) {
+  int32_t x = ax * 65536, y = ay * 65536, dx = bx * 65536 - x, dy = by * 65536 - y, n = max(abs(dx), abs(dy)) / 65536 + 1; dx /= n; dy /= n; x += 32768; y += 32768;
+  for (int i = 0; i <= n; i++, x += dx, y += dy) { int u = x >> 16, v = y >> 16; if (u >= 0 && u < 64 && v >= 0 && v < 32) tela.drawPixel(u, v); }
+}
+void desenhaHolo() {
+  static float px[93], py[93]; float t = (millis() - tHolo) / 1000.f, a = balanca ? sinf(t * 1.4f) * .55f : t * .8f, c = cosf(a), s = sinf(a);
+  int nv = min(nHv, nHc / 3);
+  for (int i = 0; i < nv; i++) {
+    float X = hv[i][0] * c + hv[i][2] * s, Z = -hv[i][0] * s + hv[i][2] * c, Y = hv[i][1] * .956f - Z * .292f, W = Z * .956f + hv[i][1] * .292f, k = zoom_ / (150 - W);
+    px[i] = 32 + vira + X * k; py[i] = 15.5f - Y * k;
+  }
+  for (int i = 0; i < nHl; i++) if (hl[i][0] < nv && hl[i][1] < nv) risco(px[hl[i][0]], py[hl[i][0]], px[hl[i][1]], py[hl[i][1]]);
+}
+void poePontos(const char *p) { for (; *p && *p != '|' && nHc < 279; p++, nHc++) hv[nHc / 3][nHc % 3] = constrain(valor(*p) - 46, -46, 46); nHv = nHc / 3; }
+void recebeHolo(const char *m) {                                  // M|modo|nome|pontos|   depois   m|pontos|linhas
+  const char *a = strchr(m + 2, '|'); if (!a) return;
+  if (m[0] == 'M') {
+    const char *b = strchr(a + 1, '|'); if (!b) return;
+    nHc = nHv = nHl = 0; seta = nav = perg = foto = false; holo = true; balanca = m[2] == 'B' || m[2] == 'b'; zoom_ = m[2] >= 'a' ? 94.5f : 47.25f; vira = 0; tHolo = tMsg = millis();
+    nLinhas = 1; linhas[0] = String(a + 1).substring(0, b - a - 1); poePontos(b + 1); acende(true); return;
+  }
+  if (!holo || foto) return;
+  poePontos(m + 2);
+  for (a++; a[0] && a[1] && nHl < 200; a += 2, nHl++) { hl[nHl][0] = valor(a[0]); hl[nHl][1] = valor(a[1]); }
+}
+void recebeFoto(const char *m) {                                  // I|0|base64  e  I|1|base64: metade de cima e metade de baixo
+  int o = m[2] == '1' ? 128 : 0, n = 0, bits = 0; uint32_t v = 0; if (m[3] != '|') return;
+  if (!o) { memset(img, 0, sizeof img); seta = nav = perg = false; holo = foto = true; nLinhas = 0; vira = 0; tHolo = tMsg = millis(); } else if (!foto) return;
+  for (const char *p = m + 4; *p && n < 128; p++) {
+    char c = *p; int d = c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 71 : c >= '0' && c <= '9' ? c + 4 : c == '+' ? 62 : c == '/' ? 63 : -1; if (d < 0) break;
+    v = v << 6 | d; bits += 6; if (bits >= 8) { bits -= 8; img[o + n++] = v >> bits; }
+  }
+  acende(true);
+}
 void desenha() {
+  if (holo && (foto || nHl)) {
+    tela.clearBuffer(); if (!foto) desenhaHolo(); else { int d = lroundf(vira); for (int y = 0; y < 32; y++) for (int x = 0; x < 64; x++) if (img[y * 8 + x / 8] >> (x & 7) & 1 && x + d >= 0 && x + d < 64) tela.drawPixel(x + d, y); }
+    tela.sendBuffer(); return;
+  }
   tela.clearBuffer(); tela.setFont(u8g2_font_5x7_tf); tela.setFontPosTop();
   int x0 = seta ? 28 : 0, w = 64 - x0, top = (32 - nLinhas * 8) / 2;
   tela.setClipWindow(x0, 0, 63, 31);
@@ -117,7 +161,6 @@ void desenha() {
   if (seta) desenhaSeta(grau);
   tela.sendBuffer();
 }
-void acende(bool on) { if (on != acesa) { acesa = on; tela.setPowerSave(!on); } }
 // Rumo da cabeça: o sensor do óculos segue a cabeça na hora; a bússola do celular só puxa devagar (20 s), porque treme e não sabe para onde você olha.
 void rumo(float celular) { cel = celular; if (!nav || !temIMU) cab = cel; nav = true; grau = az - cab; }
 // ---------- sozinho, sem o celular: relógio e lembretes ----------
@@ -129,21 +172,23 @@ String relogio() {
   snprintf(b, sizeof b, "%02d:%02d|%s %02d/%02d", x.tm_hour, x.tm_min, D[(s / 86400) % 7], x.tm_mday, x.tm_mon + 1); return b;
 }
 // ---------- pergunta na tela: responde com a cabeça (2 acenos = sim, 2 balanços = não) ou com os botões ----------
-uint32_t tPerg = 0; bool perg = false; const int32_t RESPONDE = 7000;
+uint32_t tPerg = 0; const int32_t RESPONDE = 7000;
 void responde(char r) { if (!perg) return; perg = false; avisa(String("G|") + r); }
 void acerta(const char *p) { timeval v = {(time_t)atoll(p), 0}; if (v.tv_sec > 1600000000) { settimeofday(&v, nullptr); certo = true; } }
 void lembra(const char *p) {                                      // L|0 limpa a lista;  L|instante|texto acrescenta
   int64_t q = atoll(p); const char *t = strchr(p, '|'); if (!q) { nLemb = 0; return; }
   if (nLemb < 8) { lemb[nLemb].q = q; strlcpy(lemb[nLemb].t, t ? t + 1 : "LEMBRETE", sizeof lemb[0].t); nLemb++; }
 }
-void mostra(const char *m) {                                      // T|l1|l2..  P|pergunta..  A|graus|l1|l2..  N|destino|celular|l1|l2..  C  H|hora  L|lembrete
+void mostra(const char *m) {                                      // T|l1|l2..  P|pergunta..  A|graus|l1|l2..  N|destino|celular|l1|l2..  C  H|hora  L|lembrete  M|holograma  I|desenho
   if (m[0] == 'H' && m[1] == '|') { acerta(m + 2); return; }
   if (m[0] == 'L' && m[1] == '|') { lembra(m + 2); return; }
+  if (strchr("Mm", m[0]) && m[0] && m[1] == '|') { recebeHolo(m); return; }
+  if (m[0] == 'I' && m[1] == '|') { recebeFoto(m); return; }
   char b[260]; strlcpy(b, m, sizeof b);
   if (b[0] == 'P' && b[1] == '|') { perg = true; tPerg = millis(); b[0] = 'T'; } else if (strchr("TANC", b[0])) perg = false;
-  if (b[0] == 'C' && !b[1]) { seta = nav = false; acende(false); return; }
+  if (b[0] == 'C' && !b[1]) { seta = nav = holo = false; acende(false); return; }
   if (!strchr("TAN", b[0]) || b[1] != '|') return;
-  nLinhas = 0; tMsg = millis();
+  nLinhas = 0; tMsg = millis(); holo = false;
   seta = b[0] != 'T'; int num = b[0] == 'N' ? 2 : seta; if (b[0] == 'A') nav = false;
   char *sv, *p = strtok_r(b + 2, "|", &sv);
   while (p) { if (num) { float v = atof(p); if (!(fabsf(v) <= 720)) v = 0; if (b[0] == 'A') grau = v; else if (num == 2) az = v; else rumo(v); num--; } else if (nLinhas < 4) linhas[nLinhas++] = p; p = strtok_r(nullptr, "|", &sv); }
@@ -248,14 +293,14 @@ void loop() {
     if (leu) {
       w -= bias; vigiaCabeca(w); if (fabsf(w) < .4f) w = 0;
       if (dt < .2f) {
-        float d = (w + ant) / 2 * dt; grau = fmodf(grau + d + 720, 360);
+        float d = (w + ant) / 2 * dt; vira = constrain(vira + d * 3.5f, -24.f, 24.f); vira -= vira * dt / 1.5f; grau = fmodf(grau + d + 720, 360);
         if (nav) { cab = volta(cab - d); cab += volta(cel - cab) * dt / 20; grau = az - cab; }
       }                                                              // média das duas leituras: erra menos em giro rápido
       ant = w;
     }
   }
   if (acesa && passou(tQuadro, 50)) { tQuadro = millis(); desenha(); }
-  if (acesa && !seta && passou(tMsg, APAGA)) acende(false);          // economia: apaga sozinha
+  if (acesa && !seta && passou(tMsg, holo ? HOLO : APAGA)) { holo = false; acende(false); }          // economia: apaga sozinha
   if (ligado && (!tBat || passou(tBat, 60000))) { tBat = millis(); avisa("V|" + String(bateria())); }
   if (!ligado && passou(tVivo, DORME)) dorme();
   delay(acesa ? 4 : 15);

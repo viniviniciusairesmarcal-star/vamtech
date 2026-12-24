@@ -21,3 +21,14 @@
  roda(115);T("e toca o lembrete na hora",tela_.on&&std::string(linhas[1].c_str())=="REMEDIO",std::string(linhas[0].c_str())+" "+linhas[1].c_str());
  {bool d=false;despertador=0;try{roda(500);}catch(Dorme){d=true;}int64_t f=despertador/1000000;T("dorme com despertador para o próximo lembrete",d&&f>2500&&f<3600,std::to_string(f)+" s");rtc_us+=despertador;reset(T_us);roda(1);T("acorda e mostra o lembrete",std::string(linhas[1].c_str())=="REUNIAO"&&tela_.on,std::string(linhas[0].c_str())+" "+linhas[1].c_str());}
  nLemb=0;certo=false;despertador=0;}
+
+ // holograma: objeto 3D e desenho
+ {auto C=[](int i){return char(i<91?33+i:34+i);};auto cubo=[&](const char*modo){std::string v,e;for(int i=0;i<8;i++)for(int k=0;k<3;k++)v+=C((i>>k&1?26:-26)+46);for(int i=0;i<8;i++)for(int k=0;k<3;k++)if(!(i>>k&1)){e+=C(i);e+=C(i|1<<k);}manda(std::string("M|")+modo+"|CUBO|"+v+"|");roda(.02);manda("m||"+e);};
+ auto meio=[](){double s=0;int n=0;for(int y=0;y<32;y++)for(int x=0;x<64;x++)if(tela_.px(x,y)){s+=x;n++;}return n?s/n:-1;};
+ poseIMU();reset(0);srv->onConnect(nullptr);roda(.2);cubo("G");roda(.2);tela_.mostra("holograma: cubo");T("holograma aparece",tela_.on&&nHv==8&&nHl==12&&tela_.acesos()>60,std::to_string(tela_.acesos())+" pontos");T("fica no centro",fabs(meio()-32)<3,std::to_string(meio()));
+ uint8_t a[8][128];memcpy(a,tela_.ram,sizeof a);roda(.5);T("gira sozinho",memcmp(a,tela_.ram,sizeof a));uint32_t q=0,ult=tQuadro;uint64_t f=T_us+3000000;while(T_us<f){loop();if(tQuadro!=ult){q++;ult=tQuadro;}}T("quadros por segundo do holograma",q/3.>12,std::to_string(q/3));
+ wY=30;roda(.15);double m1=meio();wY=0;T("viro a cabeca para a esquerda: ele fica no lugar, entao anda para a direita",m1>38,std::to_string(m1));roda(6);T("e volta para o centro",fabs(meio()-32)<3,std::to_string(meio()));wY=-400;roda(.5);wY=0;T("giro forte nao some com ele",tela_.acesos()>25,std::to_string(tela_.acesos()));
+ roda(40);T("fica ligado bem mais que um texto",tela_.on);roda(20);T("apaga sozinho em 1 minuto",!tela_.on);
+ std::string A(171,'/');manda("I|0|"+A);manda("I|1|"+std::string(171,'A'));roda(.1);int cima=0,baixo=0;for(int y=0;y<32;y++)for(int x=0;x<64;x++)(y<16?cima:baixo)+=tela_.px(x,y);T("desenho pronto: metade de cima acesa, de baixo apagada",cima==1024&&!baixo,std::to_string(cima)+"/"+std::to_string(baixo));
+ manda("T|OI");roda(.1);T("texto tira o holograma",!holo&&tela_.acesos()<60);cubo("B");roda(.1);manda("A|0|50M");roda(.1);T("seta tira o holograma",!holo&&seta);cubo("G");saida.clear();pinV[1]=0;roda(.2);pinV[1]=1;roda(.2);T("botao direito avisa o app",saida.size()&&saida[0]=="B|R");
+ for(int k=0;k<20000;k++){std::string m;int n=rng()%258;for(int i=0;i<n;i++)m+=(char)(33+rng()%94);const char*I[]={"M|","m|","I|0|","I|1|","M|G|X|","m||"};manda(I[rng()%6]+m);if(k%4==0)roda(.004);}T("20 mil hologramas estragados sem travar",true);manda("C");roda(.1);T("apagar tira o holograma",!tela_.on&&!holo);}

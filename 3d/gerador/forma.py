@@ -1,4 +1,4 @@
-# VAMTECH v0.4 - forma (campos de distância) + encaixes (booleanas). mm. +X direita, +Y frente, +Z cima
+# VAMTECH v0.5 - forma (campos de distância) + encaixes (booleanas). mm. +X direita, +Y frente, +Z cima
 import numpy as np, json, os, sys, shapely
 from shapely.geometry import Polygon, LineString, Point, box as sbox
 from shapely import affinity as aff
@@ -89,7 +89,8 @@ front = front - tmp(half) - mir(tmp(half))
 # canal da luz, janela, ranhura do espelho (entra por trás), bolso da tela (entra por baixo)
 cz = zm
 # tela WEA006432A e iguais: placa 14,85 x 16,6; o centro da imagem fica a 7,3 mm da borda dos pinos (frente) e 9,3 mm da outra (trás)
-us, ul, uf = E.ug-1.25, max(E.ug+1.8, 26.0), uo+5.4          # batente (foco mais curto), início da entrada por baixo, fundo
+CUR = 2.0                                                       # curso do foco: 2 mm para cada lado, com um parafuso sem cabeça M2 x 8 que entra pela lateral
+us, ul, uf = E.ug-CUR, max(E.ug+1.8, 26.0), uo+5.4         # batente (foco mais curto), início da entrada por baixo, fundo
 cut = bx(-7.5, us+.5, -4.2, 4.2, cz-6.1, cz+6.1) + bx(-6.6, 6.6, -4.6, 4.6, cz-9, cz-5.5)
 d45 = np.array([1, 0, 1.])/np.sqrt(2)
 SL = frame((0, 0, cz), d45, (0, 1, 0), np.cross(d45, (0, 1, 0)))
@@ -108,6 +109,7 @@ for f in (lambda m: m, mir): front = (front + (f(tng) - f(eng(pocket)))) - f(wh)
 back = LineString(mv([(-56.6, -15.6), (-54.6, -14.2), (-51.5, -11.2), (-44, -9.1), (-30, -7.1), (-18, -5.2), (0, -4.6), (18, -5.2), (30, -7.1), (44, -9.1), (51.5, -11.2), (54.6, -14.2), (56.6, -15.6)]))
 front = front - prism(back.buffer(1.5, cap_style="flat"), 14.0, 16.4)
 for f in (lambda m: m, mir): front = front - f(bx(55.4+DX, 62.5+DX, -14.6, -10.6, 14.0, 16.4))
+for f in (lambda m: m, mir): front = front - f(eng(Mf.cylinder(14, .82, quality=24).rotate((0, 90, 0)).translate((uf-1, 0, cz)))) - f(eng(Mf.cylinder(6, 1.15, .82, quality=24).rotate((0, -90, 0)).translate((37.4+DX, 0, cz))))
 for u in (-6.9, 6.9): front = front - eng(Mf.cylinder(4, .95, quality=24).translate((u, 5.9, 12.4-E.P[2]-1.5)))
 # emblema V nos cantos (rebaixo 0,5)
 V = aff.scale(Polygon([(-3, 3), (-1.7, 3), (0, -1), (1.7, 3), (3, 3), (.65, -3), (-.65, -3)]), .8, .8, origin=(0, 0))
@@ -131,8 +133,8 @@ for u in (-6.9, 6.9): pod = pod - Mf.cylinder(3, .95, quality=24).translate((u, 
 pod = eng(pod)
 
 # ================= HASTE (quadro local: x<=0 para dentro, y<=0 para trás) =================
-yt = [0, -14, -26, -42, -60, -82, -96]; tp = [30.5, 30.3, 29.4, 22.4, 18.3, 16.6, 14.6]
-yb = [0, -12, -26, -42, -60, -80, -96]; bt = [9.6, 9.7, 11.0, 10.6, 8.2, 6.6, 4.6]
+yt = [0, -14, -26, -42, -60, -82, -96]; tp = [30.5, 30.3, 29.4, 25.2, 18.5, 16.6, 14.6]
+yb = [0, -12, -26, -42, -60, -80, -96]; bt = [9.6, 9.7, 9.8, 9.6, 8.2, 6.6, 4.6]
 T_, B_ = Pch(yt[::-1], tp[::-1]), Pch(yb[::-1], bt[::-1])
 ys = np.linspace(6, -96, 160)
 strip = Polygon(list(zip(ys, T_(np.minimum(ys, 0))))+list(zip(ys[::-1], B_(np.minimum(ys[::-1], 0)))))
@@ -143,7 +145,7 @@ tip = quad(-4, 48.4, 11.6).buffer(-5).buffer(5, 32)
 rq = lambda s0, s1, w, r=3.: quad(s0, s1, w).buffer(-r).buffer(r, 24)
 side = strip.union(tip).buffer(14, 32).buffer(-14, 32).buffer(-3, 32).buffer(3, 32)
 assert side.buffer(-1.1).contains(rq(1.6, 46.8, 10.0)), "tampa sai da silhueta"
-tk = Pch([-150, -100, -80, -46, -27, 10], [8.3, 8.3, 4.9, 4.9, 8.6, 8.6])
+tk = Pch([-150, -100, -80, -50, -42, -27, 10], [8.3, 8.3, 4.9, 4.9, 6.6, 8.6, 8.6])
 X, Y, Zg = grid(-10, 1, -150, 8, -34, 33)
 yy, zz = np.meshgrid(Y, Zg, indexing="ij"); ds = sd2(side, yy, zz)[None]; xg = X[:, None, None]
 F = cham(ds, xg*1., 1.6); F = rnd(F, -tk(Y)[None, :, None]-xg, 1.2)
@@ -157,6 +159,14 @@ wire = LineString([(-8, 14.7), (-14, 15.3), (-20, 17.5)]+mid+[loc(4, 0)]).buffer
 hs = hs - yz(wire, -12, -3.0)
 hs = hs - yz(quad(2.8, 45.6, 9.4), -12, -1.4) - yz(rq(1.6, 46.8, 10.0), -12, -7.0)    # cavidade + rebaixo da tampa
 hs = hs - yz(sbox(-21.3, 21.9, -14.9, 26.9), -7.4, -1.2) - yz(sbox(-24.5, 24.2, -11.7, 28.2), -7.4, -1.2) - yz(sbox(-25.4, 17.6, -10.9, 28.9), -12, -7.3) - yz(sbox(-19.5, 16, -16.7, 23), -7.4, -3)
+# microfone redondo (INMP441, 14 mm): furinho para fora, tampa por dentro. Na esquerda fica igual, de reserva
+MY, MZ, MR = -33.9, 18.5, 7.05; bol = Point(MY, MZ).buffer(MR, 48); tin = float(tk(MY))
+hs = hs - yz(bol, -12, -1.5) - yz(Point(MY, MZ).buffer(.6, 24), -3, 1) - yz(Point(MY, MZ).buffer(1.1, 24), -.35, 1)
+hs = hs - yz(Point(MY, MZ).buffer(MR+.5, 48), -12, -tin+1.25)
+lidM = yz(Point(MY, MZ).buffer(MR+.5-TOL, 48), -tin-.0, -tin+1.2)
+# rasgo para o arame de aço de 1 mm: entra por dentro da haste e leva cola
+aco = LineString([(-44.5, 12.9), (-60, 11.0), (-80, 9.25), (-92.5, 7.9)])
+hs = hs - yz(aco.buffer(.56, cap_style="flat"), -12, -2.3)
 caps = LineString([(-3.2, 0), (3.2, 0)]).buffer(2.1, 32)
 hs = hs - prism(caps.buffer(.22), 20, 40).rotate((0, 0, 90)).translate((-4.3, -18.1, 0))
 def letras():                                                     # alfabeto próprio, traço único
@@ -184,14 +194,26 @@ hR, hL = temple(1), temple(-1)
 lidT = yz(rq(1.6, 46.8, 10.0).buffer(-TOL), -8.25, -7.0) + yz(quad(3.1, 45.3, 9.1).difference(quad(4.3, 44.1, 7.9)), -7.05, -5.8)
 lidB = yz(sbox(-25.4, 17.6, -10.9, 28.9).buffer(-TOL-.6).buffer(.6), -8.5, -7.45)
 cap = prism(caps, 28.0, 30.7) + prism(sbox(-6.1, -2.8, 6.1, 2.8), 27.25, 28.1)
+def capinha(marca): return F_((cap0 - prism(marca, 30.2, 32)).rotate((0, 0, 90)).translate((-4.3, -18.1, 0)) ^ yz(sbox(-30, 20, 0, 30.7), -9, 0))
+cap0 = cap; losango = Polygon([(-1.7, 0), (0, 1.35), (1.7, 0), (0, -1.35)]); onda = shapely.unary_union([sbox(a_-.28, -h_, a_+.28, h_) for a_, h_ in ((-1.8, .5), (-.6, 1.2), (.6, 1.2), (1.8, .5))])
 cap = cap.rotate((0, 0, 90)).translate((-4.3, -18.1, 0)); cap = cap ^ yz(sbox(-30, 20, 0, 30.7), -9, 0)
 lidC = eng(bx(ul-.6+TOL, uf+.8-TOL, -8.4+TOL, 8.4-TOL, pz0, pz0+1.3) + bx(ul-.6+TOL, uo+4.5-TOL, -10.2+TOL, -7, pz0, pz0+1.3))
 lidC = lidC ^ front.hull()
+# carrinho da tela: a placa cola nele; o parafuso empurra por trás e duas tiras de espuma na frente empurram de volta
+car = bx(uo+1.05, uo+2.2, -7.2, 4.4, cz-7.35, cz+7.35) - Mf.sphere(1.6, 32).translate((uo+3.35, 0, cz))
+# fundo preto removível: abraça o pod pela frente e tapa só o que fica atrás da imagem. Forre com veludo preto adesivo
+sol = bx(-8.4, 8.4, 7.25, 8.75, -4.6, py-.25)
+for g_ in (1, -1):
+    a0, a1 = sorted((g_*7.9, g_*9.0)); sol += bx(a0, a1, -6.1, 8.35, zz0+.15, py-.25)
+    n0, n1 = sorted((g_*7.05, g_*8.0)); sol += prism(Polygon([(n0 if g_ > 0 else n1, -6.2), (g_*8.0, -6.2), (g_*8.0, -4.95)]), zz0+.15, py-.25)
+sol = sol - bx(-7.6, 7.6, 5, 7.65, -4.0, zz0-.1)              # rebaixo de 0,4 mm para o veludo
 
 front = front - (pod+pod.translate((0, 0, .08))+pod.translate((.06, 0, 0))+pod.translate((-.06, 0, 0)))      # folga do pod
+if (lidC ^ tmp(hR)).volume() > .01: lidC = lidC - tmp(hR) - tmp(hR).translate((-.15, .15, 0))      # lente de foco comprido: a tampa chega perto da haste
 parts = dict(frente=front, pod_hud=pod, haste_direita=tmp(hR), haste_esquerda=mir(tmp(hL)),
   tampa_ponta_direita=tmp(lidT), tampa_ponta_esquerda=mir(tmp(lidT)), tampa_botao_direita=tmp(lidB), tampa_botao_esquerda=mir(tmp(lidB)),
-  botao_direito=tmp(cap), botao_esquerdo=mir(tmp(cap)), tampa_canto_direita=lidC, tampa_canto_esquerda=mir(lidC))
+  botao_direito=tmp(capinha(losango)), botao_esquerdo=mir(tmp(capinha(onda))), tampa_canto_direita=lidC, tampa_canto_esquerda=mir(lidC),
+  carrinho_tela=eng(car), fundo_preto=eng(sol), tampa_mic_direita=tmp(lidM), tampa_mic_esquerda=mir(tmp(lidM)))
 tipbox = lambda s0, s1, w, x0, x1: yz(quad(s0, s1, w), x0, x1)
 vis = dict(
   oled_placa=eng(bx(uo, uo+1, -9.3, 7.3, cz-7.43, cz+7.43)), oled_vidro=eng(bx(uo-1.36, uo, -8.9, 4.3, cz-7.25, cz+7.25)),
@@ -201,6 +223,9 @@ vis = dict(
   placa_combinadora=eng(bx(-6.9, 6.9, -5.6, 5.6, -.5, .5).transform(PL)),
   xiao=tmp(tipbox(23.2, 44.2, 8.9, -2.7, -1.7)), xiao_usb=tmp(tipbox(38.1, 45.5, 4.5, -5.8, -2.7)), xiao_chip=tmp(tipbox(25.6, 35.6, 5, -4.2, -2.7)),
   imu=tmp(tipbox(4, 22, 6.5, -3.2, -1.7)), imu_chip=tmp(tipbox(11, 14, 1.5, -4.2, -3.2)),
+  mic=tmp(yz(Point(MY, MZ).buffer(6.95, 48), -3.1, -1.55)), mic_chip=tmp(yz(sbox(MY-2, MZ-1.5, MY+2, MZ+1.5), -4.1, -3.1)),
+  parafuso_foco=eng(Mf.cylinder(8, .8, quality=24).rotate((0, 90, 0)).translate((uo+2.25, 0, cz))),
+  arame_d=tmp(yz(aco.buffer(.5, cap_style="flat"), -3.35, -2.35)), arame_e=mir(tmp(yz(aco.buffer(.5, cap_style="flat"), -3.35, -2.35))),
   bateria=mir(tmp(tipbox(4, 36, 8.6, -5.7, -1.5))), chave=mir(tmp(tipbox(41.6, 45.4, 4.3, -5.8, -2.3))),
   tact_d=tmp(yz(sbox(-21.1, 22, -15.1, 25.5), -7.3, -1.3)), tact_e=mir(tmp(yz(sbox(-21.1, 22, -15.1, 25.5), -7.3, -1.3))),
   tinta_d=tmp(ink(1)), tinta_e=mir(tmp(ink(-1))), tinta_vd=v_ink, tinta_ve=mir(v_ink))

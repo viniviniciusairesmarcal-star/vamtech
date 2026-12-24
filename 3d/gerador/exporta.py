@@ -12,6 +12,8 @@ J=dict(frente=R(-h,X), pod_hud=R(np.pi,X)@inv(EN), haste_direita=R(h,Y)@inv(TM),
  tampa_ponta_direita=R(-h,Y)@inv(TM), tampa_ponta_esquerda=R(h,Y)@MX@inv(TM)@MX, tampa_botao_direita=R(-h,Y)@inv(TM), tampa_botao_esquerda=R(-h,Y)@inv(TM)@MX,
  botao_direito=inv(TM), botao_esquerdo=MX@inv(TM)@MX, tampa_canto_direita=inv(EN), tampa_canto_esquerda=MX@inv(EN)@MX)
 J["tampa_botao_esquerda"]=R(h,Y)@MX@inv(TM)@MX
+for l_,s_ in (("direita",R(-h,Y)@inv(TM)),("esquerda",R(h,Y)@MX@inv(TM)@MX)): J["tampa_mic_"+l_]=s_
+J["carrinho_tela"]=R(h,Y)@inv(EN); J["fundo_preto"]=R(-h,X)@inv(EN)
 extra={}
 def slic(n):
     r=subprocess.run(["prusa-slicer","-g","--output",f"/tmp/{n}.gcode","--nozzle-diameter","0.4","--layer-height","0.2","--first-layer-height","0.2","--perimeters","3","--fill-density","20%","--fill-pattern","gyroid",
